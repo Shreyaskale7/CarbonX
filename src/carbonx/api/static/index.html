@@ -14,36 +14,46 @@
     <div>
       <p class="eyebrow">Carbon accounting for India's CCTS</p>
       <h1>Every reported tonne, traced to its evidence.</h1>
-      <p class="lede" style="margin-top:20px">A bitemporal carbon ledger for India's Carbon Credit Trading
-        Scheme. Reports stay byte-reproducible when emission factors are revised.</p>
+      <p class="lede" style="margin-top:20px">A carbon ledger for India's Carbon Credit Trading Scheme.
+        Any report can be rebuilt exactly, even after the official emission factors are revised.</p>
       <div class="cta">
         <a class="btn primary" href="/ledger">Open workbench</a>
         <a class="btn ghost" href="/findings">Read the findings</a>
       </div>
     </div>
     <div class="panel" id="check" aria-live="polite">
-      <h2>Reproduce a stored report</h2>
-      <p class="muted small">Regenerate the newest report as of its own time and compare it byte for byte.</p>
+      <h2>Check a saved report</h2>
+      <p class="muted small">Rebuild the newest report exactly as it was, and compare.</p>
       <div id="check-body" style="margin-top:16px">
         <div class="skeleton" style="width:70%"></div><div class="skeleton"></div><div class="skeleton" style="width:50%"></div>
       </div>
     </div>
   </div></div>
 
+  <section>
+    <div class="wrap stack-lg">
+      <h2>Try it in three steps</h2>
+      <div class="findings">
+        <div><div class="stat">1</div><p><a href="/console#/ledger">See where a figure comes from.</a> Open a line and follow it to its bill and its factor.</p></div>
+        <div><div class="stat">2</div><p><a href="/console#/overview">Prove a report has not changed.</a> Check its fingerprint, then change one digit.</p></div>
+        <div><div class="stat">3</div><p><a href="/console#/audit">Try to tamper with the record.</a> Edit the change log and watch the system catch you.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band">
     <div class="wrap stack-lg">
       <div class="stack">
         <h2>Calculating emissions is arithmetic. Proving them is not.</h2>
-        <p class="lede">To check one figure, an auditor has to reconstruct this whole chain. CarbonX stores
-          each link, so the chain can be read instead of rebuilt.</p>
+        <p class="lede">To check one figure, an auditor has to rebuild this whole chain. CarbonX keeps every link.</p>
       </div>
       <ol class="chain">
-        <li><h3>Source document</h3><p>A bill or invoice, hashed with SHA-256 at upload.</p></li>
-        <li><h3>Activity</h3><p>The quantity and period. Corrections supersede; nothing is overwritten.</p></li>
-        <li><h3>Factor version</h3><p>The exact published row used, pinned for good.</p></li>
-        <li><h3>Calculation</h3><p>A typed program whose units must agree before it runs.</p></li>
-        <li><h3>Ledger entry</h3><p>The result, with a hash-chained audit event written by the database.</p></li>
-        <li><h3>Report</h3><p>Canonical output and its hash, reproducible as of its own time.</p></li>
+        <li><h3>Source document</h3><p>A bill or invoice, fingerprinted at upload.</p></li>
+        <li><h3>Activity</h3><p>How much, and when. Corrections add rows; nothing is overwritten.</p></li>
+        <li><h3>Factor version</h3><p>The exact published number used, kept for good.</p></li>
+        <li><h3>Calculation</h3><p>Units must agree before it runs.</p></li>
+        <li><h3>Ledger entry</h3><p>The result, with a tamper-evident log entry.</p></li>
+        <li><h3>Report</h3><p>Saved with a fingerprint; rebuilds exactly.</p></li>
       </ol>
     </div>
   </section>
@@ -57,14 +67,14 @@
       </figure>
       <div class="stack">
         <h2>The rule names a factor. It does not fix a number.</h2>
-        <p class="muted">Each figure applies to the electricity share of an entity's emissions, not to its total.</p>
+        <p class="muted">Each figure applies to the electricity part of a plant's emissions, not to its total.</p>
         <div class="findings">
           <div><div class="stat">4.87%</div>
             <p>Gap between two readings of BEE's "latest" grid factor for FY2025-26: before and after CEA published version 22.</p></div>
           <div><div class="stat">17 to 22%</div>
             <p>Spread between CEA's four all-India average series. The procedure does not say which one applies.</p></div>
           <div><div class="stat">23%</div>
-            <p>Scope 2 share of the target basis above which the series choice alone moves total emissions past 5%.</p></div>
+            <p>Share of a plant's emissions from bought electricity (Scope 2) above which the choice of average alone moves its total past 5%.</p></div>
         </div>
         <p><a href="/findings">All findings, with sources and caveats</a></p>
       </div>
@@ -75,12 +85,12 @@
     <div class="wrap stack-lg">
       <h2>What the system guarantees</h2>
       <dl class="terms">
-        <div><dt>Reproducible reports</dt><dd>A report generated at one moment regenerates byte-identically later, whatever was revised or corrected in between. Tested with generated operation sequences.</dd></div>
-        <div><dt>Factors are superseded, never edited</dt><dd>A calculation keeps the factor row it used. New versions sit beside the old ones.</dd></div>
-        <div><dt>Audit trail in the database</dt><dd>Triggers write it, so it holds even when the application is wrong. The application runs as a role that cannot switch them off.</dd></div>
-        <div><dt>Units that must agree</dt><dd>kWh times tCO2 per MWh gives tonnes. kWh times kg per litre is rejected before anything is computed.</dd></div>
-        <div><dt>Tamper evidence</dt><dd>Documents are hashed and audit events are hash-chained. This shows tampering. It is not a blockchain.</dd></div>
-        <div><dt>No invented uncertainty</dt><dd>Ranges come from IPCC 2006 tables. Where nothing is published, the figure is a point estimate and says so.</dd></div>
+        <div><dt>Reproducible reports</dt><dd>An old report can be rebuilt exactly, whatever was revised since. Tested with generated sequences.</dd></div>
+        <div><dt>Nothing is erased</dt><dd>Old factor versions are kept. A calculation keeps the one it used.</dd></div>
+        <div><dt>A change log the app cannot skip</dt><dd>The database writes it, so it holds even if the application is wrong.</dd></div>
+        <div><dt>Units are checked</dt><dd>kWh times tCO2 per MWh gives tonnes. A wrong mix is refused before anything runs.</dd></div>
+        <div><dt>Tamper evidence</dt><dd>Documents have fingerprints and the log is chained. It shows tampering; it is not a blockchain.</dd></div>
+        <div><dt>No invented uncertainty</dt><dd>Ranges come from IPCC tables. Where none is published, the figure is a single value and says so.</dd></div>
       </dl>
       <p><a href="/method">Try the type checker and the credit lifecycle</a></p>
     </div>
@@ -89,11 +99,10 @@
   <section>
     <div class="wrap"><div class="stack" style="max-width:760px">
       <h2>What it is not</h2>
-      <p>CarbonX does not verify emissions and does not issue assurance. Verification under CCTS is done by
-        agencies accredited by BEE. This is a tool that puts the evidence in front of them.</p>
-      <p>The sample facility is synthetic. The bill reader was trained on synthetic bills, so every value it
-        reads waits for a person to confirm it. The findings rest on one BEE document that still needs
-        checking against the notified text.</p>
+      <p>CarbonX does not verify emissions and gives no assurance. Under CCTS that is done by agencies
+        accredited by BEE. This tool puts the evidence in front of them.</p>
+      <p>The sample plant is synthetic. Every value the bill reader finds waits for a person to confirm it.
+        The findings rest on one BEE document that still needs checking against the notified text.</p>
     </div></div>
   </section>
 </main>

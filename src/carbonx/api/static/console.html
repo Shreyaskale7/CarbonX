@@ -204,6 +204,19 @@ dialog .dhead { padding: 16px 16px 0; } dialog .dbody { padding: 12px 16px 16px;
 
 footer.page { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 12px; line-height: 16px; max-width: 90ch; }
 
+.tour { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.step { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 14px 16px; background: var(--surface);
+        border: 1px solid var(--rule); border-radius: var(--r); cursor: pointer; }
+.step:hover { background: var(--accent-soft); border-color: var(--accent); }
+.step .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--canvas); font-weight: 600; font-size: 13px; }
+.step b { font-size: 15px; line-height: 20px; font-weight: 600; }
+.step small { color: var(--muted); font-size: 13px; line-height: 18px; }
+details.more { margin-top: 8px; }
+details.more > summary { cursor: pointer; color: var(--accent); font-size: 13px; width: fit-content; }
+details.more > .mb { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 19px; max-width: 72ch; }
+.exg { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
+.exg:first-child { border-top: 0; } .exg small { grid-column: 2; }
+@media (max-width: 900px) { .tour { grid-template-columns: 1fr; } }
 @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:nth-child(3) { border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
                               .grid2 { grid-template-columns: 1fr; } }
 @media (max-width: 900px) {
@@ -405,8 +418,14 @@ const S = {
 S.audit.pick = S.audit.events.find((e) => e.reason)?.id ?? S.audit.events[0].id;
 
 /* ---------- shell ---------- */
-const VIEWS = [["overview", "Overview", ""], ["ledger", "Ledger", String(DATA.ledger.length)], ["reports", "Reports", String(DATA.reports.length)],
-               ["registry", "Factor registry", ""], ["materiality", "Materiality", ""], ["forecast", "Forecast", ""], ["sampling", "Sampling", ""], ["audit", "Audit trail", String(DATA.audit.total_events)]];
+const VIEWS = [["overview", "Start here", ""], ["ledger", "Every figure", String(DATA.ledger.length)], ["reports", "Saved reports", String(DATA.reports.length)],
+               ["registry", "Factor history", ""], ["materiality", "How much it matters", ""], ["forecast", "Next year's factor", ""], ["sampling", "Spot checks", ""], ["audit", "Change log", String(DATA.audit.total_events)]];
+const PLAIN = {LATEST_AVAILABLE: "Newest factor", VINTAGE_MATCHED: "That year's factor", AS_OF_REPORT: "Newest by the deadline", BASELINE_FROZEN: "Baseline year, frozen"};
+const plain = (p) => PLAIN[p] || p;
+const more = (html, label = "What does this mean?") => `<details class="more"><summary>${label}</summary><div class="mb">${html}</div></details>`;
+const KIND = {no_evidence: "No source document", not_calculated: "Not calculated yet", corrected_after_report: "Corrected after a report was made",
+  extraction_unconfirmed: "Read from a bill, not yet confirmed by a person", evidence_hash_mismatch: "Document no longer matches its fingerprint",
+  audit_chain_broken: "Change log broken", audit_chain_anchor_mismatch: "Change log differs from its outside anchor"};
 $("#org").textContent = DATA.meta.org;
 $("#rail").innerHTML = VIEWS.map(([id, label, n], i) => `<a href="#/${id}" data-view="${id}">${label}<span class="count">${n}</span></a>`).join("")
   + `<div class="note">Research prototype. Decision support for accredited verifiers; it does not verify emissions or issue assurance. All plant data is synthetic.</div>`;
@@ -453,45 +472,60 @@ function exceptionRows() {
   return DATA.exceptions.map((e) => `<tr ${e.activity_id ? `data-act="${e.activity_id}" ` : ""}><td><span class="tag ${e.severity === "high" ? "bad" : ""}">${esc(e.severity)}</span></td>
     <td class="mono small">${esc(e.kind)}</td><td class="wrap">${esc(e.detail)}</td></tr>`).join("");
 }
+function exceptionSummary() {
+  const g = {};
+  DATA.exceptions.forEach((e) => { (g[e.kind] = g[e.kind] || {n: 0, sev: e.severity, ex: e.detail}).n++; });
+  const rows = Object.entries(g).map(([k, v]) => `<div class="exg"><span class="tag ${v.sev === "high" ? "bad" : ""}">${esc(v.sev)}</span>
+    <span><b>${esc(KIND[k] || k)}</b> &middot; ${v.n} ${v.n === 1 ? "item" : "items"}</span><small class="muted">For example: ${esc(v.ex)}</small></div>`).join("");
+  return rows || `<p class="muted">None of the checked conditions was found.</p>`;
+}
 function renderOverview() {
   const rep = latest(S.policy), base = latest("VINTAGE_MATCHED"), docs = DATA.ledger.filter((r) => r.doc).length;
   const sev = DATA.exceptions.reduce((m, e) => (m[e.severity] = (m[e.severity] || 0) + 1, m), {});
   const totals = POLICIES.map((p) => ({p, r: latest(p)})), lo = Math.min(...totals.map((t) => +t.r.total)), hi = Math.max(...totals.map((t) => +t.r.total));
   const a = lo - (hi - lo) * 0.1, b = hi + (hi - lo) * 0.1, at = (v) => ((v - a) / (b - a)) * 100;
   const picks = DATA.reports.map((r) => `<option value="${r.id}" ${r.id === S.rep.verifyPick ? "selected" : ""}>#${r.id} ${esc(r.policy)}, ${esc(when(r.as_of))}</option>`).join("");
-  return `<div class="head"><div><h1>Overview</h1><p class="lede">${esc(DATA.meta.fy)} for ${esc(DATA.meta.org)}. Scope 1 natural gas and Scope 2 grid electricity, reported under each way of choosing a CEA factor version.</p></div>
-    <div class="seg" role="group" aria-label="Factor resolution policy">${POLICIES.map((p) => `<button type="button" aria-pressed="${p === S.policy}" data-policy="${p}">${esc(p)}</button>`).join("")}</div></div>
+  return `<div class="head"><div><h1>Start here</h1><p class="lede">One sample plant, ${esc(DATA.meta.fy)}. Can you prove its numbers? Follow the three steps.</p>
+      <p class="muted small" style="margin:10px 0 0">Choose which official factor to use. The same plant gives a different total under each rule.</p></div>
+    <div class="seg" role="group" aria-label="Factor resolution policy">${POLICIES.map((p) => `<button type="button" aria-pressed="${p === S.policy}" data-policy="${p}" title="${esc(p)}">${esc(plain(p))}</button>`).join("")}</div></div>
+  <div class="tour">
+    <button class="step" type="button" data-go="ledger"><span class="n">1</span><b>See where a figure comes from</b><small>Open any line and follow it to its bill and its factor.</small></button>
+    <button class="step" type="button" data-go="#rehash"><span class="n">2</span><b>Prove a report has not changed</b><small>Check its fingerprint on this page, then change one digit.</small></button>
+    <button class="step" type="button" data-go="audit"><span class="n">3</span><b>Try to tamper with the record</b><small>Edit the change log and watch the system catch you.</small></button>
+  </div>
   <div class="kpis">
-    <div class="kpi"><div class="k">Reported emissions, tCO2e</div><div class="v">${split(rep.total)}</div>
-      <div class="d">${S.policy === "VINTAGE_MATCHED" ? `Report #${rep.id}. Scope 1 ${esc(dp(rep.scope1, 1))}, Scope 2 ${esc(dp(rep.scope2, 1))}` : `Report #${rep.id}, ${pct(rep.total, base.total)} against VINTAGE_MATCHED`}</div></div>
-    <div class="kpi"><div class="k">Intensity, ${esc(rep.gei_unit)}</div><div class="v">${split(rep.gei)}</div>
+    <div class="kpi"><div class="k">Total emissions (tCO2e)</div><div class="v">${split(rep.total)}</div>
+      <div class="d">${S.policy === "VINTAGE_MATCHED" ? `Report #${rep.id}. Burned on site ${esc(dp(rep.scope1, 1))}, bought electricity ${esc(dp(rep.scope2, 1))}` : `Report #${rep.id}, ${pct(rep.total, base.total)} against "${plain("VINTAGE_MATCHED")}"`}</div></div>
+    <div class="kpi"><div class="k">Emissions per tonne, ${esc(rep.gei_unit)}</div><div class="v">${split(rep.gei)}</div>
       <div class="d">${esc(rep.production.quantity ? dp(rep.production.quantity, 1) : "")} ${esc(rep.production.unit)} of ${esc(rep.production.product_code.replace(/_/g, " "))}</div></div>
-    <div class="kpi"><div class="k">Lines with a hashed document</div><div class="v">${esc(DATA.coverage.coverage_pct)}<small>% of tCO2e</small></div>
-      <div class="d">${docs} of ${DATA.ledger.length} lines. Scope 1 gas has none</div></div>
-    <div class="kpi"><div class="k">Open exceptions</div><div class="v">${DATA.exceptions.length}</div>
+    <div class="kpi"><div class="k">Backed by a document</div><div class="v">${esc(DATA.coverage.coverage_pct)}<small>% of tCO2e</small></div>
+      <div class="d">${docs} of ${DATA.ledger.length} lines. The gas lines have none</div></div>
+    <div class="kpi"><div class="k">Things to look at</div><div class="v">${DATA.exceptions.length}</div>
       <div class="d">${Object.entries(sev).map(([k, v]) => `${v} ${k}`).join(", ")}</div></div>
   </div>
   <div class="grid2">
-    <section class="panel" aria-labelledby="rp-t"><header><h2 id="rp-t">Reproducibility check</h2><span class="tag">re-hashes the stored text</span></header>
+    <section class="panel" aria-labelledby="rp-t"><header><h2 id="rp-t">Step 2: prove it has not changed</h2><span class="tag">re-checks the saved text</span></header>
       <div class="pad stack">
-        <p class="muted" style="margin:0;max-width:72ch">A report records the exact text it produced and its SHA-256. Pick one, hash it again in this browser and compare. Then change a single character and see what a different hash looks like.</p>
+        <p class="muted" style="margin:0;max-width:72ch">Every saved report has a fingerprint. Check it again here, then change one digit and watch the fingerprint break.</p>
         <div class="field"><label for="vpick">Stored report</label><select id="vpick">${picks}</select></div>
-        <div class="row"><button class="btn primary" id="rehash" type="button" ${hasSubtle ? "" : "disabled"}>Re-hash the stored text</button>
-          <button class="btn" id="rehash-alter" type="button" ${hasSubtle ? "" : "disabled"}>Change one digit, then re-hash</button></div>
+        <div class="row"><button class="btn primary" id="rehash" type="button" ${hasSubtle ? "" : "disabled"}>Check the saved report</button>
+          <button class="btn" id="rehash-alter" type="button" ${hasSubtle ? "" : "disabled"}>Change one digit, then check</button></div>
         <div id="rehash-out" aria-live="polite"></div>
         ${hasSubtle ? "" : `<div class="notice warn">This browser exposes no <code>crypto.subtle</code> here, so hashing is unavailable.</div>`}
       </div></section>
-    <section class="panel" aria-labelledby="ps-t"><header><h2 id="ps-t">One plant, four defensible totals</h2><span class="tag">latest report per policy</span></header>
+    <section class="panel" aria-labelledby="ps-t"><header><h2 id="ps-t">One plant, four totals</h2><span class="tag">newest report for each rule</span></header>
       <div class="pad"><div class="strip" role="list">${totals.map(({p, r}) => `<span role="listitem" style="display:contents">
-        <span class="mono small">${esc(p)}</span><div class="track" aria-hidden="true"><i class="${p === S.policy ? "sel" : ""}" style="left:${at(+r.total).toFixed(2)}%"></i></div>
+        <span class="small" title="${esc(p)}">${esc(plain(p))}</span><div class="track" aria-hidden="true"><i class="${p === S.policy ? "sel" : ""}" style="left:${at(+r.total).toFixed(2)}%"></i></div>
         <span class="n">${esc(grp(r.total).split(".")[0])}<span class="muted">.${esc(r.total.split(".")[1].slice(0, 2))}</span></span>
         <span class="n delta ${p === "VINTAGE_MATCHED" ? "muted" : ""}">${p === "VINTAGE_MATCHED" ? "base" : pct(r.total, base.total)}</span></span>`).join("")}</div>
-        <p class="muted small" style="margin:12px 0 0;max-width:72ch">Same meter readings, same plant. The axis does not start at zero. The totals differ only by which CEA version supplies the grid factor. A factor change moves an entity's intensity by its Scope 2 share times the change, so the spread above applies in full only to a plant buying all its energy as electricity.</p></div></section>
+        <p class="muted small" style="margin:12px 0 0;max-width:72ch">Same plant, same meter readings. Only the choice of official factor differs.</p>
+        ${more("The axis does not start at zero. The totals differ only by which CEA version supplies the grid factor. A factor change moves a plant's intensity by its Scope 2 share (the part of its emissions from bought electricity) times the change, so the spread above applies in full only to a plant that buys all its energy as electricity.")}</div></section>
   </div>
-  <section class="panel" style="margin-top:16px" aria-labelledby="ex-t"><header><h2 id="ex-t">Exceptions</h2><span class="small muted">What a verifier should look at. An empty list would not mean the figures are correct.</span></header>
-    <div class="scroll" style="max-height:340px"><table><thead><tr><th>Severity</th><th>Kind</th><th>Detail</th></tr></thead><tbody id="ex-body">${exceptionRows()}</tbody></table></div></section>`;
+  <section class="panel" style="margin-top:16px" aria-labelledby="ex-t"><header><h2 id="ex-t">Things to look at</h2><span class="small muted">What an auditor should check first. An empty list would not mean the figures are correct.</span></header>
+    <div class="pad">${exceptionSummary()}<details class="more"><summary>Show all ${DATA.exceptions.length} items</summary><div class="scroll" style="max-height:340px"><table><thead><tr><th>Severity</th><th>Kind</th><th>Detail</th></tr></thead><tbody id="ex-body">${exceptionRows()}</tbody></table></div></details></div></section>`;
 }
 function bindOverview() {
+  $$("[data-go]").forEach((b) => b.onclick = () => { const t = b.dataset.go; if (t.startsWith("#")) { $(t)?.scrollIntoView({behavior: "smooth", block: "center"}); $(t)?.focus(); } else go(t); });
   $$("[data-policy]").forEach((b) => b.onclick = () => { S.policy = b.dataset.policy; render(); $(`[data-policy="${S.policy}"]`)?.focus(); });
   $("#vpick").onchange = (e) => { S.rep.verifyPick = +e.target.value; $("#rehash-out").innerHTML = ""; };
   const run = async (alter) => {
@@ -501,7 +535,7 @@ function bindOverview() {
     const at = alter ? text.split("").findIndex((c, i) => c !== rep.output[i]) : -1;
     out.innerHTML = `<dl class="kv"><dt>Stored</dt><dd class="mono small">${esc(rep.sha256)}</dd><dt>Computed</dt><dd class="mono small ${same ? "ok" : "bad"}">${esc(computed)}</dd>
       <dt>Text</dt><dd>${rep.output.length.toLocaleString("en-GB")} characters${alter ? `, character ${at + 1} changed from <span class="diff-a mono">${esc(rep.output[at])}</span> to <span class="diff-b mono">${esc(text[at])}</span>` : ""}</dd></dl>
-      <div class="notice ${same ? "good" : "warn"}" style="margin-top:12px">${same ? `<strong>Identical.</strong> Report #${rep.id} is byte for byte what was stored.` : `<strong>Different.</strong> One character moved the hash completely, so any edit to a stored report is visible.`}
+      <div class="notice ${same ? "good" : "warn"}" style="margin-top:12px">${same ? `<strong>Identical.</strong> Report #${rep.id} is exactly what was saved.` : `<strong>Different.</strong> Changing one character changes the fingerprint completely, so any edit to a saved report is visible.`}
       ${alter ? "" : `<br><span class="muted">This checks the stored text against its hash. Regenerating the report from the database as of its own time is <code>python -m carbonx.engine.report --verify</code>.</span>`}</div>`;
   };
   $("#rehash").onclick = () => run(false); $("#rehash-alter").onclick = () => run(true);
@@ -528,8 +562,8 @@ function renderLedger() {
   const L = S.ledger, rows = ledgerRows(), sum = rows.reduce((a, r) => a + (figure(r, S.policy) ? parseDec(figure(r, S.policy), 6) : 0n), 0n);
   const pv = Object.keys(S.previews).length;
   const th = (key, label, cls = "") => `<th class="${cls}" aria-sort="${L.sort.key === key ? (L.sort.dir === 1 ? "ascending" : "descending") : "none"}"><button class="sortbtn" type="button" data-sort="${key}">${label}</button></th>`;
-  return `<div class="head"><div><h1>Ledger</h1><p class="lede">Every current calculation for ${esc(DATA.meta.fy)}. Select a figure to follow it back to the bill, the factor row and the audit trail.</p></div>
-    <div class="field"><label for="lpolicy">Figures under policy</label><select id="lpolicy">${POLICIES.map((p) => `<option ${p === S.policy ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></div></div>
+  return `<div class="head"><div><h1>Every figure</h1><p class="lede">Each line is one calculation for ${esc(DATA.meta.fy)}. Click a line to follow it back to its bill and its factor.</p>${more("<b>Scope 1</b> is fuel burned on site. <b>Scope 2</b> is electricity bought from the grid. <b>tCO2e</b> is tonnes of CO2 equivalent. <b>Hash ok</b> means the document's fingerprint still matches the one saved at upload.")}</div>
+    <div class="field"><label for="lpolicy">Which factor rule</label><select id="lpolicy">${POLICIES.map((p) => `<option value="${esc(p)}" ${p === S.policy ? "selected" : ""}>${esc(plain(p))}</option>`).join("")}</select></div></div>
   ${pv ? `<div class="notice" style="margin-bottom:12px"><strong>Preview only.</strong> ${pv} correction${pv > 1 ? "s are" : " is"} shown below and nothing is stored. Every stored report is unchanged:
     <button class="btn quiet" id="reverify" type="button" style="height:22px;padding:0 6px">re-hash them now</button><span id="reverify-out" class="small" aria-live="polite"></span> <button class="btn quiet" id="discard" type="button" style="height:22px;padding:0 6px">Discard previews</button></div>` : ""}
   <section class="panel" aria-label="Ledger">
@@ -665,7 +699,7 @@ function diffHTML(A, B) {
 }
 function renderReports() {
   const rep = byId(S.rep.detail), opts = (sel) => DATA.reports.map((r) => `<option value="${r.id}" ${r.id === sel ? "selected" : ""}>#${r.id} ${esc(r.policy)}, ${esc(when(r.as_of))}</option>`).join("");
-  return `<div class="head"><div><h1>Reports</h1><p class="lede">Each report is stored as text with its SHA-256. It cannot be changed afterwards, and it can always be checked. The first four were taken before a meter correction, the last four after it.</p></div>
+  return `<div class="head"><div><h1>Saved reports</h1><p class="lede">Each report is saved with a fingerprint and can never be changed. Four were made before a meter correction, four after.</p></div>
     <button class="btn primary" id="verify-all" type="button" ${hasSubtle ? "" : "disabled"}>Verify all ${DATA.reports.length}</button></div>
   <section class="panel" aria-label="Stored reports"><div class="scroll"><table><thead><tr><th>Report</th><th>Factor policy</th><th class="n">tCO2e</th><th class="n">Intensity</th><th>Read as of</th><th>SHA-256</th><th>Check</th></tr></thead><tbody id="rbody">
     ${DATA.reports.map((r) => `<tr data-open="${r.id}" ${r.id === S.rep.detail ? 'aria-current="true"' : ""}><td><button class="rowlink" type="button" data-open-btn="${r.id}">#${r.id}</button></td><td>${policyTag(r.policy)}${r.baseline_year ? ` <span class="muted small">base ${esc(r.baseline_year)}</span>` : ""}</td>
@@ -721,7 +755,7 @@ function renderRegistry() {
     ${late >= 0 && ser.used ? `<line x1="${x(late).toFixed(1)}" x2="${x(late).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="var(--bad)" stroke-dasharray="3 3"/><text x="${(x(late) - 8).toFixed(1)}" y="${T + 10}" text-anchor="end" font-size="11" fill="var(--bad)">first published after the 31 Jul 2026 deadline</text>` : ""}
     <line id="xhair" y1="${T}" y2="${H - B}" stroke="var(--faint)" stroke-dasharray="2 3" visibility="hidden"/>
     <rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" style="cursor:crosshair"/></g></svg><div class="tip" id="tip" hidden></div>`;
-  return `<div class="head"><div><h1>Factor registry</h1><p class="lede">Every all-India grid factor CEA has published, by financial year and database version. Each value traces to a workbook cell and a file hash.</p></div></div>
+  return `<div class="head"><div><h1>Factor history</h1><p class="lede">Every grid factor India's CEA has published, year by year and version by version.</p>${more("Each value traces to a cell in CEA's workbook and to a fingerprint of the file it came from.")}</div></div>
   <section class="panel" aria-label="Series chart"><div class="tools"><div class="field" style="flex:1;min-width:260px"><label for="rseries">Series</label><select id="rseries">${DATA.registry.series.map((s) => `<option value="${esc(s.key)}" ${s.key === S.reg.key ? "selected" : ""}>${esc(s.label)}${s.used ? " (used by CarbonX)" : ""}</option>`).join("")}</select></div>
       <label style="display:flex;gap:8px;align-items:center;margin:0 0 6px;color:var(--ink);font-size:13px"><input type="checkbox" id="rranges" ${S.reg.ranges ? "checked" : ""} style="height:auto"> Show the spread across versions</label></div>
     <div class="pad"><div class="chart">${svg}</div>
@@ -799,7 +833,7 @@ function matOut() {
 }
 function renderMateriality() {
   const sh = S.mat.s;
-  return `<div class="head"><div><h1>Materiality</h1><p class="lede">When does a change in the grid emission factor alone move a plant's figures by 5%, the threshold SBTi treats as significant? It depends on how much of the target basis is purchased electricity.</p></div></div>
+  return `<div class="head"><div><h1>How much it matters</h1><p class="lede">When the official grid factor changes, how much does a plant's total move? It depends on how much of its emissions come from bought electricity.</p>${more("The 5% line is the point at which international guidance (SBTi) treats a change as significant enough to recalculate.")}</div></div>
   <div class="notice"><strong>Every percentage here applies to the Scope 2 share of the target basis, not to the total.</strong> Gate-to-gate targets cover Scope 1 and 2. In cement, steel and refining, process emissions dominate and the grid factor does not touch them. No sector is placed on the curve, because no cited sector shares have been collected yet.</div>
   <section class="panel" style="margin-top:16px" aria-label="Scope 2 share"><div class="tools"><div class="field grow"><label for="msh">Scope 2 share of the target basis: <span id="msv">${sh}</span>%</label><input id="msh" type="range" min="0" max="100" step="1" value="${sh}" aria-describedby="msnote"></div>
     <div class="field" style="width:96px"><label for="msn">Percent</label><input id="msn" type="number" min="0" max="100" step="1" value="${sh}"></div></div>
@@ -830,7 +864,7 @@ function forecastChart() {
 function renderForecast() {
   const F = DATA.forecast, naive = F.scores.find((x) => x.naive), best = F.scores.find((x) => x.best);
   const beat = F.scores.filter((x) => !x.naive && x.mae < naive.mae && x.p < 0.05).length, c8 = F.coverage["0.8"], c9 = F.coverage["0.9"];
-  return `<div class="head"><div><h1>Forecast</h1><p class="lede">Can a year's grid emission factor be predicted before CEA publishes it? Each forecast below uses only what had been published before that year first appeared.</p></div><span class="tag">Proposed scope, not yet agreed</span></div>
+  return `<div class="head"><div><h1>Next year's factor</h1><p class="lede">Can next year's grid factor be predicted before CEA publishes it? Each forecast uses only what was already published.</p></div><span class="tag">Proposed scope, not yet agreed</span></div>
   <div class="kpis"><div class="kpi"><div class="k">Years tested</div><div class="v">${naive.n}</div><div class="d">${esc(F.label)}</div></div>
     <div class="kpi"><div class="k">Last year's value, mean error</div><div class="v">${naive.mae.toFixed(2)}<small>%</small></div><div class="d">absolute, of the new value</div></div>
     <div class="kpi"><div class="k">Models that beat it</div><div class="v">${beat}<small> of ${F.scores.length - 1}</small></div><div class="d">with p below 0.05 on a sign test</div></div>
@@ -864,7 +898,7 @@ function parity() {
 }
 function renderSampling() {
   const s = S.samp, r = s.run;
-  const head = `<div class="head"><div><h1>Sampling</h1><p class="lede">Which lines of a stored report to test, picked in proportion to their tonnes, so that what the sample shows can be projected to the whole report. The pick is fixed by the report's hash, so anyone can re-derive it.</p></div></div>
+  const head = `<div class="head"><div><h1>Spot checks</h1><p class="lede">Which lines should an auditor test? Lines with more emissions are more likely to be picked, and anyone can re-run the pick.</p>${more("The pick is fixed by the report's fingerprint, so it cannot be steered. What the sample shows can then be projected to the whole report.")}</div></div>
   <section class="panel" aria-label="Sample settings"><div class="tools">
     <div class="field" style="min-width:230px"><label for="sreport">Report</label><select id="sreport">${DATA.reports.map((x) => `<option value="${x.id}" ${x.id === s.report ? "selected" : ""}>#${x.id} ${esc(x.policy)}, ${esc(dp(x.total, 1))} tCO2e</option>`).join("")}</select></div>
     <div class="field" style="width:104px"><label for="sconf">Confidence</label><select id="sconf">${["0.90", "0.95", "0.99"].map((c) => `<option value="${c}" ${Number(c) === Number(s.conf) ? "selected" : ""}>${Math.round(c * 100)}%</option>`).join("")}</select></div>
@@ -933,21 +967,22 @@ async function verifyChain() {
 function renderAudit() {
   const A = S.audit, r = A.result, a = DATA.audit.anchors, last = A.events[A.events.length - 1];
   const pick = A.events.find((e) => e.id === A.pick);
-  return `<div class="head"><div><h1>Audit trail</h1><p class="lede">Every change to an audited table is an event, written by the database itself, and each event's hash includes the hash of the one before it. Below is the part of the chain from the meter correction to the four new reports.</p></div>
+  return `<div class="head"><div><h1>Change log</h1><p class="lede">Every change is recorded by the database, and each entry includes the fingerprint of the one before it. Edit one and the chain breaks.</p>${more("Below is the part of the chain from the meter correction to the four new reports. This shows tampering; it is not a blockchain.")}</div>
     <button class="btn primary" id="vchain" type="button" ${hasSubtle ? "" : "disabled"}>Verify the chain</button></div>
   <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><div class="k">Events in the database</div><div class="v">${DATA.audit.total_events.toLocaleString("en-GB")}</div><div class="d">${esc(DATA.audit.chain_intact ? "chain consistent when this file was built" : "chain broken when this file was built")}</div></div>
     <div class="kpi"><div class="k">Shown here</div><div class="v">${A.events.length}</div><div class="d">events ${A.events[0].id} to ${last.id}</div></div>
     <div class="kpi"><div class="k">Anchors outside the database</div><div class="v">${a.count}</div><div class="d">${a.count ? (a.problems.length ? `<span class="bad">${a.problems.length} mismatch</span>` : "all match") : "none recorded yet"}</div></div></div>
-  <section class="panel" style="margin-top:16px" aria-label="Audit events"><div class="scroll"><table><thead><tr><th class="n">Event</th><th>Row</th><th>Action</th><th>Actor and reason</th><th>When</th><th>prev_hash</th><th>event_hash</th><th>Check</th></tr></thead><tbody>
+  <section class="panel" style="margin-top:16px" aria-label="Audit events"><div class="scroll"><table><thead><tr><th class="n">Event</th><th>Row</th><th>Action</th><th>Actor and reason</th><th>When</th><th>Previous fingerprint</th><th>This fingerprint</th><th>Check</th></tr></thead><tbody>
     ${A.events.map((e, i) => { const c = r?.res[i], bad = c && (!c.hashOk || c.linkOk === false);
       return `<tr ${bad ? 'style="background:var(--bad-soft)"' : ""}><td class="n">${e.id}</td><td class="small">${esc(e.table)} ${e.row}</td><td class="small">${esc(e.action)}</td><td class="small wrap" style="min-width:200px">${esc(e.actor || "-")}${e.reason ? `<div class="muted">${esc(e.reason)}</div>` : ""}</td>
       <td class="small">${esc(when(e.at))}</td><td class="mono small ${c && c.linkOk === false ? "bad" : ""}">${i === 0 ? '<span class="muted">window start</span>' : hshort(e.prev, 10)}</td><td class="mono small ${c && !c.hashOk ? "bad" : ""}">${hshort(e.hash, 10)}</td>
       <td class="small">${!c ? '<span class="muted">not checked</span>' : bad ? `<span class="bad">${!c.hashOk ? "contents changed" : "link broken"}</span>` : '<span class="ok">ok</span>'}</td></tr>`; }).join("")}</tbody></table></div></section>
   ${r ? `<div class="notice ${r.first ? "warn" : "good"}" style="margin-top:16px" aria-live="polite">${r.first ? `<strong>The chain breaks at event ${r.first.id}:</strong> ${esc(r.first.why)}.` : `<strong>The chain is intact.</strong> Each of the ${A.events.length} events hashes to its stored hash, and each links to the one before.`}</div>` : ""}
   <section class="panel" style="margin-top:16px" aria-labelledby="tp-t"><header><h2 id="tp-t">Try to rewrite history</h2>${A.tampered ? '<span class="tag bad">history rewritten in this page</span>' : ""}</header>
-    <div class="pad stack"><p class="muted" style="margin:0;max-width:80ch">Edit one event in this page's copy of the chain, then verify. Editing the contents breaks that event's own hash. A database owner could also recompute the hash, which moves the break to the next event. They would have to rewrite every later event too, and then nothing inside the chain would show it: only a hash kept outside the database can.</p>
+    <div class="pad stack"><p class="muted" style="margin:0;max-width:80ch">Pick an event, change it, then verify the chain. The page shows exactly where the chain breaks.</p>
+      ${more("Editing an event breaks its own fingerprint. A database owner could also recompute that fingerprint, which moves the break to the next event. They would have to rewrite every later event too, and then nothing inside the chain would show it: only a fingerprint kept outside the database can.")}
       <div class="row"><div class="field" style="min-width:260px;flex:1"><label for="tpick">Event to edit</label><select id="tpick">${A.events.map((e) => `<option value="${e.id}" ${e.id === A.pick ? "selected" : ""}>${e.id}: ${esc(e.table)} ${esc(e.action)}${e.reason ? ", with a reason" : ""}</option>`).join("")}</select></div>
-        <div><label id="tm">What the attacker does</label><div class="seg" role="group" aria-labelledby="tm"><button type="button" aria-pressed="${A.mode === "contents"}" data-mode="contents">Edit contents</button><button type="button" aria-pressed="${A.mode === "recompute"}" data-mode="recompute">Edit and recompute its hash</button></div></div>
+        <div><label id="tm">What the tamperer does</label><div class="seg" role="group" aria-labelledby="tm"><button type="button" aria-pressed="${A.mode === "contents"}" data-mode="contents">Edit contents</button><button type="button" aria-pressed="${A.mode === "recompute"}" data-mode="recompute">Edit and recompute its fingerprint</button></div></div>
         <button class="btn" id="tdo" type="button" ${hasSubtle ? "" : "disabled"}>Rewrite it</button><button class="btn quiet" id="treset" type="button" ${A.tampered ? "" : "disabled"}>Restore</button></div>
       ${A.tampered && A.mode === "recompute" && pick && pick.id === last.id ? `<div class="notice warn"><strong>This is the newest event.</strong> No later event records its hash, so recomputing it leaves a chain that verifies. Only an anchor kept outside the database would catch this.</div>` : ""}
       <p class="small muted" style="margin:0">Anchors: ${a.count ? `${a.count} on file.` : "none recorded."} <code>python -m carbonx.evidence.anchor record</code> copies the chain's latest hash to a file; kept somewhere the database owner cannot reach, it makes this attack visible.</p></div></section>`;

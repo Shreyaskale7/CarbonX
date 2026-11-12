@@ -16,7 +16,21 @@ double-click as well as from the server.
   regenerate the report from the database.
 - Research prototype. It does not verify emissions or issue assurance.
 
-## Views
+## Plain-language layer
+
+Written for someone outside the field, so the console can be explained without a glossary.
+
+- Sidebar names are plain: Start here, Every figure, Saved reports, Factor history, How much it
+  matters, Next year's factor, Spot checks, Change log. The ids and routes are unchanged.
+- **Start here** opens with three steps (see where a figure comes from; prove a report has not
+  changed; try to tamper with the record), each a button that jumps to the right place.
+- The four factor rules carry plain labels (`PLAIN` in the template); the technical name is in the
+  button's tooltip. The 16 exceptions are grouped by kind, with the full table under "Show all".
+- Each view has a one-sentence intro. The longer explanation sits in a "What does this mean?" fold
+  (`more()`), so nothing was removed, only moved out of the way. The Scope 2 qualifier on the
+  Materiality page stays visible.
+
+## Views (technical names)
 
 Overview (headline figures, reproducibility check), Ledger (every figure back to
 its bill, factor row and audit events), Reports (re-hash, compare two, download
