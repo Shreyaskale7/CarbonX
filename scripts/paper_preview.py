@@ -1,11 +1,11 @@
-"""A two-column PDF PREVIEW of paper/main.tex, for reading before it is typeset.
+"""A two-column PDF rendering of paper/main.tex, for reading and for circulating before it is typeset.
 
-    python scripts/paper_preview.py      # -> paper/main_preview.pdf   (needs playwright with Chromium)
+    python scripts/paper_preview.py      # -> paper/CarbonX_paper.pdf   (needs playwright with Chromium)
 
 This is not LaTeX output. It converts the subset of LaTeX that main.tex uses to HTML and prints
 that with Chromium in an IEEE-like layout, so the words, numbers, tables and figures are exactly
 main.tex's, but fonts, hyphenation, float placement and page breaks are not what IEEEtran gives.
-Open items stay visible in red. For the submission copy, compile main.tex (Overleaf, or any TeX).
+Any open \verify item would still show in red. For a venue that wants the typeset file, compile main.tex (Overleaf, or any TeX).
 """
 import base64
 import html
@@ -43,7 +43,8 @@ tr:last-child td { border-bottom: 2px solid #000; }
 code { font: 8pt 'Cascadia Mono', Consolas, monospace; }
 .v { color: #c00; font-weight: bold; }
 ul { margin: 0 0 4px 14px; padding: 0; } li { margin: 0; }
-.refs { font-size: 8pt; } .refs p { margin: 0 0 2px 14px; text-indent: -14px; }
+.refs { font-size: 8pt; } .refs p { margin: 0 0 2px 14px; text-indent: -14px; overflow-wrap: anywhere; } .refs code { overflow-wrap: anywhere; }
+h2, h3 { break-after: avoid; }
 """
 EQ = ("<math display='block'><mfrac><mrow><mi>&Delta;</mi><mi mathvariant='normal'>GEI</mi></mrow>"
       "<msub><mi mathvariant='normal'>GEI</mi><mi>b</mi></msub></mfrac><mo>=</mo><mi>s</mi><mo>(</mo>"
@@ -171,10 +172,13 @@ def build() -> str:
     for key, text in sorted(items, key=lambda kv: cites[kv[0]]):
         refs.append(f"<p>[{cites[key]}] {inline(text.strip().replace(chr(10), ' '), nums, cites, labels)}</p>")
     title = re.search(r"\\title\{(.*)\}", tex)[1]
-    return (f"<!doctype html><meta charset=utf-8><style>{CSS}</style><div class=banner>PREVIEW rendered from paper/main.tex by scripts/paper_preview.py: "
-            "same words, numbers, tables and figures, but not typeset by LaTeX. Red [VERIFY] items are unresolved.</div>"
-            f"<div class=head><h1>{html.escape(title)}</h1><div class=authors><span class=v>[VERIFY: authors, in order]</span><br>"
-            "RV College of Engineering, Bengaluru, India</div></div><div class=cols>"
+    names = re.search(r"\\IEEEauthorblockN\{([^}]*)\}", tex)[1]
+    affil = re.search(r"\\IEEEauthorblockA\{([^\\]*)\\\\", tex)[1].strip()
+    emails = re.sub(r"^\\texttt\{(.*)\}$", r"\1", re.search(r"\\newcommand\{\\authoremails\}\{(.*)\}\s*\n", tex)[1])
+    emails = emails.replace("\\{", "{").replace("\\}", "}")
+    return (f"<!doctype html><meta charset=utf-8><style>{CSS}</style>"
+            f"<div class=head><h1>{html.escape(title)}</h1><div class=authors><b>{html.escape(names)}</b><br>"
+            f"{html.escape(affil)}<br><code>{html.escape(emails)}</code></div></div><div class=cols>"
             f"<p class=abs><i>Abstract</i>&mdash;{inline(abstract, nums, cites, labels)}</p>"
             f"<p class=kw><i>Index Terms</i>&mdash;{html.escape(keywords)}</p>" + "".join(out)
             + "<h2>References</h2><div class=refs>" + "".join(refs) + "</div></div>")
@@ -183,14 +187,14 @@ def build() -> str:
 def main() -> None:
     from playwright.sync_api import sync_playwright
     page_html = build()
-    target = PAPER / "main_preview.pdf"
+    target = PAPER / "CarbonX_paper.pdf"
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page()
         pg.set_content(page_html)
         pg.pdf(path=str(target), format="Letter", print_background=True, margin={"top": "0.75in", "bottom": "0.9in", "left": "0.625in", "right": "0.625in"},
                display_header_footer=True, header_template="<span></span>",
-               footer_template="<div style='font:7pt sans-serif;width:100%;text-align:center;color:#555'>PREVIEW, not typeset by LaTeX &mdash; <span class='pageNumber'></span></div>")
+               footer_template="<div style='font:8pt Times New Roman,serif;width:100%;text-align:center;color:#222'><span class='pageNumber'></span></div>")
         b.close()
     print("wrote", target)
 

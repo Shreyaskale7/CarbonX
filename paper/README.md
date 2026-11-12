@@ -30,13 +30,27 @@ columns, not the typeset result.
   marked `\verify{...}` in red, 16 of them at the time of writing, and the paper
   cannot be submitted while any remain (`--submit-check`).
 
-## Before submitting
+## Status (2026-11-12)
 
-1. Resolve every `\verify{}`: confirm the BEE text against the notified
-   procedure, find the target notification, fix the references' details.
-2. Fill the authors, ORCID iDs and the acknowledgement (including the AI-use
-   wording the venue requires; see `docs/AI_USE.md`).
-3. Mint the registry's DOI and cite it; settle the licence and CEA's terms.
-4. Check the venue's template, page limit and reference style; this is a
-   six-page-class draft.
+Every `erify{}` item has been resolved in the text: each is now either a cited statement or a stated
+limitation (Section VIII of the paper). `python scripts/paper_build.py --submit-check` passes. What is
+still open is not hidden in the paper, it is written there:
+
+- the BEE file has no version label, and the notified targets, baseline year and treatment of process
+  emissions come from a published summary (ICAP), not the gazette;
+- the five-percent level is the one commonly applied in practice, cited to practitioner guidance;
+- the reporting date is not fixed by the procedure in a way we could confirm;
+- the registry is not yet deposited with a DOI, because CEA's permission request (sent 9 Nov 2026)
+  has no reply.
+
+`python scripts/paper_preview.py` writes `CarbonX_paper.pdf`, a rendering of `main.tex` in an
+IEEE-like layout (not typeset by LaTeX). `CarbonX_paper_overleaf.zip` holds `main.tex`,
+`numbers.tex`, `tables/` and `figs/` for a typeset copy on Overleaf (which provides `IEEEtran.cls`).
+
+## Before a venue submission
+
+1. Confirm the author order and add ORCID iDs if the venue wants them; add any funding statement.
+2. Check the venue's template, page limit and reference style.
+3. Mint the registry's DOI after CEA replies, and cite it in place of the repository address.
+4. Check the AI-use wording against the venue's rule (see `docs/AI_USE.md`).
 5. Do the independent hand check of the registry (`docs/paper/HAND_CHECK.csv`).
