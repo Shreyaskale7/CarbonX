@@ -40,7 +40,11 @@ of factor change and each reading of BEE's rule does at that share), Forecast
 (the leakage-safe backtest of one-year-ahead factor nowcasts; proposed scope,
 unsigned), Sampling (the PPS draw, redone in the browser and compared with the
 stored one), Audit trail (chain check, and an attempt to rewrite history).
-Ctrl/Cmd+K opens a command palette; keys 1 to 8 switch views.
+**BEE forms** (added 2026-11-13): Form I and Form A drafts and the credits calculation for the newest report, in three samples
+(no target loaded, a fictional target 2% below actual, one 2% above). The figures are computed by `carbonx.compliance`
+from the embedded report text at build time, on a synthetic plant with every activity taken as inside the gate. The page says
+it is a sample, that nothing is signed, and that Form B is the verifier's. A test ties it to the compliance code.
+Ctrl/Cmd+K opens a command palette; keys 1 to 9 switch views.
 
 Materiality and Forecast are computed by the same functions that write
 `docs/RQ1_RESULTS.md`, `docs/RQ3_COMPLIANCE.md` and `docs/NOWCAST_RESULTS.md`

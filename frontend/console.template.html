@@ -412,6 +412,7 @@ const S = {
   reg: {key: DATA.registry.series[0].key, year: null, ranges: true, hover: null},
   rep: {a: 2, b: 6, detail: 6, verifyPick: 2},
   samp: {report: latest("VINTAGE_MATCHED").id, conf: "0.95", tol: String(Number(DATA.sampling.tolerable_pct)), nonce: DATA.sampling.nonce, results: {}, run: null},
+  bee: {sc: 1},
   mat: {s: 30, baseline: DATA.materiality.default_baseline},
   audit: {events: JSON.parse(JSON.stringify(DATA.audit.window)), pick: null, mode: "contents", result: null, tampered: false},
 };
@@ -419,7 +420,7 @@ S.audit.pick = S.audit.events.find((e) => e.reason)?.id ?? S.audit.events[0].id;
 
 /* ---------- shell ---------- */
 const VIEWS = [["overview", "Start here", ""], ["ledger", "Every figure", String(DATA.ledger.length)], ["reports", "Saved reports", String(DATA.reports.length)],
-               ["registry", "Factor history", ""], ["materiality", "How much it matters", ""], ["forecast", "Next year's factor", ""], ["sampling", "Spot checks", ""], ["audit", "Change log", String(DATA.audit.total_events)]];
+               ["bee", "BEE forms", ""], ["registry", "Factor history", ""], ["materiality", "How much it matters", ""], ["forecast", "Next year's factor", ""], ["sampling", "Spot checks", ""], ["audit", "Change log", String(DATA.audit.total_events)]];
 const PLAIN = {LATEST_AVAILABLE: "Newest factor", VINTAGE_MATCHED: "That year's factor", AS_OF_REPORT: "Newest by the deadline", BASELINE_FROZEN: "Baseline year, frozen"};
 const plain = (p) => PLAIN[p] || p;
 const more = (html, label = "What does this mean?") => `<details class="more"><summary>${label}</summary><div class="mb">${html}</div></details>`;
@@ -449,9 +450,9 @@ function route(focus) {
 window.addEventListener("hashchange", () => route(true));
 
 function render() {
-  const view = {overview: renderOverview, ledger: renderLedger, reports: renderReports, registry: renderRegistry, materiality: renderMateriality, forecast: renderForecast, sampling: renderSampling, audit: renderAudit}[S.view];
+  const view = {overview: renderOverview, ledger: renderLedger, reports: renderReports, bee: renderBee, registry: renderRegistry, materiality: renderMateriality, forecast: renderForecast, sampling: renderSampling, audit: renderAudit}[S.view];
   $("#main").innerHTML = `<div class="view">${view()}</div>` + pageFooter();
-  ({overview: bindOverview, ledger: bindLedger, reports: bindReports, registry: bindRegistry, materiality: bindMateriality, forecast: bindForecast, sampling: bindSampling, audit: bindAudit})[S.view]();
+  ({overview: bindOverview, ledger: bindLedger, reports: bindReports, bee: bindBee, registry: bindRegistry, materiality: bindMateriality, forecast: bindForecast, sampling: bindSampling, audit: bindAudit})[S.view]();
   $$("h1", $("#main")).forEach((h) => h.setAttribute("tabindex", "-1"));
 }
 const pageFooter = () => `<footer class="page">Snapshot generated ${esc(when(DATA.meta.generated_at))} by <code>scripts/build_console.py</code> from the sample database
@@ -728,6 +729,58 @@ function bindReports() {
   $("#cmp-b").onchange = (e) => { S.rep.b = +e.target.value; $("#cmp-out").innerHTML = diffHTML(byId(S.rep.a), byId(S.rep.b)); };
   $("#dl").onclick = () => { const r = byId(S.rep.detail), a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([r.output], {type: "application/json"})); a.download = `carbonx-report-${r.id}.json`; a.click(); URL.revokeObjectURL(a.href); };
+}
+
+/* ---------- BEE forms ---------- */
+function renderBee() {
+  const B = DATA.bee, sc = B.scenarios[S.bee.sc], fi = B.form_i, fa = sc.form_a, en = sc.entitlement;
+  const row = (k, v, note = "") => `<tr><td>${esc(k)}</td><td class="n mono">${v}</td><td class="wrap muted small">${esc(note)}</td></tr>`;
+  const num = (x, u, places = 3) => x === null || x === undefined ? `<span class="muted">not recorded</span>` : `${esc(dp(x, places))} ${esc(u || "")}`;
+  const mine = `<span class="muted">to be filled by the entity</span>`;
+  const sp = fi["5.1(c)(iii) specific GHG emissions"], pr = fi.production, a7 = fa["7 achieved specific GHG emissions"];
+  const f8 = fa["8 production (baseline)"], basis = fa["9 basis"], t = en.target;
+  const result = en.outcome
+    ? `<span class="${en.entitlement_tco2e_equivalent.startsWith("-") ? "bad" : "ok"}"><strong>${esc(en.outcome.split(":")[0])}</strong></span>: <span class="mono">${esc(dp(en.entitlement_tco2e_equivalent, 6))}</span> tCO2e-equivalent`
+    : `<strong>withheld</strong>: ${esc(en.withheld_because)}`;
+  return `<div class="head"><div><h1>BEE forms</h1><p class="lede">The same record drafts the figures BEE's Form I and Form A ask for, and the credits a plant earns or owes.</p>
+      ${more("Form I is the plant's annual energy and emissions form, and Form A is its performance assessment (BEE's procedure, Annexures V and VI). Credits are (official target minus actual intensity) times production. Every figure comes from one saved report, so it can be traced and rebuilt.")}</div>
+    <div class="seg" role="group" aria-label="Sample target">${B.scenarios.map((x, i) => `<button type="button" aria-pressed="${i === S.bee.sc}" data-sc="${i}">${esc(x.label)}</button>`).join("")}</div></div>
+  <div class="notice warn"><strong>Sample only.</strong> The plant is synthetic and the targets are fictional: no real target is loaded. This is a draft worksheet for the plant and its verifier. It is not a filing, nothing is signed, and Form B belongs to the verifier.</div>
+  <div class="grid2" style="margin-top:16px">
+    <section class="panel" aria-labelledby="fi-t"><header><h2 id="fi-t">Form I: annual energy and emissions</h2><span class="tag">report #${esc(B.report_id)}, ${esc(B.fy)}</span></header>
+      <div class="scroll"><table><thead><tr><th>Row</th><th class="n">Value</th><th>Note</th></tr></thead><tbody>
+        ${row("Production (equivalent product)", pr ? num(pr.quantity, pr.unit, 1) : num(null), pr ? pr.product_code.replace(/_/g, " ") : "")}
+        ${row("(i) Electricity purchased", num(fi["5.1(b)(i) electricity purchased (million kWh)"], "million kWh", 3), "inside the plant's gate")}
+        ${row("(xi) Direct, energy related", num(fi["5.1(b)(xi) direct GHG, energy related (tCO2e)"], "tCO2e", 3), "fuel burned on site")}
+        ${row("(xii) Indirect, energy related", num(fi["5.1(b)(xii) indirect GHG, energy related (tCO2e)"], "tCO2e", 3), "bought electricity")}
+        ${row("(xiii) Direct, process related", num(null), "CarbonX does not record process emissions yet")}
+        ${row("(xiv) Total direct and indirect", num(null), "includes process emissions, so not given")}
+        ${row("Subtotal without process", num(fi.subtotal_excluding_process_tco2e, "tCO2e", 3), "what CarbonX can state")}
+        ${row("(c)(iii) Specific emissions", sp ? num(sp.value, sp.unit, 6) : num(null), sp ? "total over production" : (fi.specific_withheld_because || ""))}
+      </tbody></table></div>
+      <div class="pad small muted">Not provided: ${Object.keys(B.not_provided).map(esc).join("; ")}.</div></section>
+    <section class="panel" aria-labelledby="fa-t"><header><h2 id="fa-t">Form A: performance assessment</h2><span class="tag">${esc(sc.label)}</span></header>
+      <div class="scroll"><table><thead><tr><th>Field</th><th class="n">Value</th><th>Note</th></tr></thead><tbody>
+        ${row("1 to 6 Entity, registration, sector, verifier", mine, "BEE assigns the registration number")}
+        ${row("7 Achieved specific emissions", a7 ? num(a7.value, a7.unit, 6) : num(null), a7 ? "same figure as Form I" : "withheld")}
+        ${row("8 Production: baseline-year output", f8.baseline_year_output ? num(f8.baseline_year_output.quantity, f8.baseline_year_output.unit, 1) : num(null), "the form does not say which reading it means")}
+        ${row("8 Production: this cycle", f8.production_in_this_cycle ? num(f8.production_in_this_cycle.quantity, f8.production_in_this_cycle.unit, 1) : num(null), "both readings are shown")}
+        ${row("9 Certificates issued or purchased", `<span class="muted">no count is given</span>`, "BEE's file does not say what one certificate is worth or how fractions round")}
+        ${row("10 to 11 Reduction measures", mine, "entered by the entity, not verified by CarbonX")}
+        ${row("Undertaking, signature, seal", `<span class="muted">the entity's alone</span>`, "never generated")}
+      </tbody></table></div></section>
+  </div>
+  <section class="panel" style="margin-top:16px" aria-labelledby="cr-t"><header><h2 id="cr-t">Credits earned or owed</h2><span class="tag ${t ? "" : "acc"}">${t ? "fictional target" : "no target loaded"}</span></header>
+    <div class="pad stack">
+      <p class="mono small" style="margin:0">credits = (official target - actual intensity) x production</p>
+      <dl class="kv"><dt>Official target</dt><dd>${t ? `<span class="mono">${esc(dp(t.value, 6))}</span> ${esc(t.unit)} <span class="tag">${esc(t.status)}</span> ${esc(t.source_citation)}` : `<span class="muted">none loaded: the notification has not been read into CarbonX</span>`}</dd>
+        <dt>Actual intensity</dt><dd>${en.achieved ? `<span class="mono">${esc(dp(en.achieved.value, 6))}</span> ${esc(en.achieved.unit)}` : "withheld"}</dd>
+        <dt>Production</dt><dd>${en.production ? `<span class="mono">${esc(dp(en.production.quantity, 1))}</span> ${esc(en.production.unit)}` : "withheld"}</dd>
+        <dt>Result</dt><dd>${result}</dd></dl>
+      <p class="muted small" style="margin:0;max-width:80ch">${esc(en.note)}</p></div></section>`;
+}
+function bindBee() {
+  $$("[data-sc]").forEach((b) => b.onclick = () => { S.bee.sc = +b.dataset.sc; render(); $(`[data-sc="${S.bee.sc}"]`)?.focus(); });
 }
 
 /* ---------- factor registry ---------- */
@@ -1036,7 +1089,7 @@ document.addEventListener("keydown", (e) => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); palette.open ? palette.close() : openPalette(); return; }
   if (e.key === "Escape" && $("#drawer").classList.contains("open") && !document.querySelector("dialog[open]")) { closeDrawer(); return; }
-  if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-8]$/.test(e.key) && !document.querySelector("dialog[open]")) go(VIEWS[+e.key - 1][0]);
+  if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key) && !document.querySelector("dialog[open]")) go(VIEWS[+e.key - 1][0]);
 });
 
 drawSample().then(() => { route(false); });

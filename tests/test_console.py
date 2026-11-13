@@ -258,3 +258,34 @@ def test_embedded_materiality_and_forecast_equal_what_the_code_gives_now():
                                                        "f": build_console.forecast()})))
     assert DATA["materiality"] == fresh["m"] and DATA["forecast"] == fresh["f"]
     assert DATA["registry"] == json.loads(json.dumps(build_console.registry()))
+
+
+# ---- the BEE worksheets are what the compliance code gives for the embedded report ---------
+
+def test_the_bee_worksheets_are_what_the_compliance_code_gives_for_the_embedded_report():
+    from carbonx.compliance import form_i
+    B = DATA["bee"]
+    rep = next(r for r in DATA["reports"] if r["id"] == B["report_id"])
+    tags = {ln["activity_id"]: {"tag_id": 0, "boundary": "inside", "basis": "sample"}
+            for ln in json.loads(rep["output"])["lines"]}
+    assert B["form_i"] == json.loads(form_i.form_i(rep["output"], tags))["facilities"][0]
+    none, below, above = B["scenarios"]
+    assert none["entitlement"]["entitlement_tco2e_equivalent"] is None
+    assert "no target recorded" in none["entitlement"]["withheld_because"]
+    for scenario, negative in ((below, True), (above, False)):
+        target = scenario["entitlement"]["target"]
+        assert target["status"] == "assumed" and "FICTIONAL" in target["source_citation"]
+        assert scenario["entitlement"]["entitlement_tco2e_equivalent"].startswith("-") is negative
+    sp = B["form_i"]["5.1(c)(iii) specific GHG emissions"]
+    assert abs(Decimal(sp["value"]) - Decimal(none["entitlement"]["achieved"]["value"])) <= Decimal("0.000001")
+
+
+def test_the_bee_worksheets_never_state_a_certificate_count_or_sign_anything():
+    for scenario in DATA["bee"]["scenarios"]:
+        fa = scenario["form_a"]
+        assert fa["9 number of carbon credit certificates issued or purchased"] is None
+        assert all(v is None for v in fa["to_be_filled_by_the_entity"].values())
+        assert "no certificate count" in scenario["entitlement"]["note"]
+    assert DATA["bee"]["form_i"]["5.1(b)(xiii) direct GHG, process related (tCO2e)"] is None
+    assert DATA["bee"]["form_i"]["5.1(b)(xiv) total direct and indirect (tCO2e)"] is None
+    assert "Sample only" in PAGE and "not a filing" in PAGE

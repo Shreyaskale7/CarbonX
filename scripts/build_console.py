@@ -262,6 +262,34 @@ def sampling(conn: psycopg.Connection, report_id: int) -> dict:
                       for i in s["items"]]}
 
 
+def bee_forms(reports_data: list[dict]) -> dict:
+    """Form I and Form A drafts, and the credits, for the newest VINTAGE_MATCHED report, from carbonx.compliance.
+
+    Synthetic by construction: every activity is taken as inside the gate, and the targets are fictional (a fraction
+    of the achieved intensity), marked 'assumed'. Pure: it reads only the embedded report text."""
+    from carbonx.compliance import entitlement, form_a, form_i
+    rep = [r for r in reports_data if r["policy"] == "VINTAGE_MATCHED"][-1]
+    out = json.loads(rep["output"])
+    tags = {ln["activity_id"]: {"tag_id": 0, "boundary": "inside",
+                                "basis": "sample: all activities taken as inside the gate"} for ln in out["lines"]}
+    fid = out["facilities"][0]["facility_id"]
+    achieved = json.loads(entitlement.entitlements(rep["output"], {}, None, tags))["facilities"][0]["achieved"]
+    scenarios = []
+    for sid, label, mult in (("none", "No target loaded yet", None), ("below", "Fictional target 2% below actual", Decimal("0.98")),
+                             ("above", "Fictional target 2% above actual", Decimal("1.02"))):
+        targets: dict = {}
+        if mult is not None:
+            targets[fid] = {"target_id": 0, "unit": achieved["unit"], "status": "assumed", "source_url": None, "baseline_fy": None,
+                            "value": format((Decimal(achieved["value"]) * mult).quantize(Decimal("0.000001")), "f"),
+                            "source_citation": f"FICTIONAL sample target: actual intensity x {mult}"}
+        ent = entitlement.entitlements(rep["output"], targets, None, tags)
+        scenarios.append({"id": sid, "label": label, "entitlement": json.loads(ent)["facilities"][0],
+                          "form_a": json.loads(form_a.form_a(ent))["facilities"][0]})
+    drafted = json.loads(form_i.form_i(rep["output"], tags))
+    return {"report_id": rep["id"], "policy": rep["policy"], "fy": out["compliance_year"],
+            "form_i": drafted["facilities"][0], "not_provided": drafted["not_provided"], "scenarios": scenarios}
+
+
 def collect() -> dict:
     with psycopg.connect(db.url()) as conn:
         reps = reports(conn)
@@ -285,7 +313,7 @@ def collect() -> dict:
             "policies": [{"code": p.value, "blurb": POLICY_DESCRIPTIONS[p]} for p in Policy],
             "reports": reps, "ledger": ledger(conn), "coverage": cov,
             "exceptions": plain(exceptions(conn, ORG_ID)), "audit": trail,
-            "registry": registry(), "sampling": ref,
+            "registry": registry(), "sampling": ref, "bee": bee_forms(reps),
             "materiality": materiality(), "forecast": forecast(),
         }
     return data
@@ -333,7 +361,7 @@ def main() -> None:
         marker = '<script id="data" type="application/json">'
         start = built.index(marker) + len(marker)
         data = json.loads(built[start:built.index("</script>", start)])
-        data.update(registry=registry(), materiality=materiality(), forecast=forecast())
+        data.update(registry=registry(), materiality=materiality(), forecast=forecast(), bee=bee_forms(data["reports"]))
         html = render(data)
     else:
         html = render(collect())
