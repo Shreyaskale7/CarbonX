@@ -53,3 +53,15 @@ RQ1 or RQ3, and it is scope creep.
 | ____ | | | |
 | ____ | | | |
 | Faculty guide(s): rubric still met for DBMS / AI/ML / ToC? | | | |
+
+## Added later at one member's request, not yet signed by the team
+
+Same status as the compliance module above: built without the whole-team written agreement CLAUDE.md requires.
+Each is small, reads existing data, and can be removed without touching the ledger.
+
+- Evidence pack (`src/carbonx/compliance/evidence_pack.py`): one report's files, manifest and a stdlib re-check script.
+- Restatement log (`src/carbonx/ingest/restatements.py`, `docs/RESTATEMENTS.md`): every revision of CEA's grid factor.
+- CSV import for monthly activity and production (`src/carbonx/ingest/activity_csv.py`).
+- Controls map (`docs/CONTROL_MAP.md`). ISO 14064-3 was not read.
+
+Proposed but NOT built, waiting for sign-off: locked periods, governance record for the factor rule, monitoring plan draft, report status with verifier notes.
