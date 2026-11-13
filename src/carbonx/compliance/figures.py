@@ -52,8 +52,8 @@ class Figures:
                 "line(s) are unresolved; the figures are incomplete")
 
 
-def _line_tco2e(line: dict[str, Any]) -> Fraction:
-    """The engine's exact result for a report line, from the inputs the report pinned."""
+def line_program(line: dict[str, Any]) -> tuple[str, Fraction]:
+    """The engine's typed program for a report line, and its exact result, from the inputs the report pinned."""
     f = line["factor"]
     numerator, _, denominator = f["unit"].partition("/")
     factor: Any = SimpleNamespace(value=Decimal(f["value"]), numerator_unit=numerator,
@@ -61,8 +61,13 @@ def _line_tco2e(line: dict[str, Any]) -> Fraction:
                                   version_label=f["source_version"])
     if "ncv" in line:
         return emissions(Decimal(line["quantity"]), line["unit"], factor, Decimal(line["ncv"]),
-                         line["ncv_unit"], Decimal(line["oxidation_factor"]))[1]
-    return emissions(Decimal(line["quantity"]), line["unit"], factor)[1]
+                         line["ncv_unit"], Decimal(line["oxidation_factor"]))
+    return emissions(Decimal(line["quantity"]), line["unit"], factor)
+
+
+def _line_tco2e(line: dict[str, Any]) -> Fraction:
+    """The engine's exact result for a report line."""
+    return line_program(line)[1]
 
 
 def _production(report: dict[str, Any], facility: dict[str, Any]) -> tuple[Fraction | None, str | None]:

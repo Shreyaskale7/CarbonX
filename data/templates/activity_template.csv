@@ -1,0 +1,4 @@
+kind,facility_id,item,period_start,period_end,quantity,unit,ncv,ncv_unit,oxidation_factor,meter_id
+activity,1,grid_electricity,2025-04-01,2025-05-01,120000,kWh,,,,
+activity,1,fuel.other_bituminous_coal,2025-04-01,2025-05-01,50,t,4000,kcal/kg,0.98,
+production,1,CEMENT,2025-04-01,2025-05-01,9000,t,,,,
