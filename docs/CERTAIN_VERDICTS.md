@@ -20,6 +20,9 @@ reduction. Under that reading the plant passes if its real reduction is at least
 A plant anywhere from **1.19% worse** to **1.00% better** than its baseline passes or fails depending only on which
 reading is used. That window is 2.19 points wide, more than twice the target.
 
+**How big is it really?** 30% is an illustration. The few company disclosures collected in `COMPANY_SHARES.md`
+show Scope 2 shares of about 1% to 19%, where the window is correspondingly narrower. Say this if asked.
+
 ## Where it is
 - Rule: `src/carbonx/compliance/certain.py` (exact fractions)
 - Test: `tests/test_certain.py` checks it against trying every reading one by one, on generated plants

@@ -1,5 +1,23 @@
 # Status: each phase against its own acceptance test
 
+## Update 2026-12-01 (read this before the table below, which is dated 2026-10-21)
+
+Changed since the table was written:
+
+- **Paper:** a 4-page draft exists (`paper/main.tex`), with the certain-verdict result. Not compiled with LaTeX, not
+  submitted, venue not chosen. The table's "no preprint" still holds.
+- **Real bills (phase 6):** 40 redacted bills from one utility have been tried; accuracy and calibration are not met,
+  the human review of them is not done, and three utilities are needed.
+- **Sectors (phase 8):** still no sector rows. `docs/COMPANY_SHARES.md` gives company-level shares for seven companies,
+  which are not the target basis.
+- **Added without the team's written agreement** (`SCOPE_PROPOSAL.md`): compliance worksheets, evidence pack,
+  restatement log, CSV import, controls map.
+- **Certain verdicts** (`CERTAIN_VERDICTS.md`): part of the materiality and RQ3 work.
+- **CI:** passed on Postgres 16 on 2026-11-30 (311 passed, 23 skipped) at `a901a6d`. Work after that commit has not
+  been through CI until it is pushed.
+- **Open, needing people:** bill review, sector shares on the target basis, gazette targets, CEA reply and DOI, team
+  sign-off, named phase owners.
+
 As of 2026-10-21, commit history `be78e97..HEAD`. The acceptance tests are the
 ones in `docs/BUILD_PLAN.md`, quoted or paraphrased. "Met" means the stated test
 passes; anything short of that says what is missing.

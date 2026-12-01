@@ -55,6 +55,7 @@ jobs:
           python scripts/compare_bee_ipcc.py
           python scripts/dib_figures.py
           python scripts/restatement_report.py
+          python scripts/company_windows.py
           git diff --exit-code docs/ data/cea/CHANGELOG.md
       - name: the console is its template plus its embedded data
         run: python scripts/build_console.py --check
