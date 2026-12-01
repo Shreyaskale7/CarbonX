@@ -78,7 +78,7 @@ def inline(t: str, nums: dict, cites: dict, labels: dict) -> str:
     t = re.sub(r"\\eqref\{([^}]*)\}", lambda m: f"({labels[m[1]]})", t)
     t = re.sub(r"\\ref\{([^}]*)\}", lambda m: str(labels[m[1]]), t)
     t = t.replace("``", "&ldquo;").replace("''", "&rdquo;").replace("\\%", "%").replace("\\ldots", "&hellip;").replace("~", "&nbsp;")
-    t = t.replace("\\_", "_").replace("\\&", "&amp;").replace("\\\\", "<br>").replace("$-$", "&minus;")
+    t = t.replace("\\'n", "&#324;").replace("pp.&nbsp;761--791", "pp.&nbsp;761&ndash;791").replace("\\_", "_").replace("\\&", "&amp;").replace("\\\\", "<br>").replace("$-$", "&minus;")
     return t
 
 

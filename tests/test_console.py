@@ -21,6 +21,7 @@ from unittest import mock
 
 import pytest
 
+from carbonx.compliance import certain
 from carbonx.sampling import pps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,7 +102,7 @@ const fs = require("fs"), vm = require("vm"), {webcrypto} = require("crypto");
 const page = fs.readFileSync(process.argv[1], "utf8"), job = JSON.parse(fs.readFileSync(0, "utf8"));
 const block = page.split("/* ==== PURE LOGIC START ====")[1].split("/* ==== PURE LOGIC END ====")[0].replace(/^[^\n]*\n/, "");
 const ctx = vm.createContext({crypto: webcrypto, TextEncoder, console});
-vm.runInContext(block + "\nthis.L = {parseDec, formatScaled, emissionsScaled, sha256Hex, confidenceFactor, intervalFor, seedFraction, selectLines, evaluateSample, fixed, effectPct, shareNeeded, reductionShown, reductionNeeded};", ctx);
+vm.runInContext(block + "\nthis.L = {parseDec, formatScaled, emissionsScaled, sha256Hex, confidenceFactor, intervalFor, seedFraction, selectLines, evaluateSample, fixed, effectPct, shareNeeded, reductionShown, reductionNeeded, certainWindow, certainVerdict};", ctx);
 const L = ctx.L;
 (async () => {
   const out = {emissions: [], hashes: [], draws: [], evals: [], factors: [], selects: [], mat: []};
@@ -119,6 +120,7 @@ const L = ctx.L;
   }
   for (const d of job.mat.ds) for (const s of job.mat.ss)
     out.mat.push([L.fixed(L.effectPct(s, d), 2), L.fixed(L.reductionShown(s, d), 2), L.shareNeeded(d, job.mat.thr), L.reductionNeeded(d, 1), L.reductionNeeded(d, 3)]);
+  out.certain = job.certain.map((c) => [...L.certainWindow(c.s, c.ds, c.t), L.certainVerdict(c.s, c.ds, c.t, c.r)]);
   for (const e of job.evals) out.evals.push(L.evaluateSample(e.results, e.interval, e.conf, e.tolerable));
   for (const c of [0.9, 0.95, 0.99]) for (const k of [0, 1, 2, 3]) out.factors.push(L.confidenceFactor(c, k));
   console.log(JSON.stringify(out));
@@ -153,6 +155,22 @@ import rq3_compliance
 
 MAT_DS = sorted({k["d"] for k in DATA["materiality"]["kinds"]}
                 | {r["d"] for rows in DATA["materiality"]["baselines"].values() for r in rows} | {0.0, 5.0, -5.0, 0.5})
+
+
+CERTAIN = [{"s": s, "ds": [r["d"] for r in rows], "t": t, "r": r10 / 10}
+           for rows in DATA["materiality"]["baselines"].values() for s in (0, 10, 30, 55, 100)
+           for t in (1, 3) for r10 in range(-50, 81, 5)]
+
+
+def test_browser_certain_verdicts_equal_pythons(node_result):
+    words = {certain.MEETS: "meets", certain.MISSES: "misses", certain.DEPENDS: "depends"}
+    for c, (lo, hi, verdict) in zip(CERTAIN, node_result["out"]["certain"], strict=True):
+        s, t = Fraction(c["s"], 100), Fraction(str(c["t"])) / 100
+        ds = [Fraction(str(d)) / 100 for d in c["ds"]]
+        want_lo, want_hi = certain.window(s, ds, t)
+        assert abs(lo - float(want_lo * 100)) < 1e-9
+        assert abs(hi - float(want_hi * 100)) < 1e-9
+        assert verdict == words[certain.verdict(s, ds, t, Fraction(str(c["r"])) / 100)], c
 
 
 @pytest.fixture(scope="module")
@@ -192,7 +210,7 @@ def node_result():
             sel = pps.select([pps.Item(i + 1, Fraction(v, 10**6)) for i, v in enumerate(values)],
                              Fraction(j, 10**6), "ignored")
         py_selects.append({"certain": [[k, w] for k, w in sel.certain], "sampled": list(sel.sampled)})
-    job = {"ledger": DATA["ledger"], "mat": {"ds": MAT_DS, "ss": list(range(101)), "thr": 5.0},
+    job = {"certain": CERTAIN, "ledger": DATA["ledger"], "mat": {"ds": MAT_DS, "ss": list(range(101)), "thr": 5.0},
            "selects": [{"items": [format(Decimal(v).scaleb(-6), "f") for v in values], "j": j, "h9": h9}
                        for values, j, h9 in BOUNDARY], "texts": [r["output"] for r in DATA["reports"]] + ["", "é€nd"],
            "draws": draws,

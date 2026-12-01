@@ -47,6 +47,9 @@ still open is not hidden in the paper, it is written there:
 IEEE-like layout (not typeset by LaTeX). `CarbonX_paper_overleaf.zip` holds `main.tex`,
 `numbers.tex`, `tables/` and `figs/` for a typeset copy on Overleaf (which provides `IEEEtran.cls`).
 
+Updated 2026-11-30: restatement counts (Section V), the evidence pack (Section VII), the synthetic-data limitation
+(Section VIII). 4 pages in the preview rendering. Not yet compiled with LaTeX; the venue is not yet chosen.
+
 ## Before a venue submission
 
 1. Confirm the author order and add ORCID iDs if the venue wants them; add any funding statement.

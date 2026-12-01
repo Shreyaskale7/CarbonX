@@ -15,6 +15,7 @@ import hashlib
 import json
 import sys
 from collections import defaultdict
+from fractions import Fraction
 from itertools import pairwise
 from pathlib import Path
 from statistics import median
@@ -26,7 +27,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import rq1_materiality as rq1
 import rq3_compliance as rq3
 
+from carbonx.compliance import certain
 from carbonx.forecast import nowcast as nc
+from carbonx.ingest.restatements import restatements
 
 PAPER = ROOT / "paper"
 FACTORS, VERSIONS = ROOT / "data" / "cea" / "factors.csv", ROOT / "data" / "cea" / "versions.csv"
@@ -168,6 +171,20 @@ def compute() -> dict:
     effects = {e[0]: float(e[2].rstrip("%")) for e in rq1.effects()}
     n["revLargestFY"] = max(((fy, abs(pct(o[-1][2], o[0][2]))) for fy, o in series[USED].items() if len(o) > 1),
                             key=lambda t: t[1])[0][2:]
+
+    restated = restatements(FACTORS, VERSIONS, USED)["summary"]
+    n.update(nRestatements=str(restated["restatements"]), nRestatedYears=str(restated["years_restated"]),
+             nUsedYears=str(restated["years_published"]))
+
+    # certain verdicts: the range of real reduction in which the three readings disagree, at the lower reference target
+    values, first = rq3.load_values()
+    changes = [Fraction(round(d * 10**6), 10**8) for _, _, d in rq3.readings(values, first, rq3.DEFAULT_BASELINE)]
+    for name, share in (("A", 10), ("B", 30), ("C", 50)):
+        lo, hi = certain.window(Fraction(share, 100), changes, Fraction(str(rq3.TARGETS[0])) / 100)
+        n.update({f"winShare{name}": str(share), f"winWidth{name}": f"{float(100 * (hi - lo)):.2f}"})
+        if name == "B":
+            n.update(winLowB=f"{float(100 * abs(lo)):.2f}", winLowWord="worse" if lo < 0 else "better",
+                     winHighB=f"{float(100 * hi):.2f}")
 
     # year-on-year steps, headline series, and the long series table
     steps = first_steps(HEADLINE, series[HEADLINE])
