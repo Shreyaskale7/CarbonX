@@ -1,0 +1,30 @@
+PSPCL (Punjab) — INDUSTRIAL TAX INVOICE SAMPLE BILL #08 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1008 | Account ID: 1240251661
+1. Consumer & Connection Details
+Consumer Hindustan CNC Precision Machining CNC Precision
+Industry Sector
+Name Pvt. Ltd. Machining
+Location / Zone Ludhiana, India Tariff / Voltage LT-5(b) (415 V)
+Contract Recorded / Billed
+109 kVA 91 kVA / 91 kVA
+Demand MD
+Power Factor
+0.936 Effective Unit Cost ₹9.34 / kWh
+(PF)
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 25,580 56.9%
+Peak Slot (18:00 – 22:00) 9,784 21.8%
+Off-Peak Night Slot (22:00 – 06:00) 9,607 21.4%
+Total Billed Consumption 44,971 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (91 kVA) 21,840.00
+Energy Charges (ToU Weighted) 337,481.62
+Fuel & Power Purchase Cost Adjustment (FPPCA) 26,105.40
+PF Penalty (Surcharge) (Recorded PF: 0.936) 3,779.79
+HT/LT Meter & Equipment Rent 350.00
+State Electricity Duty (9.0% on Energy Charges) 30,373.35
+NET PAYABLE AMOUNT ₹ 419,930.16
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

@@ -1,0 +1,30 @@
+JVVNL (Rajasthan) — INDUSTRIAL TAX INVOICE SAMPLE BILL #49 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1049 | Account ID: 4464161270
+1. Consumer & Connection Details
+Zenith Commercial Printing Press Commercial Printing
+Consumer Name Industry Sector
+Pvt. Ltd. Press
+Location / Zone Jaipur, India Tariff / Voltage LT-5(b) (415 V)
+Contract Recorded / Billed
+153 kVA 141 kVA / 141 kVA
+Demand MD
+Power Factor
+0.929 Effective Unit Cost ₹9.68 / kWh
+(PF)
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 20,364 50.9%
+Peak Slot (18:00 – 22:00) 11,041 27.6%
+Off-Peak Night Slot (22:00 – 06:00) 8,578 21.5%
+Total Billed Consumption 39,983 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (141 kVA) 33,840.00
+Energy Charges (ToU Weighted) 302,643.37
+Fuel & Power Purchase Cost Adjustment (FPPCA) 17,717.50
+PF Penalty (Surcharge) (Recorded PF: 0.929) 5,084.41
+HT/LT Meter & Equipment Rent 350.00
+State Electricity Duty (9.0% on Energy Charges) 27,237.90
+NET PAYABLE AMOUNT ₹ 386,873.18
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

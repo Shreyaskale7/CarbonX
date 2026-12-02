@@ -1,0 +1,24 @@
+DHBVN (Haryana) — INDUSTRIAL TAX INVOICE SAMPLE BILL #40 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1040 | Account ID: 7271954644
+1. Consumer & Connection Details
+Consumer Name Omega Dairy Pvt. Ltd. Industry Sector Dairy & Milk Processing
+Location / Zone Gurugram, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Demand 365 kVA Recorded / Billed MD 344 kVA / 344 kVA
+Power Factor (PF) 0.928 Effective Unit Cost ₹9.88 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 102,845 58.7%
+Peak Slot (18:00 – 22:00) 47,057 26.9%
+Off-Peak Night Slot (22:00 – 06:00) 25,238 14.4%
+Total Billed Consumption 175,140 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (344 kVA) 103,200.00
+Energy Charges (ToU Weighted) 1,373,778.94
+Fuel & Power Purchase Cost Adjustment (FPPCA) 104,204.09
+PF Penalty (Surcharge) (Recorded PF: 0.928) 24,178.51
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 123,640.10
+NET PAYABLE AMOUNT ₹ 1,730,501.64
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

@@ -1,0 +1,25 @@
+WBSEDCL (West Bengal) — INDUSTRIAL TAX SAMPLE BILL #27 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1027 | Account ID: 2274350418
+1. Consumer & Connection Details
+Consumer Name Bharat Steel Rolling Pvt. Ltd. Industry Sector Steel Rolling & Foundry
+Location / Zone Kolkata, India Tariff / Voltage HT-2(a) (33 kV)
+Contract Demand 2410 kVA Recorded / Billed MD 2272 kVA / 2272 kVA
+Power Factor (PF) 0.967 Effective Unit Cost ₹9.23 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 679,278 60.0%
+Peak Slot (18:00 – 22:00) 276,973 24.4%
+Off-Peak Night Slot (22:00 – 06:00) 176,744 15.6%
+Total Billed Consumption 1,132,995 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (2272 kVA) 738,400.00
+Energy Charges (ToU Weighted) 8,552,818.66
+Fuel & Power Purchase Cost Adjustment (FPPCA) 449,163.46
+PF Rebate (Credit) (Recorded PF: 0.967) -58,159.17
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 769,753.68
+NET PAYABLE AMOUNT ₹ 10,453,476.63
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

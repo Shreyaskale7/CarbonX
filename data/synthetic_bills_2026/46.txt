@@ -1,0 +1,25 @@
+TSSPDCL (Telangana) — INDUSTRIAL TAX SAMPLE BILL #46 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1046 | Account ID: 9333798503
+1. Consumer & Connection Details
+Consumer Name United Rice Pvt. Ltd. Industry Sector Rice & Flour Mill
+Location / Zone Hyderabad, India Tariff / Voltage LT-5(b) (415 V)
+Contract Demand 136 kVA Recorded / Billed MD 126 kVA / 126 kVA
+Power Factor (PF) 0.920 Effective Unit Cost ₹9.50 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 19,820 54.0%
+Peak Slot (18:00 – 22:00) 8,205 22.4%
+Off-Peak Night Slot (22:00 – 06:00) 8,663 23.6%
+Total Billed Consumption 36,688 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (126 kVA) 28,980.00
+Energy Charges (ToU Weighted) 270,982.82
+Fuel & Power Purchase Cost Adjustment (FPPCA) 17,468.40
+PF Penalty (Surcharge) (Recorded PF: 0.920) 6,503.59
+HT/LT Meter & Equipment Rent 350.00
+State Electricity Duty (9.0% on Energy Charges) 24,388.45
+NET PAYABLE AMOUNT ₹ 348,673.26
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

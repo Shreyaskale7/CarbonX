@@ -1,0 +1,24 @@
+BESCOM (Karnataka) — INDUSTRIAL TAX INVOICE SAMPLE BILL #31 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1031 | Account ID: 5334976883
+1. Consumer & Connection Details
+Consumer Name Fusion Food Pvt. Ltd. Industry Sector Food & Beverage Processing
+Location / Zone Bengaluru, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Demand 472 kVA Recorded / Billed MD 399 kVA / 399 kVA
+Power Factor (PF) 0.984 Effective Unit Cost ₹9.59 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 123,093 56.5%
+Peak Slot (18:00 – 22:00) 51,583 23.7%
+Off-Peak Night Slot (22:00 – 06:00) 43,363 19.9%
+Total Billed Consumption 218,039 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (399 kVA) 121,695.00
+Energy Charges (ToU Weighted) 1,699,358.00
+Fuel & Power Purchase Cost Adjustment (FPPCA) 137,521.62
+PF Rebate (Credit) (Recorded PF: 0.984) -23,111.27
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 152,942.22
+NET PAYABLE AMOUNT ₹ 2,089,905.57
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

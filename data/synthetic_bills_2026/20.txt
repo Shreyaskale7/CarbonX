@@ -1,0 +1,24 @@
+DHBVN (Haryana) — INDUSTRIAL TAX INVOICE SAMPLE BILL #20 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1020 | Account ID: 8987073217
+1. Consumer & Connection Details
+Consumer Name Titan Stone Crushing Pvt. Ltd. Industry Sector Stone Crushing & Quarrying
+Location / Zone Gurugram, India Tariff / Voltage LT-5(b) (415 V)
+Contract Demand 171 kVA Recorded / Billed MD 155 kVA / 155 kVA
+Power Factor (PF) 0.928 Effective Unit Cost ₹10.32 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 15,332 50.7%
+Peak Slot (18:00 – 22:00) 7,573 25.0%
+Off-Peak Night Slot (22:00 – 06:00) 7,330 24.2%
+Total Billed Consumption 30,235 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (155 kVA) 37,975.00
+Energy Charges (ToU Weighted) 230,063.02
+Fuel & Power Purchase Cost Adjustment (FPPCA) 18,794.86
+PF Penalty (Surcharge) (Recorded PF: 0.928) 4,049.11
+HT/LT Meter & Equipment Rent 350.00
+State Electricity Duty (9.0% on Energy Charges) 20,705.67
+NET PAYABLE AMOUNT ₹ 311,937.66
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

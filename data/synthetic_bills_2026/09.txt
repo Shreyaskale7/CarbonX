@@ -1,0 +1,24 @@
+JVVNL (Rajasthan) — INDUSTRIAL TAX INVOICE SAMPLE BILL #09 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1009 | Account ID: 2351531223
+1. Consumer & Connection Details
+Consumer Name Indus Chemical Pvt. Ltd. Industry Sector Chemical & Petrochemical
+Location / Zone Jaipur, India Tariff / Voltage HT-2(a) (66 kV)
+Contract Demand 4714 kVA Recorded / Billed MD 4608 kVA / 4608 kVA
+Power Factor (PF) 0.985 Effective Unit Cost ₹9.31 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 959,071 52.7%
+Peak Slot (18:00 – 22:00) 394,860 21.7%
+Off-Peak Night Slot (22:00 – 06:00) 466,720 25.6%
+Total Billed Consumption 1,820,651 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (4608 kVA) 1,520,640.00
+Energy Charges (ToU Weighted) 13,302,559.20
+Fuel & Power Purchase Cost Adjustment (FPPCA) 1,115,895.73
+PF Rebate (Credit) (Recorded PF: 0.985) -186,235.83
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 1,197,230.33
+NET PAYABLE AMOUNT ₹ 16,951,589.43
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

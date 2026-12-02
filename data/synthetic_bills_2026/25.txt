@@ -1,0 +1,31 @@
+UPPCL (Uttar Pradesh) — INDUSTRIAL TAX SAMPLE BILL #25 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1025 | Account ID: 7380780055
+1. Consumer & Connection Details
+Consumer Surya Aerospace Engineering Works Aerospace Engineering
+Industry Sector
+Name Pvt. Ltd. Works
+Location / Zone Noida, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Recorded / Billed
+652 kVA 677 kVA / 677 kVA
+Demand MD
+Power Factor Effective Unit
+0.978 ₹9.88 / kWh
+(PF) Cost
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 127,657 59.7%
+Peak Slot (18:00 – 22:00) 58,623 27.4%
+Off-Peak Night Slot (22:00 – 06:00) 27,588 12.9%
+Total Billed Consumption 213,868 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (677 kVA) 209,870.00
+Energy Charges (ToU Weighted) 1,682,629.02
+Fuel & Power Purchase Cost Adjustment (FPPCA) 85,524.39
+PF Rebate (Credit) (Recorded PF: 0.978) -18,845.45
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 151,436.61
+NET PAYABLE AMOUNT ₹ 2,112,114.57
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

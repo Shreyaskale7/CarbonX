@@ -1,0 +1,25 @@
+MSEDCL (Maharashtra) — INDUSTRIAL TAX SAMPLE BILL #42 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1042 | Account ID: 9462806178
+1. Consumer & Connection Details
+Consumer Name Quality Electronics Pvt. Ltd. Industry Sector Electronics & PCB Assembly
+Location / Zone Pune, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Demand 544 kVA Recorded / Billed MD 480 kVA / 480 kVA
+Power Factor (PF) 0.985 Effective Unit Cost ₹9.41 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 151,960 59.8%
+Peak Slot (18:00 – 22:00) 61,711 24.3%
+Off-Peak Night Slot (22:00 – 06:00) 40,394 15.9%
+Total Billed Consumption 254,065 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (480 kVA) 146,400.00
+Energy Charges (ToU Weighted) 1,993,784.76
+Fuel & Power Purchase Cost Adjustment (FPPCA) 97,714.04
+PF Rebate (Credit) (Recorded PF: 0.985) -27,912.99
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 179,440.63
+NET PAYABLE AMOUNT ₹ 2,390,926.44
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

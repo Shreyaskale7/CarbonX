@@ -1,0 +1,24 @@
+DGVCL (Gujarat) — INDUSTRIAL TAX INVOICE SAMPLE BILL #44 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1044 | Account ID: 3880327491
+1. Consumer & Connection Details
+Consumer Name Shree Rubber Pvt. Ltd. Industry Sector Rubber & Tire Manufacturing
+Location / Zone Surat, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Demand 1330 kVA Recorded / Billed MD 1038 kVA / 1038 kVA
+Power Factor (PF) 0.984 Effective Unit Cost ₹9.66 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 195,032 57.1%
+Peak Slot (18:00 – 22:00) 68,373 20.0%
+Off-Peak Night Slot (22:00 – 06:00) 78,230 22.9%
+Total Billed Consumption 341,635 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (1038 kVA) 321,780.00
+Energy Charges (ToU Weighted) 2,602,196.85
+Fuel & Power Purchase Cost Adjustment (FPPCA) 174,758.46
+PF Rebate (Credit) (Recorded PF: 0.984) -35,389.88
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 234,197.72
+NET PAYABLE AMOUNT ₹ 3,299,043.15
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

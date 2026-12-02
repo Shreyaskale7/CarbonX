@@ -1,0 +1,30 @@
+JVVNL (Rajasthan) — INDUSTRIAL TAX INVOICE SAMPLE BILL #29 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1029 | Account ID: 3446737272
+1. Consumer & Connection Details
+Consumer Deccan Automotive Component Plant Automotive Component
+Industry Sector
+Name Pvt. Ltd. Plant
+Location / Zone Jaipur, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Recorded / Billed
+1047 kVA 923 kVA / 923 kVA
+Demand MD
+Power Factor Effective Unit
+0.979 ₹9.36 / kWh
+(PF) Cost
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 197,019 50.7%
+Peak Slot (18:00 – 22:00) 79,855 20.5%
+Off-Peak Night Slot (22:00 – 06:00) 111,838 28.8%
+Total Billed Consumption 388,712 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (923 kVA) 286,130.00
+Energy Charges (ToU Weighted) 2,936,946.31
+Fuel & Power Purchase Cost Adjustment (FPPCA) 183,134.92
+PF Rebate (Credit) (Recorded PF: 0.979) -34,068.58
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 264,325.17
+NET PAYABLE AMOUNT ₹ 3,637,967.82
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

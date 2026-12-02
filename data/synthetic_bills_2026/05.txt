@@ -1,0 +1,25 @@
+UPPCL (Uttar Pradesh) — INDUSTRIAL TAX SAMPLE BILL #05 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1005 | Account ID: 1298737106
+1. Consumer & Connection Details
+Consumer Name Everest Cold Storage Pvt. Ltd. Industry Sector Cold Storage & Logistics
+Location / Zone Noida, India Tariff / Voltage HT-2(b) (11 kV)
+Contract Demand 513 kVA Recorded / Billed MD 457 kVA / 457 kVA
+Power Factor (PF) 0.960 Effective Unit Cost ₹10.13 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 96,301 50.8%
+Peak Slot (18:00 – 22:00) 42,370 22.3%
+Off-Peak Night Slot (22:00 – 06:00) 50,944 26.9%
+Total Billed Consumption 189,615 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (457 kVA) 146,240.00
+Energy Charges (ToU Weighted) 1,525,464.09
+Fuel & Power Purchase Cost Adjustment (FPPCA) 116,733.73
+PF Rebate (Credit) (Recorded PF: 0.960) -6,101.86
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 137,291.77
+NET PAYABLE AMOUNT ₹ 1,921,127.73
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

@@ -1,0 +1,25 @@
+UPPCL (Uttar Pradesh) — INDUSTRIAL TAX SAMPLE BILL #35 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1035 | Account ID: 4633987776
+1. Consumer & Connection Details
+Consumer Name Jaya Cement Grinding Unit Pvt. Ltd. Industry Sector Cement Grinding Unit
+Location / Zone Noida, India Tariff / Voltage HT-2(a) (33 kV)
+Contract Demand 3080 kVA Recorded / Billed MD 2425 kVA / 2425 kVA
+Power Factor (PF) 0.931 Effective Unit Cost ₹9.24 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 759,483 52.0%
+Peak Slot (18:00 – 22:00) 365,962 25.1%
+Off-Peak Night Slot (22:00 – 06:00) 334,091 22.9%
+Total Billed Consumption 1,459,536 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (2425 kVA) 788,125.00
+Energy Charges (ToU Weighted) 10,835,943.21
+Fuel & Power Purchase Cost Adjustment (FPPCA) 724,746.55
+PF Penalty (Surcharge) (Recorded PF: 0.931) 164,706.34
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 975,234.89
+NET PAYABLE AMOUNT ₹ 13,490,255.99
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

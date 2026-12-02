@@ -1,0 +1,24 @@
+PSPCL (Punjab) — INDUSTRIAL TAX INVOICE SAMPLE BILL #18 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1018 | Account ID: 6633778586
+1. Consumer & Connection Details
+Consumer Name Reliance Glass Pvt. Ltd. Industry Sector Glass & Bottling Plant
+Location / Zone Ludhiana, India Tariff / Voltage HT-2(a) (33 kV)
+Contract Demand 2005 kVA Recorded / Billed MD 2051 kVA / 2051 kVA
+Power Factor (PF) 0.944 Effective Unit Cost ₹9.64 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 372,015 52.7%
+Peak Slot (18:00 – 22:00) 190,629 27.0%
+Off-Peak Night Slot (22:00 – 06:00) 143,930 20.4%
+Total Billed Consumption 706,574 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (2051 kVA) 656,320.00
+Energy Charges (ToU Weighted) 5,351,841.37
+Fuel & Power Purchase Cost Adjustment (FPPCA) 292,196.23
+PF Penalty (Surcharge) (Recorded PF: 0.944) 25,688.84
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 481,665.72
+NET PAYABLE AMOUNT ₹ 6,809,212.16
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

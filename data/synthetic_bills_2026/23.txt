@@ -1,0 +1,31 @@
+TANGEDCO (Tamil Nadu) — INDUSTRIAL TAX SAMPLE BILL #23 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1023 | Account ID: 1822873088
+1. Consumer & Connection Details
+Western Electroplating Pvt. Electroplating &
+Consumer Name Industry Sector
+Ltd. Galvanizing
+Location / Zone Chennai, India Tariff / Voltage LT-5(b) (415 V)
+Recorded / Billed
+Contract Demand 123 kVA 127 kVA / 127 kVA
+MD
+Power Factor
+0.974 Effective Unit Cost ₹9.79 / kWh
+(PF)
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 12,764 50.6%
+Peak Slot (18:00 – 22:00) 6,514 25.8%
+Off-Peak Night Slot (22:00 – 06:00) 5,946 23.6%
+Total Billed Consumption 25,224 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (127 kVA) 30,480.00
+Energy Charges (ToU Weighted) 191,084.45
+Fuel & Power Purchase Cost Adjustment (FPPCA) 9,655.26
+PF Rebate (Credit) (Recorded PF: 0.974) -1,834.41
+HT/LT Meter & Equipment Rent 350.00
+State Electricity Duty (9.0% on Energy Charges) 17,197.60
+NET PAYABLE AMOUNT ₹ 246,932.90
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

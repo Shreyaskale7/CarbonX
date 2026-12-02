@@ -1,0 +1,30 @@
+DGVCL (Gujarat) — INDUSTRIAL TAX INVOICE SAMPLE BILL #24 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1024 | Account ID: 3363629219
+1. Consumer & Connection Details
+Zenith Commercial Printing Press Commercial Printing
+Consumer Name Industry Sector
+Pvt. Ltd. Press
+Location / Zone Surat, India Tariff / Voltage LT-5(b) (415 V)
+Contract Recorded / Billed
+154 kVA 117 kVA / 117 kVA
+Demand MD
+Power Factor
+0.984 Effective Unit Cost ₹9.33 / kWh
+(PF)
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 18,481 52.8%
+Peak Slot (18:00 – 22:00) 7,702 22.0%
+Off-Peak Night Slot (22:00 – 06:00) 8,829 25.2%
+Total Billed Consumption 35,012 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (117 kVA) 28,080.00
+Energy Charges (ToU Weighted) 261,322.13
+Fuel & Power Purchase Cost Adjustment (FPPCA) 16,908.67
+PF Rebate (Credit) (Recorded PF: 0.984) -3,553.98
+HT/LT Meter & Equipment Rent 350.00
+State Electricity Duty (9.0% on Energy Charges) 23,518.99
+NET PAYABLE AMOUNT ₹ 326,625.81
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

@@ -69,3 +69,5 @@ jobs:
       # last printed digit may differ across platforms and library versions.
       - name: extraction evaluation runs
         run: python scripts/eval_extraction.py
+      - name: extraction on the 50 synthetic bills of one new template runs
+        run: python scripts/eval_synthetic_bills_2026.py

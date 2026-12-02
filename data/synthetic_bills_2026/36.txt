@@ -1,0 +1,25 @@
+TSSPDCL (Telangana) — INDUSTRIAL TAX SAMPLE BILL #36 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1036 | Account ID: 8325785916
+1. Consumer & Connection Details
+Consumer Name Kaveri Paper Pvt. Ltd. Industry Sector Paper & Pulp Mill
+Location / Zone Hyderabad, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Demand 1330 kVA Recorded / Billed MD 1137 kVA / 1137 kVA
+Power Factor (PF) 0.920 Effective Unit Cost ₹9.62 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 315,285 50.4%
+Peak Slot (18:00 – 22:00) 141,691 22.7%
+Off-Peak Night Slot (22:00 – 06:00) 168,084 26.9%
+Total Billed Consumption 625,060 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (1137 kVA) 352,470.00
+Energy Charges (ToU Weighted) 4,720,367.98
+Fuel & Power Purchase Cost Adjustment (FPPCA) 402,500.75
+PF Penalty (Surcharge) (Recorded PF: 0.920) 113,288.83
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 424,833.12
+NET PAYABLE AMOUNT ₹ 6,014,960.68
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

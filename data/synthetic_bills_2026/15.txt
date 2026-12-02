@@ -1,0 +1,25 @@
+UPPCL (Uttar Pradesh) — INDUSTRIAL TAX SAMPLE BILL #15 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1015 | Account ID: 4944899549
+1. Consumer & Connection Details
+Consumer Name Omega Dairy Pvt. Ltd. Industry Sector Dairy & Milk Processing
+Location / Zone Noida, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Demand 479 kVA Recorded / Billed MD 390 kVA / 390 kVA
+Power Factor (PF) 0.940 Effective Unit Cost ₹9.40 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 114,971 55.1%
+Peak Slot (18:00 – 22:00) 45,071 21.6%
+Off-Peak Night Slot (22:00 – 06:00) 48,706 23.3%
+Total Billed Consumption 208,748 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (390 kVA) 117,000.00
+Energy Charges (ToU Weighted) 1,603,161.17
+Fuel & Power Purchase Cost Adjustment (FPPCA) 83,178.71
+PF Penalty (Surcharge) (Recorded PF: 0.940) 12,825.29
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 144,284.51
+NET PAYABLE AMOUNT ₹ 1,961,949.68
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

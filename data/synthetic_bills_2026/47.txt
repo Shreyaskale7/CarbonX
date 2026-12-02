@@ -1,0 +1,25 @@
+WBSEDCL (West Bengal) — INDUSTRIAL TAX SAMPLE BILL #47 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1047 | Account ID: 6679017210
+1. Consumer & Connection Details
+Consumer Name Vanguard Paint Pvt. Ltd. Industry Sector Paint & Coatings Plant
+Location / Zone Kolkata, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Demand 392 kVA Recorded / Billed MD 395 kVA / 395 kVA
+Power Factor (PF) 0.934 Effective Unit Cost ₹9.96 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 72,682 54.1%
+Peak Slot (18:00 – 22:00) 35,856 26.7%
+Off-Peak Night Slot (22:00 – 06:00) 25,908 19.3%
+Total Billed Consumption 134,446 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (395 kVA) 120,475.00
+Energy Charges (ToU Weighted) 1,053,521.05
+Fuel & Power Purchase Cost Adjustment (FPPCA) 55,533.57
+PF Penalty (Surcharge) (Recorded PF: 0.934) 13,485.07
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 94,816.89
+NET PAYABLE AMOUNT ₹ 1,339,331.58
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

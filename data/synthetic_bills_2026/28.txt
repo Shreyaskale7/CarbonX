@@ -1,0 +1,30 @@
+PSPCL (Punjab) — INDUSTRIAL TAX INVOICE SAMPLE BILL #28 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1028 | Account ID: 3281169403
+1. Consumer & Connection Details
+Consumer Crown Pharmaceutical Manufacturing Pharmaceutical
+Industry Sector
+Name Pvt. Ltd. Manufacturing
+Location / Zone Ludhiana, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Recorded / Billed
+742 kVA 671 kVA / 671 kVA
+Demand MD
+Power Factor Effective Unit
+0.914 ₹9.97 / kWh
+(PF) Cost
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 127,063 50.6%
+Peak Slot (18:00 – 22:00) 56,512 22.5%
+Off-Peak Night Slot (22:00 – 06:00) 67,491 26.9%
+Total Billed Consumption 251,066 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (671 kVA) 201,300.00
+Energy Charges (ToU Weighted) 1,945,469.37
+Fuel & Power Purchase Cost Adjustment (FPPCA) 123,784.72
+PF Penalty (Surcharge) (Recorded PF: 0.914) 56,029.52
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 175,092.24
+NET PAYABLE AMOUNT ₹ 2,503,175.85
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

@@ -1,0 +1,25 @@
+WBSEDCL (West Bengal) — INDUSTRIAL TAX SAMPLE BILL #37 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1037 | Account ID: 5931025271
+1. Consumer & Connection Details
+Consumer Name Lakshmi Data Center Pvt. Ltd. Industry Sector Data Center & IT Park
+Location / Zone Kolkata, India Tariff / Voltage HT-2(b) (11 kV)
+Contract Demand 2148 kVA Recorded / Billed MD 1623 kVA / 1623 kVA
+Power Factor (PF) 0.977 Effective Unit Cost ₹9.99 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 698,017 59.0%
+Peak Slot (18:00 – 22:00) 288,062 24.4%
+Off-Peak Night Slot (22:00 – 06:00) 196,214 16.6%
+Total Billed Consumption 1,182,293 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (1623 kVA) 543,705.00
+Energy Charges (ToU Weighted) 9,867,579.15
+Fuel & Power Purchase Cost Adjustment (FPPCA) 620,411.64
+PF Rebate (Credit) (Recorded PF: 0.977) -106,569.85
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 888,082.12
+NET PAYABLE AMOUNT ₹ 11,814,708.06
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

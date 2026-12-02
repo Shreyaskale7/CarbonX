@@ -1,0 +1,25 @@
+MSEDCL (Maharashtra) — INDUSTRIAL TAX SAMPLE BILL #12 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1012 | Account ID: 7567496105
+1. Consumer & Connection Details
+Consumer Name Lakshmi Data Center Pvt. Ltd. Industry Sector Data Center & IT Park
+Location / Zone Pune, India Tariff / Voltage HT-2(b) (11 kV)
+Contract Demand 1822 kVA Recorded / Billed MD 1405 kVA / 1405 kVA
+Power Factor (PF) 0.941 Effective Unit Cost ₹10.04 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 638,062 54.2%
+Peak Slot (18:00 – 22:00) 241,334 20.5%
+Off-Peak Night Slot (22:00 – 06:00) 297,372 25.3%
+Total Billed Consumption 1,176,768 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (1405 kVA) 470,675.00
+Energy Charges (ToU Weighted) 9,638,988.97
+Fuel & Power Purchase Cost Adjustment (FPPCA) 763,529.93
+PF Penalty (Surcharge) (Recorded PF: 0.941) 69,400.72
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 867,509.01
+NET PAYABLE AMOUNT ₹ 11,811,603.63
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

@@ -1,0 +1,31 @@
+TANGEDCO (Tamil Nadu) — INDUSTRIAL TAX SAMPLE BILL #03 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1003 | Account ID: 2193448329
+1. Consumer & Connection Details
+Consumer Crown Pharmaceutical Manufacturing Pharmaceutical
+Industry Sector
+Name Pvt. Ltd. Manufacturing
+Location / Zone Chennai, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Recorded / Billed
+562 kVA 510 kVA / 510 kVA
+Demand MD
+Power Factor Effective Unit
+0.923 ₹9.83 / kWh
+(PF) Cost
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 167,916 58.7%
+Peak Slot (18:00 – 22:00) 74,585 26.1%
+Off-Peak Night Slot (22:00 – 06:00) 43,592 15.2%
+Total Billed Consumption 286,093 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (510 kVA) 153,000.00
+Energy Charges (ToU Weighted) 2,267,787.21
+Fuel & Power Purchase Cost Adjustment (FPPCA) 136,404.66
+PF Penalty (Surcharge) (Recorded PF: 0.923) 48,984.20
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 204,100.85
+NET PAYABLE AMOUNT ₹ 2,811,776.92
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

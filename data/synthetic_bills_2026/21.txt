@@ -1,0 +1,24 @@
+BESCOM (Karnataka) — INDUSTRIAL TAX INVOICE SAMPLE BILL #21 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1021 | Account ID: 7769777475
+1. Consumer & Connection Details
+Consumer Name United Rice Pvt. Ltd. Industry Sector Rice & Flour Mill
+Location / Zone Bengaluru, India Tariff / Voltage LT-5(b) (415 V)
+Contract Demand 114 kVA Recorded / Billed MD 90 kVA / 90 kVA
+Power Factor (PF) 0.968 Effective Unit Cost ₹9.11 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 26,286 54.9%
+Peak Slot (18:00 – 22:00) 11,651 24.3%
+Off-Peak Night Slot (22:00 – 06:00) 9,984 20.8%
+Total Billed Consumption 47,921 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (90 kVA) 20,700.00
+Energy Charges (ToU Weighted) 356,465.77
+Fuel & Power Purchase Cost Adjustment (FPPCA) 29,457.75
+PF Rebate (Credit) (Recorded PF: 0.968) -2,566.55
+HT/LT Meter & Equipment Rent 350.00
+State Electricity Duty (9.0% on Energy Charges) 32,081.92
+NET PAYABLE AMOUNT ₹ 436,488.89
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

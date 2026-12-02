@@ -1,0 +1,30 @@
+DGVCL (Gujarat) — INDUSTRIAL TAX INVOICE SAMPLE BILL #04 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1004 | Account ID: 4466589567
+1. Consumer & Connection Details
+Consumer Deccan Automotive Component Plant Automotive Component
+Industry Sector
+Name Pvt. Ltd. Plant
+Location / Zone Surat, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Recorded / Billed
+1123 kVA 1082 kVA / 1082 kVA
+Demand MD
+Power Factor Effective Unit
+0.978 ₹9.61 / kWh
+(PF) Cost
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 186,798 50.9%
+Peak Slot (18:00 – 22:00) 76,196 20.8%
+Off-Peak Night Slot (22:00 – 06:00) 103,799 28.3%
+Total Billed Consumption 366,793 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (1082 kVA) 335,420.00
+Energy Charges (ToU Weighted) 2,774,292.01
+Fuel & Power Purchase Cost Adjustment (FPPCA) 194,810.29
+PF Rebate (Credit) (Recorded PF: 0.978) -31,072.07
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 249,686.28
+NET PAYABLE AMOUNT ₹ 3,524,636.51
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

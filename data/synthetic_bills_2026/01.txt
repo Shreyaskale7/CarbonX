@@ -1,0 +1,24 @@
+BESCOM (Karnataka) — INDUSTRIAL TAX INVOICE SAMPLE BILL #01 OF 50
+Billing Period: November 2026 | Bill No: INV-2026-1001 | Account ID: 3342331444
+1. Consumer & Connection Details
+Consumer Name Apex Textile Pvt. Ltd. Industry Sector Textile & Spinning Mill
+Location / Zone Bengaluru, India Tariff / Voltage HT-2(a) (11 kV)
+Contract Demand 939 kVA Recorded / Billed MD 683 kVA / 704 kVA
+Power Factor (PF) 0.918 Effective Unit Cost ₹9.79 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 153,201 52.4%
+Peak Slot (18:00 – 22:00) 61,680 21.1%
+Off-Peak Night Slot (22:00 – 06:00) 77,216 26.4%
+Total Billed Consumption 292,097 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (704 kVA) 218,240.00
+Energy Charges (ToU Weighted) 2,216,714.49
+Fuel & Power Purchase Cost Adjustment (FPPCA) 167,138.00
+PF Penalty (Surcharge) (Recorded PF: 0.918) 56,747.89
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 199,504.30
+NET PAYABLE AMOUNT ₹ 2,859,844.68
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.

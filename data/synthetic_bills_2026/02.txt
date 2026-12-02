@@ -1,0 +1,25 @@
+MSEDCL (Maharashtra) — INDUSTRIAL TAX SAMPLE BILL #02 OF 50
+INVOICE
+Billing Period: November 2026 | Bill No: INV-2026-1002 | Account ID: 7635473142
+1. Consumer & Connection Details
+Consumer Name Bharat Steel Rolling Pvt. Ltd. Industry Sector Steel Rolling & Foundry
+Location / Zone Pune, India Tariff / Voltage HT-2(a) (33 kV)
+Contract Demand 2715 kVA Recorded / Billed MD 1982 kVA / 2036 kVA
+Power Factor (PF) 0.912 Effective Unit Cost ₹9.59 / kWh
+2. Time-of-Use (ToU) Energy Consumption Breakdown
+Time Slot Consumption (kWh) Share (%)
+Normal Slot (06:00 – 18:00) 417,033 52.2%
+Peak Slot (18:00 – 22:00) 192,131 24.0%
+Off-Peak Night Slot (22:00 – 06:00) 189,959 23.8%
+Total Billed Consumption 799,123 kWh 100.0%
+3. Itemized Charges & Levies (INR)
+Charge Description Amount (₹)
+Fixed / Maximum Demand Charges (2036 kVA) 661,700.00
+Energy Charges (ToU Weighted) 5,955,893.56
+Fuel & Power Purchase Cost Adjustment (FPPCA) 327,361.77
+PF Penalty (Surcharge) (Recorded PF: 0.912) 181,059.16
+HT/LT Meter & Equipment Rent 1,500.00
+State Electricity Duty (9.0% on Energy Charges) 536,030.42
+NET PAYABLE AMOUNT ₹ 7,663,544.91
+Note: Synthetic sample industrial utility bill generated for benchmarking, financial modeling, and tariff analysis across 25 distinct
+manufacturing and commercial sectors.
