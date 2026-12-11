@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from carbonx.extraction.extract import ConsumptionModel, baseline, ece
-from carbonx.extraction.synthetic import SEEN, corpus
+from carbonx.extraction.synthetic import TRAIN, corpus
 
 DIR = ROOT / "data" / "redacted_bills"
 OUT = ROOT / "docs" / "EXTRACTION_REAL_RESULTS.md"
@@ -85,7 +85,7 @@ def score(model: ConsumptionModel, test: list[dict]) -> dict:
 
 def run(bills: list[dict], by: str = "discom", synth_per_layout: int = SYNTH_PER_LAYOUT) -> dict[str, dict]:
     key = KEYS[by]
-    synth = corpus(synth_per_layout, SEEN, seed=20260926)
+    synth = corpus(synth_per_layout, TRAIN, seed=20260926)   # the layouts the application trains on
     groups = sorted({b[key] for b in bills if sum(x[key] == b[key] for x in bills) >= MIN_PER})
     synth_only = ConsumptionModel()
     synth_only.fit_leave_one_layout_out([s.text for s in synth], [s.kwh for s in synth], [s.layout for s in synth])

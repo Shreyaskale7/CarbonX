@@ -23,6 +23,20 @@ deliberately hard cases, and are the test:
   9   a tariff table where consumption is just "Qty" in the Energy row
   10  time-of-day slabs, where several numbers are kWh and only the total counts
   11  consumption history printed beside the current figure
+
+Layouts 12-14 were added on 11 Dec 2026, after the model was tried on public
+utility sample bills and missed. They are written from scratch to have the
+STRUCTURE of three public formats (the files themselves were not copied, or
+even opened on the machine that wrote these templates): an Indian HT bill
+billed on kVAh with a KWH/KVAH/RKVAH meter table, a US time-of-use bill that
+repeats its kWh total and prices it with "kWh x $rate" lines, and a Canadian
+interval-meter bill with a loss-adjusted kWh beside the metered kWh. They were
+written knowing the failure they target, so a result on them is in their
+favour; read leave-one-layout-out numbers on them with that in mind.
+
+  12  HT meter table: KWH, KVAH, RKVAH rows; the bill is charged on kVAh
+  13  time-of-use: total kWh in a summary and again in the details
+  14  interval meter: metered kWh versus loss-adjusted kWh (the answer is metered)
 """
 
 from __future__ import annotations
@@ -34,6 +48,8 @@ from datetime import date, timedelta
 SEEN = (1, 2, 3, 4, 5)
 DEV = (6, 7, 8)       # unseen in training, but used for error analysis: not a clean test
 TEST = (9, 10, 11)    # written after the model was frozen; evaluated once
+EXTRA = (12, 13, 14)  # public-format structures, written after the real-bill misses (see above)
+TRAIN = SEEN + EXTRA  # what the application's model is trained on
 
 
 @dataclass(frozen=True)
@@ -41,7 +57,7 @@ class Bill:
     layout: int
     issuer: str
     text: str
-    kwh: int               # ground truth for consumption_kwh
+    kwh: float             # ground truth for consumption_kwh
     period_start: date
     period_end: date
     meter_id: str
@@ -232,9 +248,87 @@ def make_bill(rng: random.Random, layout: int) -> Bill:
             f"Balance brought forward {n(arrears)}",
             f"Total to pay {n(amount + arrears)} before {d(due)}",
         ]
+    elif layout == 12:  # HT meter table; charged on kVAh, consumption in kWh
+        def dec(x: float, k: int = 3) -> str:
+            return _num(rng, x, 2) if k == 0 else f"{_num(rng, int(x), 2)}.{f'{x:.{k}f}'.split('.')[1]}"
+        mfh = rng.choice([100, 200, 500, 1000])
+        d_kwh = round(rng.uniform(80, 4000), 3)
+        p_kwh = round(rng.uniform(1_000, 90_000), 3)
+        pf = rng.uniform(0.80, 0.99)
+        d_kvah = round(d_kwh / pf, 3)
+        p_kvah = round(p_kwh / pf, 3)
+        d_rkvah = round(d_kwh * rng.uniform(0.1, 0.6), 3)
+        p_rkvah = round(rng.uniform(500, 40_000), 3)
+        kwh_t, kvah_t, rk_t = round(d_kwh * mfh, 1), round(d_kvah * mfh, 1), round(d_rkvah * mfh, 1)
+        zones = [round(kvah_t * w, 1) for w in (0.3, 0.25, 0.25)]
+        zones.append(round(kvah_t - sum(zones), 1))
+        lines = head + [
+            f"Consumer No {consumer} Billing Month {start.strftime('%b-%Y').upper()}",
+            f"Contract Demand {sanctioned} kVA Connected Load {sanctioned * 2} kW",
+            f"Meter No {meter_id} MF {mfh:.2f}",
+            "Parameter Current Reading Previous Reading Difference MF Consumption",
+            f"KWH {dec(p_kwh + d_kwh)} {dec(p_kwh)} {dec(d_kwh)} {mfh} {dec(kwh_t, 1)}",
+            f"KVAH {dec(p_kvah + d_kvah)} {dec(p_kvah)} {dec(d_kvah)} {mfh} {dec(kvah_t, 1)}",
+            f"RKVAH {dec(p_rkvah + d_rkvah)} {dec(p_rkvah)} {dec(d_rkvah)} {mfh} {dec(rk_t, 1)}",
+            "TOD Zone A B C D",
+            "kVAh " + " ".join(dec(z, 1) for z in zones),
+            f"Recorded MD (kVA) {demand} Billed Demand (kVA) {max(demand, sanctioned * 3 // 4)}",
+            f"Billed Units (kVAh) {dec(kvah_t, 1)}",
+            f"Average Power Factor {pf:.3f}",
+            f"Energy Charges Rs. {_num(rng, kvah_t * rate, 2)}.00",
+            f"Demand Charges Rs. {_num(rng, fixed, 2)}.00",
+            f"Net Bill Amount Rs. {_num(rng, kvah_t * rate + fixed + duty, 2)}.00",
+            f"Due Date {d(due)}",
+        ]
+        kwh = kwh_t  # type: ignore[assignment]
+    elif layout == 13:  # time-of-use; total kWh printed twice, priced per kWh in $
+        on = round(kwh * rng.uniform(0.2, 0.4))
+        r_on, r_off = rng.uniform(0.07, 0.14), rng.uniform(0.04, 0.07)
+        kw_on, kw_off = rng.randint(40, 900), rng.randint(40, 900)
+        lines = head + [
+            f"Account number {consumer}   Statement date {d(end)}",
+            f"Your energy use this period: {kwh:,} kWh   Amount due ${amount / 80:,.2f}",
+            f"Service period {d(start)} to {d(end)}   {(end - start).days} days",
+            "Meter reading details",
+            f"Meter {meter_id} Current {pres:,} Previous {prev:,} Multiplier {mf}",
+            "Electric charges",
+            f"On-peak energy {on:,} kWh x ${r_on:.5f} ${on * r_on:,.2f}",
+            f"Off-peak energy {kwh - on:,} kWh x ${r_off:.5f} ${(kwh - on) * r_off:,.2f}",
+            f"Total kWh {kwh:,}",
+            f"On-peak demand {kw_on} kW x $12.150 ${kw_on * 12.15:,.2f}",
+            f"Off-peak demand {kw_off} kW x $4.230 ${kw_off * 4.23:,.2f}",
+            f"Basic service charge ${rng.uniform(20, 60):.2f}",
+            f"Total electric charges ${amount / 80:,.2f}",
+        ]
+    elif layout == 14:  # interval meter: metered kWh is the answer, adjusted kWh is not
+        loss = rng.uniform(1.02, 1.06)
+        adj = round(kwh * loss)
+        kva = round(demand / rng.uniform(0.85, 0.98))
+        lines = head + [
+            f"Account {consumer}   Invoice {bill_no}",
+            f"Billing period {d(start)} - {d(end)}",
+            f"Meter {meter_id} (interval)",
+            "Usage summary",
+            f"Metered usage {kwh:,} kWh",
+            f"Loss factor {loss:.4f}",
+            f"Adjusted usage {adj:,} kWh",
+            f"Peak demand {demand} kW {kva} kVA",
+            "Delivery",
+            f"Distribution volumetric {kva} kVA x $9.8710 ${kva * 9.871:,.2f}",
+            f"Transmission {adj:,} kWh x $0.0123 ${adj * 0.0123:,.2f}",
+            "Electricity",
+            f"Commodity {adj:,} kWh x $0.1047 ${adj * 0.1047:,.2f}",
+            f"Total amount ${amount / 60:,.2f}",
+        ]
     else:
         raise ValueError(f"no layout {layout}")
     return Bill(layout, issuer, "\n".join(lines), kwh, start, end, meter_id)
+
+
+def double_text(text: str, rng: random.Random, share: float = 0.6) -> str:
+    """A broken PDF text layer: some lines print every character twice ('kkWWhh 4488,,226600')."""
+    return "\n".join("".join(ch * 2 if ch != " " else ch for ch in ln) if rng.random() < share else ln
+                     for ln in text.splitlines())
 
 
 def corpus(per_layout: int, layouts: tuple[int, ...], seed: int) -> list[Bill]:

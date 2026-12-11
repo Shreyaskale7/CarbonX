@@ -31,7 +31,9 @@ from scipy.optimize import minimize_scalar
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import LogisticRegression
 
-NUMBER = re.compile(r"^[(₹]*(\d[\d,]*(?:\.\d+)?)[).,;:]*$")
+from carbonx.extraction.tokens import CURRENCY, ENERGY, RIVALS, undouble, unit_of
+
+NUMBER = re.compile(r"^([(₹$]*)(\d[\d,]*(?:\.\d+)?)[).,;:]*$")
 WORD = re.compile(r"[a-z]+")
 RULE = re.compile(r"units?\s+(?:consumed|billed)|billed\s+units|consumption\s*\(kwh\)"
                   r"|energy\s+consumed", re.IGNORECASE)
@@ -42,6 +44,9 @@ class Candidate:
     value: float
     raw: str
     features: dict[str, float]
+    unit: str | None = None    # tokens.unit_of(): 'kwh', 'kvah', 'currency', 'units', ...
+    context: str = ""          # the line it was read from, for a reviewer
+    unit_shared: bool = False  # the unit came from a row label shared by several numbers
 
 
 @dataclass(frozen=True)
@@ -50,6 +55,21 @@ class Extraction:
     raw: str | None
     confidence: float | None   # calibrated for the model; None for the baseline
     method: str
+    needs_review: bool = False       # a person must confirm it before it is used
+    reasons: tuple[str, ...] = ()    # why it was sent to review
+
+
+# A candidate whose own unit says it is not kWh (kVAh, RKVAH, kVA, kW, MD, a
+# power factor) or that is an amount of money loses this many logits. It is a
+# strong penalty, not a rule: a bill that prints its consumption only in a
+# kVAh cell still returns that cell, sent to review. Fixed before any
+# evaluation was run, not tuned on it.
+RIVAL_PENALTY = 3.0
+# Confidence is capped here, and the extraction sent to review, when the top
+# two values are within CLOSE_MARGIN of each other or the winner's unit is not
+# exactly kWh. A confidence the model has not earned is not reported.
+CONFIDENCE_CAP = 0.5
+CLOSE_MARGIN = 0.25
 
 
 def text_from_pdf(path: Path) -> str:
@@ -61,7 +81,7 @@ def text_from_pdf(path: Path) -> str:
 
 def _value(token: str) -> float | None:
     m = NUMBER.match(token)
-    return float(m[1].replace(",", "")) if m else None
+    return float(m[2].replace(",", "")) if m else None
 
 
 def _words(text: str) -> list[str]:
@@ -80,17 +100,70 @@ def _is_product(v: float, window: list[float]) -> bool:
     return any(abs(a * b - v) <= tol for i, a in enumerate(nums) for b in nums[i + 1:] if a * b >= v / 2)
 
 
+def _header_above(lines: list[str], values: list[list[float | None]], i: int,
+                  cells: list[str]) -> list[str] | None:
+    """The header cells of the table this line belongs to: the nearest line above, within a few lines,
+    with no numbers and the same number of two-space cells. Lines in between must have that many cells
+    too (the rows of the same table)."""
+    for k in range(i - 1, max(-1, i - 7), -1):
+        above = re.split(r"\s{2,}", lines[k].strip())
+        if len(above) != len(cells):
+            return None
+        if not any(x is not None for x in values[k]):
+            return above
+    return None
+
+
+def _paired_header_word(lines: list[str], tokens: list[list[str]], values: list[list[float | None]],
+                        i: int, j: int) -> str | None:
+    """For a line that is all numbers below a line of words, the header word over number j, when the
+    header has exactly one word per number (single-space text, as pdfplumber gives it)."""
+    if i == 0 or any(v is None for v in values[i]) or any(v is not None for v in values[i - 1]):
+        return None
+    head = tokens[i - 1]
+    return head[j] if len(head) == len(tokens[i]) else None
+
+
+def _unit(row: list[str], j: int, header_cell: str | None) -> tuple[str | None, str | None]:
+    """The unit this number is stated in, and where it was read: (unit, source). Nearest wins: the token
+    after it ('1,234 kWh'), then a unit or currency just before it ('Consumption (kVAh) 39,023.8',
+    'Rs. 9,500'), then the label at the start of its row ('KVAH 100 200 ...' in a meter table), then its
+    column header. 'Units' is weaker than a named unit and is used only when nothing more specific is
+    found."""
+    found: list[tuple[str | None, str]] = []
+    if j + 1 < len(row):
+        found.append((unit_of(row[j + 1]), "beside"))
+    label = j > 0 and _value(row[0]) is None      # the row starts with a word: its label
+    found += [(unit_of(t), "beside") for t in reversed(row[max(int(label), j - 2):j])]
+    if label:
+        found.append((unit_of(row[0]), "row"))
+    if header_cell:
+        found += [(unit_of(t), "header") for t in header_cell.split()]
+    specific = next(((u, src) for u, src in found if u and u != "units"), None)
+    if specific:
+        return specific
+    generic = next(((u, src) for u, src in found if u == "units"), None)
+    return generic or (None, None)
+
+
 def candidates(text: str) -> list[Candidate]:
+    text = undouble(text)
     lines = [ln for ln in text.splitlines() if ln.strip()]
     tokens = [ln.split() for ln in lines]
     values = [[_value(t) for t in row] for row in tokens]
     flat = {v for row in values for v in row if v is not None}
     diffs = {a - b for a in flat for b in flat if a > b}
+    counts: dict[float, int] = {}
+    for row in values:
+        for v in row:
+            if v is not None:
+                counts[v] = counts.get(v, 0) + 1
     out = []
     for i, row in enumerate(tokens):
         window = [v for r in values[max(0, i - 2):i + 3] for v in r if v is not None and v > 0]
         cells = re.split(r"\s{2,}", lines[i].strip())
         numbers_here = sum(v is not None for v in values[i])
+        header = _header_above(lines, values, i, cells) if len(cells) > 1 else None
         for j, tok in enumerate(row):
             v = values[i][j]
             if v is None:
@@ -101,22 +174,35 @@ def candidates(text: str) -> list[Candidate]:
                 "last_in_line": float(j == len(row) - 1),
                 "is_difference": float(v in diffs),
                 "is_product": float(_is_product(v, window)),
+                "repeats": math.log(counts[v]),
             }
             for w in _words(" ".join(row[max(0, j - 4):j])):
                 f[f"L={w}"] = 1.0
             for w in _words(" ".join(row[j + 1:j + 3])):
                 f[f"R={w}"] = 1.0
             # Table: the header cell above this number's cell.
-            above = re.split(r"\s{2,}", lines[i - 1].strip()) if i else []
-            if above and len(above) == len(cells) and not any(
-                    x is not None for x in values[i - 1]):
+            header_cell = None
+            if header is not None:
                 cell = next((k for k, c in enumerate(cells) if tok in c.split()), None)
                 if cell is not None:
-                    for w in _words(above[cell]):
+                    header_cell = header[cell]
+                    for w in _words(header_cell):
                         f[f"H={w}"] = 1.0
             elif numbers_here == len(row) and i:   # a line of numbers only: label above
+                header_cell = _paired_header_word(lines, tokens, values, i, j)
                 for w in _words(lines[i - 1]):
+                    # A unit word over a row of numbers belongs to one column, not
+                    # to every number: 'KWH KVAH RKVAH' over three numbers used to
+                    # give all three the 'kwh' cue.
+                    # A paired column's own unit arrives as HP= below.
+                    if unit_of(w) is not None:
+                        if header_cell is None:
+                            f["H_unit_unpaired"] = 1.0
+                        continue
                     f[f"H={w}"] = 1.0
+                if header_cell is not None:
+                    for w in _words(header_cell):
+                        f[f"HP={w}"] = 1.0
                 if i + 1 < len(lines):
                     for w in _words(lines[i + 1]):
                         f[f"N={w}"] = 1.0
@@ -125,7 +211,18 @@ def candidates(text: str) -> list[Candidate]:
             # split by position and nothing transfers to a new layout.
             for key in [k for k in f if "=" in k]:
                 f["A=" + key.split("=", 1)[1]] = 1.0
-            out.append(Candidate(v, tok, f))
+            # The number's own unit, whatever the layout calls it.
+            unit, source = _unit(row, j, header_cell)
+            if NUMBER.match(tok)[1].strip("("):    # '₹1,200', '$84.10'
+                unit, source = CURRENCY, "beside"
+            f[f"U={unit or 'none'}"] = 1.0
+            f["unit_kwh"] = float(unit == ENERGY)
+            f["unit_rival"] = float(unit in RIVALS)
+            f["unit_currency"] = float(unit == CURRENCY)
+            # A unit read from a row label ('KWH 100 200 100 1 100') says which
+            # row, not which column: every number on the row gets it.
+            shared = source == "row" and numbers_here > 2
+            out.append(Candidate(v, tok, f, unit, lines[i].strip(), shared))
     return out
 
 
@@ -170,8 +267,23 @@ class ConsumptionModel:
         cands = candidates(text)
         if not cands:
             return cands, np.array([])
-        return cands, self.clf.decision_function(
-            self.vec.transform([c.features for c in cands]))
+        z = self.clf.decision_function(self.vec.transform([c.features for c in cands]))
+        penalty = np.array([RIVAL_PENALTY * (c.unit in RIVALS or c.unit == CURRENCY) for c in cands])
+        return cands, z - penalty
+
+    def _by_value(self, text: str, calibrated: bool) -> list[tuple[float, float, list[Candidate]]]:
+        """(value, probability, its candidates), most probable first. A value printed in several places
+        (a summary and a detail table) is one answer: its candidates' probabilities are added, as the
+        temperature fit already does."""
+        cands, z = self._scores(text)
+        if not cands:
+            return []
+        p = _softmax(z / (self.temperature if calibrated else 1.0))
+        groups: dict[float, tuple[float, list[Candidate]]] = {}
+        for c, pc in sorted(zip(cands, p, strict=True), key=lambda x: -x[1]):
+            mass, members = groups.get(c.value, (0.0, []))
+            groups[c.value] = (mass + float(pc), [*members, c])
+        return sorted(((v, m, cs) for v, (m, cs) in groups.items()), key=lambda x: -x[1])
 
     def fit_leave_one_layout_out(self, texts: list[str], truths: list[float],
                                  layouts: list[int]) -> float:
@@ -231,12 +343,30 @@ class ConsumptionModel:
         return self.temperature
 
     def predict(self, text: str, calibrated: bool = True) -> Extraction:
-        cands, z = self._scores(text)
-        if not cands:
+        ranked = self._by_value(text, calibrated)
+        if not ranked:
             return Extraction(None, None, None, "model")
-        p = _softmax(z / (self.temperature if calibrated else 1.0))
-        top = int(p.argmax())
-        return Extraction(cands[top].value, cands[top].raw, float(p[top]), "model")
+        value, conf, members = ranked[0]
+        reasons = []
+        if len(ranked) > 1 and conf - ranked[1][1] < CLOSE_MARGIN:
+            reasons.append("top two candidates are close")
+        # 'Units' is how Indian bills say kWh, so it passes; a rival unit, an
+        # amount or no unit at all does not.
+        units = {c.unit for c in members}
+        if not units & {ENERGY, "units"}:
+            named = sorted(u for u in units if u)
+            reasons.append("unit is " + "/".join(named) if named else "no unit beside the number")
+        elif all(c.unit_shared for c in members if c.unit in (ENERGY, "units")):
+            reasons.append("kWh is the row's label and several numbers share it")
+        if reasons:
+            conf = min(conf, CONFIDENCE_CAP)
+        return Extraction(value, members[0].raw, conf, "model", bool(reasons), tuple(reasons))
+
+    def top_candidates(self, text: str, k: int = 3) -> list[dict[str, object]]:
+        """Review mode: the k most likely values, each with its probability, unit and the line it was
+        read from, for a person to pick the right one."""
+        return [{"value": v, "probability": round(m, 4), "unit": cs[0].unit, "context": cs[0].context}
+                for v, m, cs in self._by_value(text, calibrated=True)[:k]]
 
 
 def ece(confidences: list[float], correct: list[bool], bins: int = 10) -> float:

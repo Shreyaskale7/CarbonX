@@ -204,3 +204,59 @@ Tools: `scripts/ingest_jdvvnl.py` and `scripts/jdvvnl_label.py` (labelling aid f
 that one form, with three cross-checks), `scripts/eval_real_bills.py --by consumer
 --local-analysis` (stamps its report "not for publication"). The test that
 decides the project's claim, held out by **utility**, still needs 3 utilities.
+
+## 9. Version 2 (11 Dec 2026): units, noisy text, honest confidence
+
+Why: tried on public utility sample bills, the model picked the wrong number. On
+an Indian HT bill charged on kVAh it chose the kVAh total at high confidence;
+on a US bill a broken text layer printed every character twice; OCR boxes of
+tables lost which number sat under which header. Those bills are not in this
+repository and no accuracy on them is claimed (there were six).
+
+What changed (`extract.py`, new `tokens.py`, `synthetic.py`):
+
+- **Each candidate carries its own unit**: the unit token beside it, a unit or
+  currency just before it, the label at the start of its row (`KVAH ...` in a
+  meter table), or its column header, nearest first. A unit word over a row of
+  numbers now goes only to its own column; before, `KWH KVAH RKVAH` gave every
+  number the `kwh` cue.
+- **kVAh, RKVAH, kVA, kW, MD, power factor and amounts of money lose 3 logits**
+  (`RIVAL_PENALTY`, fixed before any evaluation). A strong penalty, not a rule: a
+  bill that prints only a kVAh figure still answers, and goes to review.
+- **A value printed in several places is one answer**: its candidates'
+  probabilities are added (the temperature fit already did this).
+- **Doubled text layers are collapsed** line by line (`tokens.undouble`), and
+  **OCR boxes can be laid out as aligned table rows** (`tokens.text_from_boxes`)
+  so a number pairs with its header. Nothing in the pipeline calls
+  `text_from_boxes` yet; scans are still read outside this module.
+- **Confidence is capped at 0.5 and the bill sent to review** when the top two
+  values are within 0.25, when the winner's unit is not kWh or "Units", or when
+  its only kWh cue is a row label shared by several numbers.
+- **Review mode**: `ConsumptionModel.top_candidates(text, 3)` gives the three most
+  likely values with probability, unit and the line each came from. It is not yet
+  stored or shown in the workbench.
+- **Layouts 12–14** (synthetic, written from scratch with the structure of three
+  public formats; see `synthetic.py`) join the training layouts (`TRAIN`), and
+  `MODEL_VERSION` is now `consumption-lr-synthetic-v2`.
+
+Result, leave one layout out over all 14 layouts (`EXTRACTION_LOLO.md`):
+
+- On a broken (doubled) text layer, layouts 1–11 go from 18% to 85% correct.
+- Among bills **not** sent to review, wrong answers fall from 304 of 1,400 to 1
+  of 901 (clean text). The price: about a third of bills go to review.
+- Clean-text accuracy does not improve (78% → 76%). **Layout 11 regresses**,
+  97% → 62%: it now splits between "consumption for billing" and "average
+  consumption last six months", and every such bill goes to review with the right
+  value in the top 3.
+- The HT layout (12) is **0% when held out**: no other layout has a row-labelled
+  meter table, so the model does not learn which column is consumption. With
+  layout 12 in training, the HT test fixture is read correctly, but so it is by
+  the version 1 extractor trained on the same layouts. **On that fixture the new
+  layout, not the new features, finds the right number**; the features stop the
+  kVAh pick and send the bill to review.
+
+**The once-only test of §3 is spent again.** Re-running `eval_extraction.py`
+(training on layouts 1–5 only) gives **0%** on layouts 9–11 with version 2,
+against 33.3% for version 1: layout 11 flips to the six-month average. Every
+layout-11 bill is sent to review with the right value in its top 3.
+`EXTRACTION_RESULTS.md` has not been regenerated and still describes version 1.

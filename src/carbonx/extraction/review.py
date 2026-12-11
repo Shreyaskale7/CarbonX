@@ -18,20 +18,22 @@ from typing import TYPE_CHECKING, Any
 import psycopg
 from psycopg.rows import dict_row
 
-from carbonx.extraction.synthetic import SEEN, corpus
+from carbonx.extraction.synthetic import TRAIN, corpus
 
 # The model (scikit-learn) is imported where it is used, so the queue, the
 # confirm step and the rest of the API work on a machine where it cannot load.
 if TYPE_CHECKING:
     from carbonx.extraction.extract import ConsumptionModel
 
-MODEL_VERSION = "consumption-lr-synthetic-v1"
+# v2 (11 Dec 2026): unit-aware candidates, doubled-text cleanup, confidence
+# capped and sent to review when the pick is ambiguous, layouts 12-14 added.
+MODEL_VERSION = "consumption-lr-synthetic-v2"
 
 
 @lru_cache(maxsize=1)
 def model() -> ConsumptionModel:
-    """Trained once per process, on the synthetic training layouts."""
-    bills = corpus(240, SEEN, seed=20260926)
+    """Trained once per process, on the synthetic training layouts (1-5 and 12-14)."""
+    bills = corpus(240, TRAIN, seed=20260926)
     from carbonx.extraction.extract import ConsumptionModel
     m = ConsumptionModel()
     m.fit_leave_one_layout_out([b.text for b in bills], [b.kwh for b in bills],
