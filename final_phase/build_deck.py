@@ -210,8 +210,27 @@ bullets(tb.text_frame, [
 card(bills, 7.1, 3.2, 5.75, 3.45, "What we cannot claim yet",
      ["The scanned result is weak: 8 of 29.",
       "The last cue was added after the first failures, so 19 of 40 is optimistic.",
-      "The 50-bill set is synthetic. Its result will come from the automated run on GitHub, not from us by hand.",
+      "The 50-bill set is synthetic and one template: rule baseline 0%, model 100% in the GitHub run. Not accuracy on real bills.",
       "No calibrated confidence on real bills yet. Uncertainty is never invented."], 13)
+
+wrong = new_slide("AI / ML", "What the reader still gets wrong")
+stat(wrong, 0.45, 1.4, 3.0, "1 of 6", "public sample bills right, model trained on invented bills only")
+stat(wrong, 3.65, 1.4, 3.0, "4 of 6", "right when also trained on our 40 real bills")
+stat(wrong, 6.85, 1.4, 3.0, "0", "rule baseline, on every real or sample bill")
+stat(wrong, 10.05, 1.4, 2.85, "0%", "top choice on the frozen unseen layouts, all sent to review")
+textbox(wrong, 0.45, 3.15, 6.2, 0.4, "What we changed", 17, True, RED)
+tb = textbox(wrong, 0.45, 3.6, 6.2, 3.2)
+bullets(tb.text_frame, [
+    "Each number carries its own unit, so a kVAh or an amount no longer beats a kWh figure",
+    "Doubled text layers are cleaned up; OCR words are laid out as rows",
+    "Unsure answers (close top two, low confidence, two plausible kWh figures) are capped at 50% and sent to a person",
+    "The right number was among the candidates on all 6 sample bills",
+], 13.5)
+card(wrong, 7.1, 3.2, 5.75, 3.45, "Read this before quoting a number",
+     ["Six bills from three utilities (MSEDCL, APS, Con Edison), labels read by hand: a failure analysis, not an accuracy.",
+      "Scores moved between runs when the training set changed.",
+      "Both MSEDCL HT bills are still read wrongly, and one is not flagged.",
+      "The reader proposes; a person confirms. That is the design."], 13)
 
 limits = new_slide("HONESTY", "What CarbonX does not claim")
 card(limits, 0.45, 1.35, 6.15, 1.55, "Not verification",
@@ -258,15 +277,15 @@ card(nxt, 0.45, 5.0, 12.45, 1.6, "What we will show live",
 # 10 history 11 repro 12 bills 13 thanks
 by_title = {sh.text_frame.text: s for s in old for sh in s.shapes if sh.has_text_frame}
 final = [old[0], why, old[2], old[4], old[5], old[7], old[8], old[9], old[10],
-         hist_fig, live, calc, pack, old[11], bills, limits, impact, nxt, old[13]]
+         hist_fig, live, calc, pack, old[11], bills, wrong, limits, impact, nxt, old[13]]
 for s in old[11].shapes:
     if s.has_text_frame:
         for p in s.text_frame.paragraphs:
             for r in p.runs:
                 if r.text.strip() == "319":
-                    r.text = "311"
+                    r.text = "383"
                 elif r.text.startswith("automated tests, CI green"):
-                    r.text = "tests passed in CI on PostgreSQL 16 (run of 30 Nov)"
+                    r.text = "tests passed in CI on PostgreSQL 16 (run of 11 Dec)"
 for s in old[13].shapes:
     if s.has_text_frame and s.text_frame.text.strip() == "Thank you":
         tf = s.text_frame

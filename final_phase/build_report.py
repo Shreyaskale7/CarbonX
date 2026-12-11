@@ -261,7 +261,7 @@ rich([("Tools used: ", True), ("Python standard library (zipfile, hashlib, json)
 h2("4.7 Reading electricity bills (AI/ML)")
 para("Digital bills are read with pdfplumber and scanned bills with RapidOCR. A rule baseline finds candidate numbers; a logistic-regression model ranks them using cues such as the number "
      "being the product of two nearby numbers. Evaluation holds out one customer, or one layout, at a time. Personal data are removed before a bill is stored. "
-     "A labelled set of 50 synthetic bills from 10 utilities was added so that the next evaluation is on layouts never used in training; its results are produced by an automated job, not by hand.")
+     "A labelled set of 50 synthetic bills from 10 utilities was added so that the next evaluation is on layouts never used in training; on that set, from one template, the rule baseline reads 0 of 50 and the model 50 of 50 (mean confidence 97.5%); it is synthetic and one template, so it says nothing about real bills. After the extraction update, the frozen test on unseen layouts 9 to 11 falls to 0% top choice because those bills are now sent to a person, and on 6 public sample bills (MSEDCL, APS, Con Edison; labels read by hand) the model was right on 1 when trained on invented bills only and 4 when also trained on our 40 real bills, a failure analysis and not an accuracy.")
 rich([("Tools used: ", True), ("pdfplumber, RapidOCR, scikit-learn, NumPy, SciPy.", False)])
 h2("4.8 Uncertainty, sampling and forecasting")
 para("Factor uncertainty comes only from published IPCC 2006 ranges and meter certificates; where no empirical basis exists the system reports a point estimate and says so. Lines that share a factor move together, "
@@ -329,7 +329,7 @@ h3("Reproducibility and database guarantees")
 bullets([
     "10,000 generated sequences of edits, factor revisions and back-dated corrections, repeated several times: no failures. The test found a real race condition, which a migration fixed.",
     "Thirteen deliberate attempts to break the guarantee are recorded in docs/ADVERSARIAL_LOG.md, each fixed and noted.",
-    "Continuous integration on PostgreSQL 16 passed on 30 November 2026 (311 passed, 23 skipped). Work after that commit has not yet been through CI.",
+    "Continuous integration on PostgreSQL 16 passed on 11 December 2026 (383 passed, 23 skipped), including the work added for the final phase.",
 ])
 h3("BEE worksheet test run (fictional targets)")
 table([["Case", "Result"],
@@ -345,7 +345,7 @@ table([["Test", "Result"],
        ["Digital PDF bills (one utility, customer held out)", "11 of 11 correct"],
        ["Scanned bills", "8 of 29 correct"],
        ["Combined", "19 of 40, optimistic because the last cue was added after the first failures"],
-       ["Labelled synthetic set, 10 utilities, 50 bills", "Built; result comes from the automated run, not yet recorded here"]], [8, 9])
+       ["Labelled synthetic set, 10 utilities, 50 bills", "Rule baseline 0 of 50, model 50 of 50 (one synthetic template; not real bills)"]], [8, 9])
 h2("6.2 Discussion")
 para("The work met its stated objectives for the registry, reproducibility, the database-layer audit trail, the unit-checked calculation and the evidence pack. It partly met the objective for bill reading. Key observations:")
 bullets([
