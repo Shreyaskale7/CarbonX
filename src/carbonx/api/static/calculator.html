@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarbonX Bills: is your carbon reduction real?</title>
+<style>
+:root { --ink:#13233a; --muted:#52627a; --navy:#1f4e79; --red:#b3261e; --card:#ffffff; --bg:#f4f6fa; --rule:#d5dcea;
+  --soft:#e8eef7; --ok:#12713f; --warn:#8a5a00; --warn-bg:#fff6df; --b1:#1f4e79; --b2:#4f86c0; --b3:#93b6dc;
+  --sans: system-ui, "Segoe UI", -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 var(--sans); }
+header { background:var(--navy); color:#fff; padding:14px 22px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+header b { font-size:18px; letter-spacing:.2px; } header span { opacity:.9; font-size:14px; }
+.pill { background:#ffffff22; border:1px solid #ffffff55; border-radius:99px; padding:3px 12px; font-size:13px; margin-left:auto; }
+main { max-width:1060px; margin:0 auto; padding:24px 18px 60px; }
+h1 { font-size:34px; line-height:1.15; margin:8px 0 8px; color:var(--navy); }
+h2 { font-size:20px; margin:0 0 4px; color:var(--navy); } h3 { font-size:16px; margin:16px 0 6px; }
+.lead { font-size:18px; color:var(--muted); max-width:760px; margin:0 0 18px; }
+.card { background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:20px 22px; margin:18px 0; }
+.sub { color:var(--muted); margin:0 0 12px; font-size:14px; }
+.banner { background:var(--soft); border-radius:10px; padding:10px 14px; font-size:14px; margin:10px 0; }
+button, select, input { font:inherit; }
+button { border:1px solid var(--navy); background:#fff; color:var(--navy); border-radius:8px; padding:7px 14px; cursor:pointer; }
+button.primary { background:var(--navy); color:#fff; } button:hover { filter:brightness(.95); } button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #7fb0ff; outline-offset:1px; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+table { border-collapse:collapse; width:100%; font-size:14px; } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--rule); }
+th { color:var(--muted); font-weight:600; font-size:13px; position:sticky; top:0; background:#fff; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+td input { width:100%; border:1px solid var(--rule); border-radius:6px; padding:5px 7px; background:#fff; }
+td.x button { padding:2px 9px; border-color:var(--rule); color:var(--muted); }
+.msg { color:var(--warn); background:var(--warn-bg); border-radius:8px; padding:8px 12px; font-size:14px; margin:8px 0; }
+.err { color:var(--red); }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:14px 0; }
+.tile { background:var(--soft); border-radius:10px; padding:12px 14px; } .tile b { display:block; font-size:26px; line-height:1.2; color:var(--navy); } .tile small { color:var(--muted); }
+.tile.good b { color:var(--ok); } .tile.bad b { color:var(--red); }
+.big { font-size:18px; margin:10px 0; } .bar { display:flex; height:30px; border-radius:8px; overflow:hidden; background:var(--soft); margin:8px 0 4px; }
+.bar i { display:block; height:100%; } .legend { font-size:13px; color:var(--muted); display:flex; gap:16px; flex-wrap:wrap; }
+.legend em { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+.field { display:flex; flex-direction:column; gap:3px; font-size:13px; color:var(--muted); } .field select { min-width:150px; padding:6px; border:1px solid var(--rule); border-radius:8px; }
+svg text { font:11px var(--sans); fill:var(--muted); } code, .mono { font-family:var(--mono); font-size:13px; background:var(--soft); border-radius:4px; padding:1px 5px; word-break:break-all; }
+.hidden { display:none; } textarea { width:100%; min-height:90px; font:13px var(--mono); border:1px solid var(--rule); border-radius:8px; padding:8px; }
+footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0; padding:0 18px; }
+@media print { header button, .noprint, .card.edit { display:none !important; } body { background:#fff; } .card { break-inside:avoid; border-color:#999; } }
+</style>
+</head>
+<body>
+<header><b>CarbonX Bills</b><span>Research prototype, from the CarbonX carbon-accounting ledger</span><span class="pill">Runs in your browser. Nothing is uploaded.</span></header>
+<main>
+<h1>Is your carbon reduction real?</h1>
+<p class="lead">Bring your monthly electricity bills. See your emissions, and how much of any reduction came from <b>using less</b> and how much came only because <b>the grid got cleaner</b>.</p>
+
+<section class="card edit" id="s1">
+  <h2>1. Your electricity bills</h2>
+  <p class="sub">One row per billing period, in kWh. Periods can be any length and can cross months or financial years; they are split by days. Years covered by the registry: <span id="range"></span>.</p>
+  <div class="row noprint">
+    <button class="primary" id="ex">Load an example</button>
+    <button id="add">Add a month</button>
+    <button id="clear">Clear</button>
+    <label class="field"><span>Load a CSV file</span><input type="file" id="csv" accept=".csv,.tsv,.txt"></label>
+  </div>
+  <details><summary>Paste from a spreadsheet</summary>
+    <p class="sub">Lines like <code>2025-04-01,2025-05-01,120000</code> (start, end, kWh) or <code>2025-04,120000</code> (month, kWh). The CarbonX activity template also works.</p>
+    <textarea id="paste" aria-label="Paste bills"></textarea><div class="row"><button id="pastego">Use these rows</button></div>
+  </details>
+  <div style="overflow:auto;max-height:340px"><table id="rows" aria-label="Billing periods"><thead><tr><th>Period starts</th><th>Period ends (not included)</th><th class="n">Electricity (kWh)</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div id="issues" aria-live="polite"></div>
+  <h3>Fuels you burn on site (optional, Scope 1)</h3>
+  <p class="sub">Coal, diesel, gas and other fuels. Emissions = tonnes &times; net calorific value &times; BEE's Annexure IV factor &times; oxidation factor. Enter the calorific value from your supplier's certificate: it is never assumed.</p>
+  <div class="row noprint"><button id="fadd">Add a fuel row</button><button id="fclear">Clear fuels</button></div>
+  <div style="overflow:auto;max-height:300px"><table id="frows" aria-label="Fuel rows"><thead><tr><th>Fuel</th><th>Period starts</th><th>Period ends</th><th class="n">Tonnes</th><th class="n">Net calorific value</th><th>Unit</th><th class="n">Oxidation (0 to 1)</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div id="fissues" aria-live="polite"></div>
+  <h3>Fingerprint your bill files (optional)</h3>
+  <p class="sub">Choose the PDF or image files behind these numbers. Their SHA-256 fingerprints go in your sheet, so anyone can later check the same files. The files stay on your computer.</p>
+  <input type="file" id="files" multiple> <div id="filelist" class="sub"></div>
+</section>
+
+<section class="card" id="s2">
+  <h2>2. Your emissions</h2>
+  <p class="sub">Electricity: kWh / 1000 &times; the CEA grid emission factor (tCO<sub>2</sub>/MWh) of that financial year (April to March). Fuels: as above.</p>
+  <div id="fytable"></div>
+  <div id="chart"></div>
+</section>
+
+<section class="card" id="s3">
+  <h2>3. How much of your reduction is yours?</h2>
+  <p class="sub">Change in emissions = (change in your use) &times; (old factor) + (your new use) &times; (change in factor). The two parts add up exactly.</p>
+  <div class="row noprint">
+    <label class="field"><span>Compare this year (baseline)</span><select id="base"></select></label>
+    <label class="field"><span>with this year</span><select id="cur"></select></label>
+    <label class="field"><span>Months used</span><select id="lfl"><option value="1">Only months present in both years</option><option value="0">All months in each year</option></select></label>
+  </div>
+  <div id="decomp" aria-live="polite"></div>
+</section>
+
+<section class="card" id="s4">
+  <h2>4. Is the number safe to quote?</h2>
+  <p class="sub">CEA revises its factors, and rules can be read in different ways. This shows how much your figure moves.</p>
+  <div class="row noprint"><label class="field"><span>Which published value of each year</span><select id="policy"><option value="latest">Newest published value</option><option value="first">First published value (as a report filed then would have used)</option></select></label></div>
+  <div id="safe"></div>
+</section>
+
+<section class="card" id="s5">
+  <h2>5. Take it with you</h2>
+  <p class="sub">The sheet holds your rows, the exact CEA factor row and file cell used for every year, the results and a SHA-256 of itself. Change one character and a re-check fails.</p>
+  <div class="row noprint"><button class="primary" id="dl">Download calculation sheet (JSON)</button><button id="pr">Print or save as PDF</button></div>
+  <div id="sheetinfo" class="sub"></div>
+  <p class="sub">Re-check a sheet with the open-source code: <code>python -m carbonx.compliance.bills_calc sheet.json</code></p>
+</section>
+</main>
+<footer>
+CarbonX is a research prototype from RV College of Engineering. It is decision support for accredited verifiers: it does not verify emissions and gives no assurance opinion.
+It covers purchased electricity (Scope 2) and, if you enter them, fuels burned on site (Scope 1). Grid factors use CEA's all-India weighted average including renewables and captive generation, and takes your figures as entered. Fuel emissions use BEE's Annexure IV factors, the scheme's own values.
+Grid-factor changes affect only the Scope 2 part of a plant's emissions. The factor history is the CarbonX open registry built from CEA's published workbooks.
+</footer>
+
+<script id="data" type="application/json">{"series":"grid.weighted_avg_incl_re_captive.incl_imports","unit":"tCO2/MWh","note":"Research prototype. Decision support for an accredited verifier; not verification or assurance. Uses CEA's all-India weighted average including renewables and captive generation. The bills are the user's own figures.","table":{"FY2016-17":[{"v":"v22.0","value":"0.7656118415885905","cell":"Results!R14"}],"FY2017-18":[{"v":"v22.0","value":"0.7500422626475309","cell":"Results!S14"}],"FY2018-19":[{"v":"v22.0","value":"0.7411039744082348","cell":"Results!T14"}],"FY2019-20":[{"v":"v20.0","value":"0.713","cell":"Results!F36"},{"v":"v22.0","value":"0.708705383432227","cell":"Results!U14"}],"FY2020-21":[{"v":"v20.0","value":"0.703","cell":"Results!G36"},{"v":"v21.0","value":"0.6975385713186759","cell":"Results!M14"},{"v":"v22.0","value":"0.6975385713186759","cell":"Results!V14"}],"FY2021-22":[{"v":"v20.0","value":"0.715","cell":"Results!H36"},{"v":"v21.0","value":"0.7113500285903359","cell":"Results!N14"},{"v":"v22.0","value":"0.7113500285903359","cell":"Results!W14"}],"FY2022-23":[{"v":"v19.0","value":"0.716","cell":"Results!J42"},{"v":"v20.0","value":"0.716","cell":"Results!I36"},{"v":"v21.0","value":"0.7159231595646037","cell":"Results!O14"},{"v":"v22.0","value":"0.7160031593941543","cell":"Results!X14"}],"FY2023-24":[{"v":"v20.0","value":"0.7274926579339258","cell":"Results!J36"},{"v":"v21.0","value":"0.727305505362603","cell":"Results!P14"},{"v":"v22.0","value":"0.7271599041096539","cell":"Results!Y14"}],"FY2024-25":[{"v":"v21.0","value":"0.709686968965208","cell":"Results!Q14"},{"v":"v22.0","value":"0.7101023036210137","cell":"Results!Z14"}],"FY2025-26":[{"v":"v22.0","value":"0.6750986831448641","cell":"Results!AA14"}]},"fuels":[{"slug":"crude_oil","name":"Crude Oil","co2e":"73.549","page":"34"},{"slug":"orimulsion","name":"Orimulsion","co2e":"77.249","page":"34"},{"slug":"natural_gas_liquids","name":"Natural Gas Liquids","co2e":"64.449","page":"34"},{"slug":"motor_gasoline","name":"Motor Gasoline","co2e":"69.549","page":"34"},{"slug":"aviation_gasoline","name":"Aviation Gasoline","co2e":"70.249","page":"34"},{"slug":"jet_gasoline","name":"Jet Gasoline","co2e":"70.249","page":"34"},{"slug":"jet_kerosene","name":"Jet Kerosene","co2e":"71.749","page":"34"},{"slug":"other_kerosene","name":"Other Kerosene","co2e":"72.149","page":"34"},{"slug":"shale_oil","name":"Shale Oil","co2e":"73.549","page":"34"},{"slug":"gas_diesel_oil","name":"Gas/Diesel Oil","co2e":"74.349","page":"34"},{"slug":"residual_fuel_oil","name":"Residual Fuel Oil","co2e":"77.649","page":"34"},{"slug":"liquefied_petroleum_gas","name":"Liquefied Petroleum Gas","co2e":"63.349","page":"34"},{"slug":"ethane","name":"Ethane","co2e":"61.849","page":"34"},{"slug":"naptha","name":"Naptha","co2e":"73.549","page":"34"},{"slug":"bitumen","name":"Bitumen","co2e":"80.949","page":"34"},{"slug":"lubricants","name":"Lubricants","co2e":"73.549","page":"34"},{"slug":"petroleum_coke","name":"Petroleum Coke","co2e":"97.749","page":"34"},{"slug":"refinery_feedstock","name":"Refinery Feedstock","co2e":"73.549","page":"34"},{"slug":"refinery_gas","name":"Refinery Gas","co2e":"57.849","page":"34"},{"slug":"paraffin_waxes","name":"Paraffin Waxes","co2e":"73.549","page":"34"},{"slug":"white_spirit_and_sbp","name":"White Spirit and SBP","co2e":"73.549","page":"34"},{"slug":"other_petroleum_products","name":"Other Petroleum Products","co2e":"73.549","page":"34"},{"slug":"anthracite","name":"Anthracite","co2e":"98.786","page":"34"},{"slug":"coking_coal","name":"Coking Coal","co2e":"95.086","page":"34"},{"slug":"other_bituminous_coal","name":"Other Bituminous Coal","co2e":"96.586","page":"34"},{"slug":"sub_bituminous_coal","name":"Sub Bituminous Coal","co2e":"101.486","page":"34"},{"slug":"lignite","name":"Lignite","co2e":"107.486","page":"34"},{"slug":"oil_shale_and_tar_sands","name":"Oil Shale and Tar Sands","co2e":"107.486","page":"34"},{"slug":"brown_coal_briquettes","name":"Brown Coal Briquettes","co2e":"97.986","page":"34"},{"slug":"patent_fuel","name":"Patent Fuel","co2e":"97.986","page":"34"},{"slug":"coke_oven_coke_and_lignite_coke","name":"Coke Oven Coke and Lignite Coke","co2e":"107.486","page":"34"},{"slug":"gas_coke","name":"Gas Coke","co2e":"107.052","page":"34"},{"slug":"coal_tar","name":"Coal Tar","co2e":"81.186","page":"34"},{"slug":"gas_works_gas","name":"Gas Works Gas","co2e":"44.452","page":"35"},{"slug":"coke_oven_gas","name":"Coke Oven Gas","co2e":"44.452","page":"35"},{"slug":"blast_furnace_gas","name":"Blast Furnace Gas","co2e":"260.052","page":"35"},{"slug":"oxygen_steel_furnace_gas","name":"Oxygen Steel Furnace Gas","co2e":"182.052","page":"35"},{"slug":"natural_gas","name":"Natural Gas","co2e":"56.152","page":"35"},{"slug":"municipal_waste_non_biomass_fraction","name":"Municipal Waste (Non Biomass Fraction)","co2e":"93.57","page":"35"},{"slug":"industrial_waste","name":"Industrial Waste","co2e":"144.87","page":"35"},{"slug":"waste_oils","name":"Waste Oils","co2e":"75.17","page":"35"},{"slug":"peat","name":"Peat","co2e":"106.486","page":"35"},{"slug":"wood_wood_waste","name":"Wood/Wood Waste","co2e":"113.87","page":"35"},{"slug":"sulphite_lyes_black_liquor","name":"Sulphite Lyes (Black Liquor)","co2e":"95.983","page":"35"},{"slug":"other_primary_solid_biomass","name":"Other Primary Solid Biomass","co2e":"101.87","page":"35"},{"slug":"charcoal","name":"Charcoal","co2e":"117.44","page":"35"},{"slug":"biogasoline","name":"Biogasoline","co2e":"71.049","page":"35"},{"slug":"biodiesel","name":"Biodiesel","co2e":"71.049","page":"35"},{"slug":"other_liquid_biofuels","name":"Other Liquid Biofuels","co2e":"79.849","page":"35"},{"slug":"landfill_gas","name":"Landfill Gas","co2e":"54.652","page":"35"},{"slug":"sludge_gas","name":"Sludge Gas","co2e":"54.652","page":"35"},{"slug":"other_biogas","name":"Other Biogas","co2e":"54.652","page":"35"},{"slug":"municipal_waste_biomass_fraction","name":"Municipal Waste (Biomass fraction)","co2e":"101.87","page":"35"}]}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const TABLE = DATA.table;
+
+/* ==== PURE LOGIC START ==== (no DOM: tested against the Python reference by tests/test_calculator.py) */
+const NOTE = DATA.note;
+const FUELS = Object.fromEntries((DATA.fuels || []).map(f => [f.slug, f]));
+function parseDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCMonth() === +m[2] - 1 ? d : null;
+}
+function iso(d) { return d.toISOString().slice(0, 10); }
+function fyLabel(d) {
+  const y = d.getUTCMonth() >= 3 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
+  return "FY" + y + "-" + String((y + 1) % 100).padStart(2, "0");
+}
+function monthIndex(d) { return (d.getUTCMonth() + 9) % 12; }          // April is 0
+const MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar"];
+function allocate(rows) {                                               // rows: {start, end, kwh}; -> {"FY|m": kWh}
+  const out = {};
+  for (const r of rows) {
+    const s = parseDate(r.start), e = parseDate(r.end);
+    const n = Math.round((e - s) / 86400000), perDay = r.kwh / n;
+    for (let d = new Date(s); d < e; d = new Date(d.getTime() + 86400000)) {
+      const k = fyLabel(d) + "|" + monthIndex(d);
+      out[k] = (out[k] || 0) + perDay;
+    }
+  }
+  return out;
+}
+function pick(table, fy, policy) {
+  const rows = table[fy];
+  if (!rows || !rows.length) return null;
+  return policy === "first" ? rows[0] : rows[rows.length - 1];
+}
+function fuelTco2e(f) {                                                  // tonnes x NCV x BEE factor (tCO2e/TJ) x oxidation
+  const tj = f.unit === "GJ/t" ? f.qty * f.ncv / 1000 : f.qty * f.ncv * 4.1868e-6;
+  return tj * parseFloat(FUELS[f.fuel].co2e) * f.ox;
+}
+function fuelAlloc(fuelRows) { return allocate(fuelRows.map(f => ({ start: f.start, end: f.end, kwh: fuelTco2e(f) }))); }
+function perFy(alloc, table, policy, falloc) {
+  falloc = falloc || {};
+  const out = {};
+  const blank = (fy) => out[fy] || (out[fy] = { kwh: 0, months: [], row: pick(table, fy, policy), tco2: null, scope1: 0 });
+  for (const k of Object.keys(alloc)) {
+    const [fy, m] = k.split("|"), o = blank(fy);
+    o.kwh += alloc[k]; o.months.push(+m);
+  }
+  for (const k of Object.keys(falloc)) blank(k.split("|")[0]).scope1 += falloc[k];
+  for (const fy of Object.keys(out)) {
+    const o = out[fy]; o.months.sort((a, b) => a - b);
+    o.tco2 = o.row ? o.kwh / 1000 * parseFloat(o.row.value) : null;
+  }
+  return out;
+}
+function compare(alloc, table, policy, base, cur, lfl, falloc) {
+  const fb = pick(table, base, policy), fc = pick(table, cur, policy);
+  if (!fb || !fc) return null;
+  const has = (fy) => new Set(Object.keys(alloc).filter(k => k.startsWith(fy + "|")).map(k => +k.split("|")[1]));
+  const mb = has(base), mc = has(cur);
+  const months = lfl ? [...mb].filter(m => mc.has(m)).sort((a, b) => a - b) : null;
+  if (lfl && !months.length) return null;
+  const sum = (fy) => Object.keys(alloc).filter(k => k.startsWith(fy + "|") && (!months || months.includes(+k.split("|")[1])))
+    .reduce((a, k) => a + alloc[k], 0);
+  const kb = sum(base), kc = sum(cur), f_b = parseFloat(fb.value), f_c = parseFloat(fc.value);
+  const eb = kb / 1000 * f_b, ec = kc / 1000 * f_c;
+  const s1 = (fy) => Object.keys(falloc || {}).filter(k => k.startsWith(fy + "|") && (!months || months.includes(+k.split("|")[1]))).reduce((a, k) => a + falloc[k], 0);
+  const s1b = s1(base), s1c = s1(cur);
+  return { scope1_base: s1b, scope1_cur: s1c, scope1_change: s1c - s1b, total_change: ec - eb + s1c - s1b, your_use_total: (kc - kb) / 1000 * f_b + s1c - s1b, base, cur, like_for_like: !!lfl, months, kwh_base: kb, kwh_cur: kc, factor_base: f_b, factor_cur: f_c,
+           tco2_base: eb, tco2_cur: ec, change: ec - eb, your_use: (kc - kb) / 1000 * f_b, the_grid: kc / 1000 * (f_c - f_b) };
+}
+function readings(table, base) {
+  const val = (fy, v) => { const r = (table[fy] || []).find(x => x.v === v); return r ? parseFloat(r.value) : null; };
+  const out = [], fb = pick(table, base, "latest");
+  if (fb) out.push(["same factor as the baseline year", parseFloat(fb.value)]);
+  const a = val("FY2024-25", "v21.0"), b = val("FY2025-26", "v22.0");
+  if (a !== null) out.push(["latest published when reports were due (FY2024-25, v21)", a]);
+  if (b !== null) out.push(["FY2025-26 factor, published later (v22)", b]);
+  return out;
+}
+function explain(c) {
+  const baseTotal = c.tco2_base + c.scope1_base, pct = (x) => Math.abs(x / baseTotal * 100).toFixed(1) + "%";
+  const t = (x) => Math.abs(x).toLocaleString("en-IN", { maximumFractionDigits: 1 }) + " tCO2";
+  const dir = c.total_change < 0 ? "fell" : "rose";
+  let s = "Your emissions " + dir + " by " + t(c.total_change) + " (" + pct(c.total_change) + "). ";
+  const u = c.your_use_total, g = c.the_grid;
+  if (u < 0 && g < 0) s += "Using less energy accounts for " + t(u) + " of that (" + Math.round(u / c.total_change * 100) + "%); the grid getting cleaner accounts for " + t(g) + " (" + Math.round(g / c.total_change * 100) + "%).";
+  else if (u < 0 && g >= 0) s += "You cut your use, which saved " + t(u) + ", but the grid factor rose, adding " + t(g) + ".";
+  else if (u >= 0 && g < 0) s += "Your use did not fall (it added " + t(u) + "). The cleaner grid took off " + t(g) + ", " + (c.total_change < 0 ? "so the whole fall is the grid's doing, not yours." : "which did not offset it.");
+  else s += "Your use added " + t(u) + " and the grid factor rose, adding " + t(g) + ".";
+  return s;
+}
+function canonical(o) {
+  if (o === null || typeof o !== "object") return JSON.stringify(o);
+  if (Array.isArray(o)) return "[" + o.map(canonical).join(",") + "]";
+  return "{" + Object.keys(o).sort().map(k => JSON.stringify(k) + ":" + canonical(o[k])).join(",") + "}";
+}
+function sha256Plain(bytes) {                                           // used where crypto.subtle is missing (not a secure context)
+  const K = [], H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) K[c++] = Math.floor((Math.cbrt(n) % 1) * 4294967296) >>> 0; }
+  const len = bytes.length, total = (((len + 9 + 63) >> 6) << 6), m = new Uint8Array(total);
+  m.set(bytes); m[len] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(total - 8, Math.floor(len / 536870912)); dv.setUint32(total - 4, (len << 3) >>> 0);
+  const w = new Uint32Array(64), rr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3), b = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + a + w[i - 7] + b) >>> 0; }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0, t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) >>> 0; });
+  }
+  return H.map(v => v.toString(16).padStart(8, "0")).join("");
+}
+async function sha256Hex(bytes, plain) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (plain || typeof crypto === "undefined" || !crypto.subtle) return sha256Plain(u8);
+  const h = await crypto.subtle.digest("SHA-256", u8);
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function buildSheet(rows, table, policy, files, comparison, plain, fuelRows) {
+  fuelRows = fuelRows || [];
+  const alloc = allocate(rows), falloc = fuelAlloc(fuelRows), fys = perFy(alloc, table, policy, falloc);
+  const factors = {}, per = {};
+  for (const fy of Object.keys(fys).sort()) {
+    const o = fys[fy];
+    if (o.row) { factors[fy] = { version: o.row.v, value: o.row.value, cell: o.row.cell };
+                 per[fy] = { kwh: String(o.kwh.toFixed(6)), tco2: o.tco2.toFixed(9), scope1_tco2: o.scope1.toFixed(9), months: o.months }; }
+  }
+  const sheet = { schema: "carbonx.bills_sheet/1", note: NOTE, series: DATA.series, unit: DATA.unit, policy,
+    rows: rows.map(r => ({ start: r.start, end: r.end, kwh: String(r.kwh) })), files, factors, per_fy: per,
+    fuel_rows: fuelRows.map(f => ({ slug: f.fuel, start: f.start, end: f.end, qty: String(f.qty), ncv: String(f.ncv), ncv_unit: f.unit, oxidation: String(f.ox), co2e_per_tj: FUELS[f.fuel].co2e, source: "BEE Annexure IV, p. " + FUELS[f.fuel].page })) };
+  if (comparison) sheet.comparison = { base: comparison.base, cur: comparison.cur, like_for_like: comparison.like_for_like,
+    change: comparison.change.toFixed(9), your_use: comparison.your_use.toFixed(9), the_grid: comparison.the_grid.toFixed(9),
+    scope1_change: comparison.scope1_change.toFixed(9), total_change: comparison.total_change.toFixed(9) };
+  sheet.sha256 = await sha256Hex(new TextEncoder().encode(canonical(sheet)), plain);
+  return sheet;
+}
+function nextMonth(d) { return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)); }
+function splitLine(line, delim) { return line.split(delim).map(x => x.trim().replace(/^"|"$/g, "")); }
+function num(s, stripCommas) { const t = stripCommas ? String(s).replace(/,/g, "") : String(s); return /^-?\d+(\.\d+)?$/.test(t.trim()) ? parseFloat(t) : NaN; }
+function parseTable(text) {                                             // -> {rows, problems, skipped}
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const out = { rows: [], fuel: [], problems: [], skipped: 0 };
+  if (!lines.length) return out;
+  const delim = lines[0].includes("\t") ? "\t" : lines[0].includes(";") ? ";" : ",";
+  const strip = delim !== ",";
+  let idx = null, start = 0;
+  const first = splitLine(lines[0], delim).map(x => x.toLowerCase());
+  if (first.some(x => /^[a-z_]+$/.test(x)) && !first.some(x => parseDate(x) || /^\d{4}-\d{2}$/.test(x))) {
+    const find = (names) => first.findIndex(x => names.includes(x));
+    idx = { s: find(["period_start", "start", "from"]), e: find(["period_end", "end", "to"]), k: find(["quantity", "kwh"]),
+            m: find(["month"]), item: find(["item"]), unit: find(["unit"]), ncv: find(["ncv"]), ncvu: find(["ncv_unit"]), ox: find(["oxidation_factor"]) };
+    start = 1;
+  }
+  lines.slice(start).forEach((line, i) => {
+    const c = splitLine(line, delim), ln = i + start + 1;
+    let s, e, k;
+    if (idx) {
+      if (idx.item >= 0 && c[idx.item] && c[idx.item].startsWith("fuel.")) {
+        const slug = c[idx.item].slice(5), q = num(c[idx.k], strip), nc = num(c[idx.ncv], strip), ox = idx.ox >= 0 && c[idx.ox] ? num(c[idx.ox], strip) : 1;
+        const u = (c[idx.unit] || "").toLowerCase(), nu = (c[idx.ncvu] || "").toLowerCase().replace("gj/t", "GJ/t");
+        const sd = parseDate(c[idx.s]), ed = parseDate(c[idx.e]);
+        if (!FUELS[slug] || !(q >= 0) || !(nc > 0) || !(ox > 0 && ox <= 1) || !["t", "kg"].includes(u) || !["kcal/kg", "GJ/t"].includes(nu) || !sd || !ed || !(ed > sd)) { out.problems.push("line " + ln + ": fuel row needs a known fuel, quantity in t or kg, NCV in kcal/kg or GJ/t, and a valid period"); return; }
+        out.fuel.push({ fuel: slug, start: iso(sd), end: iso(ed), qty: u === "kg" ? q / 1000 : q, ncv: nc, unit: nu, ox });
+        return;
+      }
+      if (idx.item >= 0 && c[idx.item] && c[idx.item] !== "grid_electricity") { out.skipped++; return; }
+      k = num(c[idx.k], strip);
+      if (idx.unit >= 0 && c[idx.unit]) {
+        const u = c[idx.unit].toLowerCase();
+        if (u === "mwh") k *= 1000; else if (u !== "kwh") { out.problems.push("line " + ln + ": unit " + c[idx.unit] + " is not kWh"); return; }
+      }
+      if (idx.s >= 0 && idx.e >= 0) { s = c[idx.s]; e = c[idx.e]; }
+      else if (idx.m >= 0 || idx.s >= 0) { const m = /^(\d{4})-(\d{2})$/.exec(c[idx.m >= 0 ? idx.m : idx.s]); if (m) { s = m[1] + "-" + m[2] + "-01"; e = iso(nextMonth(parseDate(s))); } }
+    } else if (c.length >= 3) { s = c[0]; e = c[1]; k = num(c[2], strip); }
+    else if (c.length === 2) { const m = /^(\d{4})-(\d{2})$/.exec(c[0]); if (m) { s = m[1] + "-" + m[2] + "-01"; e = iso(nextMonth(parseDate(s))); } k = num(c[1], strip); }
+    const ds = s && parseDate(s), de = e && parseDate(e);
+    if (!ds || !de || !(de > ds) || !(k >= 0)) { out.problems.push("line " + ln + ": need a start, a later end and a kWh figure"); return; }
+    out.rows.push({ start: iso(ds), end: iso(de), kwh: k });
+  });
+  return out;
+}
+function validateFuel(fuelRows) {
+  const msgs = [], good = [];
+  fuelRows.forEach((f, i) => {
+    const s = parseDate(f.start), e = parseDate(f.end), n = "Fuel row " + (i + 1) + ": ";
+    if (!FUELS[f.fuel]) msgs.push(n + "choose a fuel.");
+    else if (!s || !e || !(e > s)) msgs.push(n + "the end date must be after the start date (YYYY-MM-DD).");
+    else if (!(f.qty >= 0) || f.qty === "") msgs.push(n + "enter the quantity in tonnes.");
+    else if (!(f.ncv > 0)) msgs.push(n + "enter the net calorific value (it is never assumed).");
+    else if (!(f.ox > 0 && f.ox <= 1)) msgs.push(n + "the oxidation factor must be above 0 and at most 1.");
+    else good.push(f);
+  });
+  return { msgs, good };
+}
+function validate(rows, table) {                                        // problems per row and warnings
+  const msgs = [], good = [];
+  rows.forEach((r, i) => {
+    const s = parseDate(r.start), e = parseDate(r.end);
+    if (!s || !e) { msgs.push("Row " + (i + 1) + ": dates need the form YYYY-MM-DD."); return; }
+    if (!(e > s)) { msgs.push("Row " + (i + 1) + ": the end date must be after the start date."); return; }
+    if (!(r.kwh >= 0) || r.kwh === "" || isNaN(r.kwh)) { msgs.push("Row " + (i + 1) + ": enter the kWh as a number."); return; }
+    good.push(r);
+  });
+  const sorted = [...good].sort((a, b) => a.start < b.start ? -1 : 1);
+  for (let i = 1; i < sorted.length; i++) if (sorted[i].start < sorted[i - 1].end) msgs.push("Periods starting " + sorted[i - 1].start + " and " + sorted[i].start + " overlap, so some days are counted twice.");
+  const fys = Object.keys(perFy(allocate(good), table, "latest"));
+  for (const fy of fys) if (!table[fy]) msgs.push(fy + " has no CEA factor in the registry, so its emissions cannot be calculated.");
+  return { msgs, good };
+}
+function exampleFuel() {
+  const rows = [];
+  [[2023, 12, 1.0], [2024, 12, 0.92], [2025, 6, 0.88]].forEach(([y, n, f]) => {
+    for (let m = 0; m < n; m++) {
+      const d = new Date(Date.UTC(y, 3 + m, 1));
+      rows.push({ fuel: "other_bituminous_coal", start: iso(d), end: iso(nextMonth(d)), qty: Math.round(150 * f), ncv: 4000, unit: "kcal/kg", ox: 0.98 });
+    }
+  });
+  return rows;
+}
+function exampleRows() {
+  const season = [1.10, 1.12, 1.05, 0.98, 0.97, 1.00, 1.02, 0.95, 0.93, 0.92, 0.95, 1.04], rows = [];
+  [[2023, 12, 1.0], [2024, 12, 0.94], [2025, 6, 0.90]].forEach(([y, n, f]) => {
+    for (let m = 0; m < n; m++) {
+      const d = new Date(Date.UTC(y, 3 + m, 1));
+      rows.push({ start: iso(d), end: iso(nextMonth(d)), kwh: Math.round(400000 * season[m] * f) });
+    }
+  });
+  return rows;
+}
+/* ==== PURE LOGIC END ==== */
+
+if (typeof document !== "undefined" && document.getElementById("rows")) {
+const S = { rows: [], fuel: [], files: [], base: null, cur: null, lfl: true, policy: "latest", sheet: null };
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 1) => x === null || x === undefined || isNaN(x) ? "n/a" : x.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d });
+const FYKEYS = Object.keys(TABLE).sort();
+$("range").textContent = FYKEYS[0] + " to " + FYKEYS[FYKEYS.length - 1];
+
+function drawRows() {
+  const tb = $("rows").querySelector("tbody"); tb.innerHTML = "";
+  S.rows.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    for (const [k, type] of [["start", "text"], ["end", "text"], ["kwh", "number"]]) {
+      const td = document.createElement("td"); if (k === "kwh") td.className = "n";
+      const inp = document.createElement("input"); inp.type = type; inp.value = r[k]; inp.setAttribute("aria-label", k + " row " + (i + 1));
+      if (k !== "kwh") inp.placeholder = "YYYY-MM-DD"; else { inp.min = 0; inp.step = "any"; }
+      inp.addEventListener("input", () => { r[k] = k === "kwh" ? (inp.value === "" ? "" : parseFloat(inp.value)) : inp.value.trim(); refresh(); });
+      td.appendChild(inp); tr.appendChild(td);
+    }
+    const x = document.createElement("td"); x.className = "x";
+    const b = document.createElement("button"); b.textContent = "×"; b.setAttribute("aria-label", "Remove row " + (i + 1));
+    b.addEventListener("click", () => { S.rows.splice(i, 1); drawRows(); refresh(); }); x.appendChild(b); tr.appendChild(x);
+    tb.appendChild(tr);
+  });
+}
+function setRows(rows, fuel) { S.rows = rows; if (fuel) S.fuel = fuel; S.base = S.cur = null; drawRows(); drawFuel(); refresh(); }
+function drawFuel() {
+  const tb = $("frows").querySelector("tbody"); tb.innerHTML = "";
+  S.fuel.forEach((f, i) => {
+    const tr = document.createElement("tr");
+    const cell = (node, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.appendChild(node); tr.appendChild(td); };
+    const sel = document.createElement("select"); sel.setAttribute("aria-label", "fuel row " + (i + 1));
+    sel.innerHTML = '<option value="">Choose a fuel</option>' + DATA.fuels.map(x => '<option value="' + x.slug + '"' + (x.slug === f.fuel ? " selected" : "") + ">" + x.name + "</option>").join("");
+    sel.addEventListener("change", () => { f.fuel = sel.value; refresh(); }); cell(sel);
+    for (const [k, type] of [["start", "text"], ["end", "text"], ["qty", "number"], ["ncv", "number"]]) {
+      const inp = document.createElement("input"); inp.type = type; inp.value = f[k]; inp.setAttribute("aria-label", k + " fuel row " + (i + 1));
+      if (type === "text") inp.placeholder = "YYYY-MM-DD"; else { inp.min = 0; inp.step = "any"; }
+      inp.addEventListener("input", () => { f[k] = type === "number" ? (inp.value === "" ? "" : parseFloat(inp.value)) : inp.value.trim(); refresh(); });
+      cell(inp, type === "number" ? "n" : "");
+    }
+    const u = document.createElement("select"); u.setAttribute("aria-label", "NCV unit fuel row " + (i + 1));
+    u.innerHTML = ["kcal/kg", "GJ/t"].map(x => "<option" + (x === f.unit ? " selected" : "") + ">" + x + "</option>").join("");
+    u.addEventListener("change", () => { f.unit = u.value; refresh(); }); cell(u);
+    const ox = document.createElement("input"); ox.type = "number"; ox.min = 0; ox.max = 1; ox.step = "any"; ox.value = f.ox; ox.setAttribute("aria-label", "oxidation fuel row " + (i + 1));
+    ox.addEventListener("input", () => { f.ox = ox.value === "" ? "" : parseFloat(ox.value); refresh(); }); cell(ox, "n");
+    const b = document.createElement("button"); b.textContent = "×"; b.setAttribute("aria-label", "Remove fuel row " + (i + 1));
+    b.addEventListener("click", () => { S.fuel.splice(i, 1); drawFuel(); refresh(); }); cell(b, "x");
+    tb.appendChild(tr);
+  });
+}
+
+function refresh() {
+  const v = validate(S.rows, TABLE), good = v.good, fv = validateFuel(S.fuel), fgood = fv.good;
+  $("issues").innerHTML = v.msgs.map(m => '<div class="msg">' + m + "</div>").join("");
+  $("fissues").innerHTML = fv.msgs.map(m => '<div class="msg">' + m + "</div>").join("");
+  const alloc = allocate(good), falloc = fuelAlloc(fgood), fys = perFy(alloc, TABLE, S.policy, falloc), names = Object.keys(fys).sort();
+  // 2. emissions
+  if (!names.length) { $("fytable").innerHTML = '<p class="sub">Add bills above to see your emissions.</p>'; $("chart").innerHTML = ""; $("decomp").innerHTML = ""; $("safe").innerHTML = ""; S.sheet = null; $("sheetinfo").textContent = ""; return; }
+  $("fytable").innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>Financial year</th><th class="n">Months of data</th><th class="n">Electricity (kWh)</th><th class="n">Grid factor (tCO2/MWh)</th><th>CEA version, cell</th><th class="n">Electricity emissions (tCO2)</th><th class="n">Fuel emissions (tCO2e)</th><th class="n">Total (tCO2e)</th></tr></thead><tbody>' +
+    names.map(fy => { const o = fys[fy]; return "<tr><td><b>" + fy + "</b></td><td class='n'>" + o.months.length + " of 12</td><td class='n'>" + fmt(o.kwh, 0) + "</td><td class='n'>" + (o.row ? parseFloat(o.row.value).toFixed(4) : "none") +
+      "</td><td>" + (o.row ? o.row.v + ", " + o.row.cell : "") + "</td><td class='n'>" + (o.tco2 === null ? "n/a" : fmt(o.tco2, 1)) + "</td><td class='n'>" + fmt(o.scope1, 1) + "</td><td class='n'><b>" + (o.tco2 === null ? "n/a" : fmt(o.tco2 + o.scope1, 1)) + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
+  drawChart(alloc, fys, falloc);
+  // 3. decomposition
+  const usable = names.filter(fy => fys[fy].row);
+  const sel = (id, cur) => { const e = $(id); e.innerHTML = usable.map(fy => '<option' + (fy === cur ? " selected" : "") + ">" + fy + "</option>").join(""); };
+  if (!S.base || !usable.includes(S.base)) S.base = usable[0];
+  if (!S.cur || !usable.includes(S.cur)) S.cur = usable[usable.length - 1];
+  sel("base", S.base); sel("cur", S.cur); $("lfl").value = S.lfl ? "1" : "0"; $("policy").value = S.policy;
+  const c = (usable.length > 1 && S.base !== S.cur) ? compare(alloc, TABLE, S.policy, S.base, S.cur, S.lfl, falloc) : null;
+  drawDecomp(c, usable.length);
+  drawSafe(alloc, fys, c);
+  // 5. sheet
+  buildSheet(good, TABLE, S.policy, S.files, c, false, fgood).then(sh => { S.sheet = sh; $("sheetinfo").innerHTML = "Sheet SHA-256: <span class='mono'>" + sh.sha256 + "</span>"; });
+}
+function drawChart(alloc, fys, falloc) {
+  const keys = [...new Set([...Object.keys(alloc), ...Object.keys(falloc || {})])].sort((a, b) => { const [fa, ma] = a.split("|"), [fb, mb] = b.split("|"); return fa === fb ? ma - mb : fa < fb ? -1 : 1; });
+  const vals = keys.map(k => { const [fy] = k.split("|"); const o = fys[fy]; return o.row ? (alloc[k] || 0) / 1000 * parseFloat(o.row.value) : 0; });
+  const fv = keys.map(k => (falloc || {})[k] || 0);
+  const W = 900, H = 230, L = 46, B = 34, T = 14, max = Math.max(...vals.map((v, i) => v + fv[i]), 1), bw = (W - L) / keys.length, names = Object.keys(fys).sort(), cols = ["var(--b1)", "var(--b2)", "var(--b3)"];
+  let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Emissions per month in tonnes of CO2" style="width:100%;height:auto">';
+  for (let g = 0; g <= 4; g++) { const y = T + (H - T - B) * (1 - g / 4); s += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#e1e6f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + fmt(max * g / 4, 0) + "</text>"; }
+  keys.forEach((k, i) => {
+    const [fy, m] = k.split("|"), h = (H - T - B) * vals[i] / max, hf = (H - T - B) * fv[i] / max, x = L + i * bw + 2;
+    s += '<rect x="' + x + '" y="' + (H - B - h) + '" width="' + Math.max(bw - 4, 1) + '" height="' + h + '" rx="2" fill="' + cols[names.indexOf(fy) % 3] + '"><title>' + fy + " " + MONTHS[m] + ": electricity " + fmt(vals[i], 1) + " tCO2</title></rect>";
+    if (hf > 0) s += '<rect x="' + x + '" y="' + (H - B - h - hf) + '" width="' + Math.max(bw - 4, 1) + '" height="' + hf + '" rx="2" fill="#d98f2b"><title>' + fy + " " + MONTHS[m] + ": fuel " + fmt(fv[i], 1) + " tCO2e</title></rect>";
+    if (keys.length <= 40 || i % 3 === 0) s += '<text x="' + (x + (bw - 4) / 2) + '" y="' + (H - B + 14) + '" text-anchor="middle">' + MONTHS[m] + "</text>";
+  });
+  s += '<text x="' + L + '" y="' + (H - 4) + '">tCO2e per month. Blues = electricity by financial year (' + names.join(", ") + "); orange = fuel on top.</text></svg>";
+  $("chart").innerHTML = s;
+}
+function drawDecomp(c, n) {
+  const el = $("decomp");
+  if (!c) { el.innerHTML = '<p class="sub">' + (n < 2 ? "Add bills from at least two financial years to compare them." : "Choose two different years, with months in common.") + "</p>"; return; }
+  const cls = (x) => x < 0 ? "good" : "bad", bt = c.tco2_base + c.scope1_base, ct = c.tco2_cur + c.scope1_cur, sg = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), 1);
+  const tot = Math.abs(c.your_use_total) + Math.abs(c.the_grid) || 1, same = (c.your_use_total < 0) === (c.the_grid < 0);
+  let note = c.like_for_like ? "Compared on the same " + c.months.length + " calendar month(s) in each year." : "All months in each year, so the two years may cover different months.";
+  el.innerHTML = '<div class="tiles"><div class="tile"><small>' + c.base + " emissions</small><b>" + fmt(bt, 1) + "</b><small>tCO2</small></div>" +
+    '<div class="tile"><small>' + c.cur + " emissions</small><b>" + fmt(ct, 1) + "</b><small>tCO2</small></div>" +
+    '<div class="tile ' + cls(c.total_change) + '"><small>Net change</small><b>' + sg(c.total_change) + "</b><small>tCO2e (" + sg(c.total_change / bt * 100) + "%)</small></div></div>" +
+    '<div class="tiles"><div class="tile ' + cls(c.your_use_total) + '"><small>From your own use (' + sg((c.kwh_cur - c.kwh_base) / c.kwh_base * 100) + "% kWh" + (c.scope1_base + c.scope1_cur > 0 ? ", fuel " + sg(c.scope1_change) + " tCO2e" : "") + ")</small><b>" + sg(c.your_use_total) + "</b><small>tCO2e</small></div>" +
+    '<div class="tile ' + cls(c.the_grid) + '"><small>From the grid factor (' + sg((c.factor_cur / c.factor_base - 1) * 100) + "%)</small><b>" + sg(c.the_grid) + "</b><small>tCO2</small></div></div>" +
+    '<p class="big">' + explain(c) + "</p>" +
+    (same ? '<div class="bar" aria-hidden="true"><i style="width:' + Math.abs(c.your_use_total) / tot * 100 + '%;background:var(--b1)"></i><i style="width:' + Math.abs(c.the_grid) / tot * 100 + '%;background:var(--b3)"></i></div><div class="legend"><span><em style="background:var(--b1)"></em>your use</span><span><em style="background:var(--b3)"></em>the grid</span></div>' : "") +
+    '<p class="sub">' + note + " The grid factor applies to purchased electricity only.</p>";
+}
+function drawSafe(alloc, fys, c) {
+  let h = "";
+  const a = perFy(alloc, TABLE, "latest"), b = perFy(alloc, TABLE, "first"), rows = [];
+  for (const fy of Object.keys(a).sort()) if (a[fy].row && b[fy].row && a[fy].row.value !== b[fy].row.value) rows.push([fy, b[fy].tco2, a[fy].tco2, b[fy].row.v, a[fy].row.v]);
+  h += "<h3>If CEA restated a year</h3>";
+  h += rows.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Year</th><th class="n">First published (tCO2)</th><th class="n">Newest (tCO2)</th><th class="n">Difference</th></tr></thead><tbody>' +
+    rows.map(r => "<tr><td>" + r[0] + " (" + r[3] + " → " + r[4] + ")</td><td class='n'>" + fmt(r[1], 2) + "</td><td class='n'>" + fmt(r[2], 2) + "</td><td class='n'>" + fmt((r[2] / r[1] - 1) * 100, 2) + "%</td></tr>").join("") + "</tbody></table></div>" +
+    '<p class="sub">CEA has restated these years. A report filed earlier used the first value; CarbonX keeps both, so an old figure can always be rebuilt.</p>' : '<p class="sub">None of your years has been restated in the registry.</p>';
+  if (fys["FY2025-26"] && fys["FY2025-26"].row) {
+    const base = c ? c.base : Object.keys(fys).sort()[0], k = fys["FY2025-26"].kwh, rd = readings(TABLE, base);
+    h += "<h3>FY2025-26 depends on which reading of the rule a verifier applies</h3>";
+    h += "<p class='sub'>BEE's procedure names the “latest” grid factor but not as of when. For your FY2025-26 electricity (" + fmt(k, 0) + " kWh):</p>";
+    h += '<table><thead><tr><th>Reading</th><th class="n">Factor</th><th class="n">Emissions (tCO2)</th></tr></thead><tbody>' + rd.map(r => "<tr><td>" + r[0] + "</td><td class='n'>" + r[1].toFixed(4) + "</td><td class='n'>" + fmt(k / 1000 * r[1], 1) + "</td></tr>").join("") + "</tbody></table>";
+    if (rd.length > 1) { const v = rd.map(r => k / 1000 * r[1]), spread = (Math.max(...v) / Math.min(...v) - 1) * 100; h += '<p class="sub">The same bills give figures up to ' + fmt(spread, 1) + "% apart. That is a difference in the rule, not in your plant. Say which reading you used when you quote the number.</p>"; }
+  }
+  $("safe").innerHTML = h;
+}
+
+$("ex").addEventListener("click", () => setRows(exampleRows(), exampleFuel()));
+$("fadd").addEventListener("click", () => { const last = S.fuel.length ? parseDate(S.fuel[S.fuel.length - 1].end) : null, d = last || new Date(Date.UTC(2024, 3, 1)); S.fuel.push({ fuel: "", start: iso(d), end: iso(nextMonth(d)), qty: "", ncv: "", unit: "kcal/kg", ox: 1 }); drawFuel(); refresh(); });
+$("fclear").addEventListener("click", () => { S.fuel = []; drawFuel(); refresh(); });
+$("clear").addEventListener("click", () => { S.files = []; $("filelist").textContent = ""; setRows([], []); });
+$("add").addEventListener("click", () => {
+  const last = S.rows.length ? parseDate(S.rows[S.rows.length - 1].end) : null, d = last || new Date(Date.UTC(2024, 3, 1));
+  S.rows.push({ start: iso(d), end: iso(nextMonth(d)), kwh: "" }); drawRows(); refresh();
+});
+function load(text) {
+  const t = parseTable(text);
+  const note = (t.problems.length ? t.problems.join(" ") + " " : "") + (t.skipped ? t.skipped + " non-electricity row(s) skipped. " : "");
+  setRows(t.rows, t.fuel.length ? t.fuel : S.fuel); if (note) $("issues").insertAdjacentHTML("afterbegin", '<div class="msg">' + note + "</div>");
+}
+$("pastego").addEventListener("click", () => load($("paste").value));
+$("csv").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) f.text().then(load); });
+$("files").addEventListener("change", async (e) => {
+  S.files = [];
+  for (const f of e.target.files) S.files.push({ name: f.name, bytes: f.size, sha256: await sha256Hex(await f.arrayBuffer()) });
+  $("filelist").innerHTML = S.files.map(f => f.name + ' <span class="mono">' + f.sha256.slice(0, 16) + "…</span>").join("<br>"); refresh();
+});
+$("base").addEventListener("change", (e) => { S.base = e.target.value; refresh(); });
+$("cur").addEventListener("change", (e) => { S.cur = e.target.value; refresh(); });
+$("lfl").addEventListener("change", (e) => { S.lfl = e.target.value === "1"; refresh(); });
+$("policy").addEventListener("change", (e) => { S.policy = e.target.value; refresh(); });
+$("dl").addEventListener("click", () => {
+  if (!S.sheet) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S.sheet, null, 1)], { type: "application/json" }));
+  a.download = "carbonx_bills_sheet_" + S.sheet.sha256.slice(0, 8) + ".json"; a.click();
+});
+$("pr").addEventListener("click", () => window.print());
+setRows(exampleRows(), exampleFuel());
+}
+</script>
+</body>
+</html>

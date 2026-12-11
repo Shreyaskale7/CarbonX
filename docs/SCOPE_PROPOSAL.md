@@ -65,3 +65,9 @@ Each is small, reads existing data, and can be removed without touching the ledg
 - Controls map (`docs/CONTROL_MAP.md`). ISO 14064-3 was not read.
 
 Proposed but NOT built, waiting for sign-off: locked periods, governance record for the factor rule, monitoring plan draft, report status with verifier notes.
+
+## Added 2026-12-11 at one member's request, not yet signed by the team
+
+- **Bills calculator** (`docs/CALCULATOR.md`): a browser page that turns a visitor's monthly electricity bills into emissions
+  and splits a year-on-year change into the visitor's own use and the grid factor. Runs client-side, no accounts, no stored
+  bills. Reuses the factor registry. Still outside the DO NOT BUILD list (no multi-tenant SaaS, no RBAC, no server storage).

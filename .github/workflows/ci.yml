@@ -59,6 +59,8 @@ jobs:
           git diff --exit-code docs/ data/cea/CHANGELOG.md
       - name: the console is its template plus its embedded data
         run: python scripts/build_console.py --check
+      - name: the bills calculator is its template plus the CEA factor table
+        run: python scripts/build_calculator.py --check
       - name: the registry passes its release checks
         run: python scripts/build_registry_release.py --draft
       - name: one-command pipeline finishes with the reproducibility demonstration
