@@ -1,12 +1,28 @@
+# docker compose up --build        (then http://localhost:8000). Settings come from .env; copy .env.example first.
 services:
   db:
     image: postgres:16
     environment:
       POSTGRES_DB: carbonx
       POSTGRES_USER: carbonx
-      POSTGRES_PASSWORD: carbonx
-    ports: ["5432:5432"]
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-carbonx}
+    ports: ["127.0.0.1:5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carbonx -d carbonx"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://carbonx:${POSTGRES_PASSWORD:-carbonx}@db:5432/carbonx
+      DATABASE_URL: postgresql://carbonx_app:${APP_DB_PASSWORD:-carbonx_app}@db:5432/carbonx
+    ports: ["127.0.0.1:8000:8000"]
+    # Migrations first (as the owner role), then the app (as carbonx_app, which cannot change the schema).
+    command: ["sh", "-c", "alembic upgrade head && python scripts/seed_policies.py && uvicorn carbonx.api.main:app --host 0.0.0.0 --port 8000"]
 volumes:
   pgdata:

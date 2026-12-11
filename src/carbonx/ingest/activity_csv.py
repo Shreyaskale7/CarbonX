@@ -4,8 +4,13 @@
     python scripts/load_activity_csv.py my_months.csv
 
 Columns: kind (activity | production), facility_id, item (activity_type, e.g. grid_electricity, or product_code),
-period_start, period_end (exclusive, YYYY-MM-DD, inside one financial year), quantity, unit,
+period_start, period_end (exclusive, YYYY-MM-DD), quantity, unit,
 and for fuels ncv, ncv_unit (and optionally oxidation_factor); optional meter_id.
+
+A period that crosses 31 March (a bill from 15 March to 15 April) is split at 1 April, by days, into one row per
+financial year; the quantity is shared in proportion to the days (to 6 places, the last part takes the remainder so
+the parts add up exactly), and the reason recorded in the audit log says so. This is done here, outside the
+engine: the ledger itself still refuses a period that spans two financial years.
 
 Rows go through the same record_activity / record_production as everything else, so the audit trigger,
 bitemporal guard and unit checks apply. A file with any bad row writes nothing. No source document is
@@ -16,21 +21,26 @@ will want the bill or meter log behind each. Real utility bills are never commit
 from __future__ import annotations
 
 import csv
-from datetime import date, timedelta
-from decimal import Decimal, InvalidOperation
+import io
+from datetime import date
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
-from carbonx.engine.calculate import activity_spec, fy_of
+from carbonx.engine.calculate import activity_spec
 from carbonx.units.core import parse_unit
 
 HEADER = ["kind", "facility_id", "item", "period_start", "period_end", "quantity", "unit",
           "ncv", "ncv_unit", "oxidation_factor", "meter_id"]
 
 
+def parse(text: str) -> list[dict[str, str]]:
+    return [r for r in csv.DictReader(io.StringIO(text, newline="")) if any((v or "").strip() for v in r.values())]
+
+
 def read(path: Path) -> list[dict[str, str]]:
-    with path.open(encoding="utf-8", newline="") as fh:
-        return [r for r in csv.DictReader(fh) if any((v or "").strip() for v in r.values())]
+    return parse(path.read_text(encoding="utf-8-sig"))
 
 
 def _dec(s: str | None) -> Decimal | None:
@@ -74,8 +84,6 @@ def problems(row: dict[str, str]) -> list[str]:
         a, b = date.fromisoformat(row["period_start"].strip()), date.fromisoformat(row["period_end"].strip())
         if b <= a:
             out.append("period_end must be after period_start (it is exclusive)")
-        elif fy_of(a) != fy_of(b - timedelta(days=1)):
-            out.append("the period must lie within one financial year")
     except (ValueError, KeyError, AttributeError):
         out.append("period_start and period_end must be dates, YYYY-MM-DD")
     item = (row.get("item") or "").strip()
@@ -101,6 +109,31 @@ def problems(row: dict[str, str]) -> list[str]:
     return out
 
 
+def _april_firsts(a: date, b: date) -> list[date]:
+    """The 1 Aprils strictly inside (a, b): where a period must be cut."""
+    return [date(y, 4, 1) for y in range(a.year, b.year + 1) if a < date(y, 4, 1) < b]
+
+
+def split_at_fy(row: dict[str, str]) -> list[tuple[dict[str, str], str | None]]:
+    """One valid row -> (row, note) per financial year it touches. A row inside one financial year comes back
+    unchanged with note None. Quantity is shared by days, rounded to 6 places; the last part takes the
+    remainder, so the parts add up to the original exactly."""
+    a, b = date.fromisoformat(row["period_start"].strip()), date.fromisoformat(row["period_end"].strip())
+    cuts = _april_firsts(a, b)
+    if not cuts:
+        return [(row, None)]
+    edges = [a, *cuts, b]
+    total, q = (b - a).days, Decimal(row["quantity"].strip())
+    out, used = [], Decimal(0)
+    for k, (s, e) in enumerate(pairwise(edges)):
+        days = (e - s).days
+        part = q - used if k == len(edges) - 2 else (q * days / total).quantize(Decimal("0.000001"), ROUND_HALF_EVEN)
+        used += part
+        out.append(({**row, "period_start": s.isoformat(), "period_end": e.isoformat(), "quantity": format(part, "f")},
+                    f"split at 1 April by days: {days} of {total} days of {a}..{b}"))
+    return out
+
+
 def load(conn: Any, rows: list[dict[str, str]], *, actor: str, reason: str) -> list[int]:
     """Write every row in one transaction; ids in file order. Raises before writing if any row is bad."""
     from carbonx.engine.calculate import record_activity
@@ -110,11 +143,11 @@ def load(conn: Any, rows: list[dict[str, str]], *, actor: str, reason: str) -> l
         raise ValueError("; ".join(f"line {i}: {', '.join(p)}" for i, p in bad.items()))
     ids = []
     with conn.transaction():
-        for r in rows:
+        for r, note in [part for row in rows for part in split_at_fy(row)]:
             common: dict[str, Any] = {
                 "facility_id": int(r["facility_id"]), "period_start": date.fromisoformat(r["period_start"].strip()),
                 "period_end": date.fromisoformat(r["period_end"].strip()), "quantity": Decimal(r["quantity"].strip()),
-                "unit": r["unit"].strip(), "actor": actor, "reason": reason}
+                "unit": r["unit"].strip(), "actor": actor, "reason": f"{reason}; {note}" if note else reason}
             if r["kind"].strip() == "production":
                 ids.append(record_production(conn, product_code=r["item"].strip(), **common))
                 continue

@@ -234,7 +234,7 @@ card(impact, 8.85, 1.35, 4.05, 2.35, "Researchers and regulators", "An open, mac
 card(impact, 0.45, 3.9, 12.45, 1.2, "The honest impact line",
      "CarbonX does not cut emissions itself. It helps make sure a claimed cut is real, traceable and judged by a clear rule, which is what a carbon market depends on.", 14)
 card(impact, 0.45, 5.25, 12.45, 1.4, "Open and reusable",
-     "Code and registry are open source. Registry release with a DOI waits for CEA's reply to our permission request. Nothing is published as a dataset until then.", 13.5)
+     "Code and registry are public on GitHub (no licence file yet). Registry release with a DOI waits for CEA's reply to our permission request. Nothing is published as a dataset until then.", 13.5)
 
 nxt = new_slide("NEXT STEPS", "What would make this real")
 tb = textbox(nxt, 0.45, 1.4, 6.2, 5.0)

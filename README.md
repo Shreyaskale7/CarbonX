@@ -47,7 +47,7 @@ own acceptance test, with what is missing: `docs/STATUS.md`.
 
 ## Quick start
 
-    docker compose up -d                 # Postgres 16
+    docker compose up -d db               # Postgres 16
     pip install -e ".[dev]"
     alembic upgrade head                 # applies db/schema.sql (migration 0001)
     python scripts/seed_policies.py      # the four resolution policies
@@ -148,3 +148,18 @@ and ask before reusing it. Authors and licence go in `data/cea/release.json`.
 
 Research prototype. Not accredited. Does not issue assurance opinions.
 Decision-support for accredited verifiers only.
+
+## Run it in Docker
+
+```
+cp .env.example .env        # change the passwords first
+docker compose up --build   # http://localhost:8000, health check at /health
+```
+
+The image applies the migrations, then starts the app as the `carbonx_app` role. There is no login: it is a research
+prototype, so keep it on `localhost`. Versions the tests ran against are in `requirements.lock`. The Dockerfile and compose
+file were written and checked with `docker compose config` but not built (Docker was not running on the author's machine);
+CI does not build them either.
+
+Months can also be loaded from a spreadsheet: download the template on the Evidence page, check it, then write it. A bill
+that crosses 31 March is split at 1 April by days, and the audit log records that.

@@ -9,7 +9,9 @@ scope). The actor recorded in the audit trail is the X-Actor header.
 
 import csv
 import json
+import logging
 import queue
+import time
 from collections.abc import Iterator
 from datetime import date
 from decimal import Decimal
@@ -45,6 +47,7 @@ from carbonx.evidence import anchor
 from carbonx.evidence.store import store_document
 from carbonx.extraction import review
 from carbonx.factors.registry import FactorNotFound, Policy
+from carbonx.ingest import activity_csv
 from carbonx.lifecycle import registry as credits
 from carbonx.lifecycle.automaton import DELTA, TERMINAL, State, Symbol
 from carbonx.materiality.assess import TRIGGERS, assess
@@ -171,6 +174,40 @@ class CorrectionIn(BaseModel):
     baseline_year: str | None = None
 
 
+access = logging.getLogger("carbonx.access")
+if not access.handlers:
+    _h = logging.StreamHandler()
+    _h.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+    access.addHandler(_h)
+    access.setLevel(logging.INFO)
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next: Any) -> Any:
+    """One line per request: time, actor, method, path, status, milliseconds."""
+    t0 = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        if request.url.path != "/health":
+            access.info("%s %s %s %s %.0fms", request.headers.get("x-actor", "-"), request.method, request.url.path, status,
+                        (time.perf_counter() - t0) * 1000)
+
+
+@app.get("/health", include_in_schema=False)
+def health() -> Any:
+    """Liveness plus a database round trip, for Docker and any host's health check."""
+    try:
+        with psycopg.connect(URL, connect_timeout=3) as c:
+            c.execute("SELECT 1")
+    except psycopg.Error as e:
+        raise HTTPException(503, f"database unreachable: {type(e).__name__}") from e
+    return {"status": "ok"}
+
+
 @app.get("/", include_in_schema=False)
 def home() -> FileResponse:
     return FileResponse(STATIC / "index.html")
@@ -290,6 +327,47 @@ def create_activity(body: ActivityIn, conn: Conn,
         raise _fail(e) from e
     return {"activity_id": activity_id, "calculation_id": c.calculation_id,
             "tco2e": format(c.tco2e, "f")}
+
+
+@app.get("/api/activity-csv/template")
+def activity_csv_template() -> FileResponse:
+    return FileResponse(ROOT / "data" / "templates" / "activity_template.csv", media_type="text/csv",
+                        filename="carbonx_activity_template.csv")
+
+
+@app.post("/api/activity-csv")
+async def import_activity_csv(request: Request, conn: Conn, dry_run: bool = True,
+                              x_actor: Actor = "workbench") -> dict[str, Any]:
+    """Months of activity and production from a CSV (body = the file). Every row is checked first; with dry_run
+    nothing is written, otherwise all rows are written in one transaction or none are. A period crossing 31 March is
+    split by days, and the reason recorded for each part says so."""
+    raw = await request.body()
+    if len(raw) > MAX_UPLOAD:
+        raise HTTPException(413, "file too large")
+    try:
+        rows = activity_csv.parse(raw.decode("utf-8-sig"))
+    except (UnicodeDecodeError, csv.Error) as e:
+        raise HTTPException(400, f"not a readable CSV: {e}") from e
+    if not rows:
+        raise HTTPException(400, "the file has no rows")
+    bad = {i: p for i, r in enumerate(rows, start=2) if (p := activity_csv.problems(r))}
+    unknown: list[int] = []
+    if not bad:
+        wanted = sorted({int(r["facility_id"]) for r in rows})
+        known = {f for (f,) in conn.execute("SELECT facility_id FROM facility WHERE facility_id = ANY(%s)", (wanted,))}
+        unknown = [f for f in wanted if f not in known]
+    parts = 0 if bad else sum(len(activity_csv.split_at_fy(r)) for r in rows)
+    out: dict[str, Any] = {"rows": len(rows), "rows_after_split": parts, "dry_run": dry_run,
+                           "problems": [{"line": i, "problems": p} for i, p in bad.items()]
+                           + [{"line": 0, "problems": [f"no such facility: {unknown}"]}] * bool(unknown),
+                           "loaded": []}
+    if bad or unknown or dry_run:
+        return out
+    try:
+        out["loaded"] = activity_csv.load(conn, rows, actor=x_actor, reason="monthly figures imported from CSV")
+    except EXPECTED as e:
+        raise _fail(e) from e
+    return out
 
 
 @app.patch("/api/activities/{activity_id}")

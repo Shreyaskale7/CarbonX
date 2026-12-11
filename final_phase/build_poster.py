@@ -90,7 +90,7 @@ code {{ font: 23px Consolas, monospace }}
 <li>CarbonX does not cut emissions. It helps make sure a claimed cut is real, traceable and judged by a clear rule.</li>
 <li>Next: real bills from three utilities, cited sector shares, official targets, CEA's reply, then the open registry with a DOI.</li></ul></section>
 </main>
-<footer><img src="{qr_src}"><div><b>Code and registry (open source):</b> github.com/Shreyaskale7/CarbonX<br>
+<footer><img src="{qr_src}"><div><b>Code and registry (public on GitHub):</b> github.com/Shreyaskale7/CarbonX<br>
 Refs: CEA CO2 Baseline Database v1-v22; BEE detailed procedure for compliance under CCTS; GHG Protocol Corporate Standard and Scope 2 Guidance; SBTi Net-Zero Standard v2.0; Imielinski and Lipski, J. ACM 31(4), 1984.</div></footer>"""
 
 OUT.mkdir(parents=True, exist_ok=True)

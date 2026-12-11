@@ -1,0 +1,15 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+brag-output*
+dist
+final_phase
+paper
+notebooks
+frontend
+data/bills
+data/raw
+data/evidence
+data/redacted_bills

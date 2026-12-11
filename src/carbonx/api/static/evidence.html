@@ -102,6 +102,16 @@
       </div>
     </div>
     <div class="panel">
+      <h2>Import months from a spreadsheet</h2>
+      <p class="small muted">Many plants start from a sheet, not from bills. Download the template, fill one row per month
+        (or per bill), and check it here before anything is written. A bill that crosses 31 March is split at 1 April by days,
+        and the audit log says so. Quantities are taken as entered: attach the bills later as evidence.</p>
+      <p><a href="/api/activity-csv/template" download>Download the template (CSV)</a></p>
+      <div class="row"><input id="csv" type="file" accept=".csv,text/csv" aria-label="CSV file">
+        <button id="csv-check">Check, write nothing</button><button id="csv-load" disabled>Write to the ledger</button></div>
+      <div id="csv-msg" class="msg" aria-live="polite"></div>
+    </div>
+    <div class="panel">
       <h2>Review queue</h2>
       <p class="small muted">Values read from documents, least confident first. The reader was trained on synthetic
         bills and its confidence is a ranking, not a probability, so nothing is used until a person confirms it.</p>
@@ -155,6 +165,31 @@ $("kind").onchange = () => {
   meterOptions();
   $("qty-label").textContent = fuel ? "Quantity, tonnes" : "Quantity, kWh";
 };
+let CSV_OK = false;
+async function sendCsv(dry) {
+  const file = $("csv").files[0], msg = $("csv-msg");
+  if (!file) { say(msg, "Choose a CSV file first.", "bad"); return; }
+  try {
+    const r = await api(`/api/activity-csv?dry_run=${dry}`, {method: "POST", body: file, headers: {"Content-Type": "text/csv"}});
+    if (r.problems.length) {
+      CSV_OK = false; $("csv-load").disabled = true;
+      msg.className = "msg bad result";
+      msg.innerHTML = `Nothing written. ${esc(r.problems.length)} problem(s):<br>` + r.problems.map((x) =>
+        `${x.line ? `line ${esc(x.line)}: ` : ""}${esc(x.problems.join("; "))}`).join("<br>");
+      return;
+    }
+    if (dry) {
+      CSV_OK = true; $("csv-load").disabled = false;
+      say(msg, `${r.rows} row(s) are valid` + (r.rows_after_split > r.rows ? `; ${r.rows_after_split - r.rows} extra part(s) from bills across 31 March` : "") + ". Nothing written yet.", "ok");
+    } else {
+      CSV_OK = false; $("csv-load").disabled = true;
+      say(msg, `Wrote ${r.loaded.length} record(s) to the ledger.`, "ok");
+    }
+  } catch (e) { say(msg, e.message, "bad"); }
+}
+$("csv-check").onclick = () => sendCsv(true);
+$("csv-load").onclick = () => { if (CSV_OK) sendCsv(false); };
+$("csv").onchange = () => { CSV_OK = false; $("csv-load").disabled = true; };
 $("record").onclick = async () => {
   const msg = $("record-msg"), fuel = $("kind").value.startsWith("fuel.");
   try {
