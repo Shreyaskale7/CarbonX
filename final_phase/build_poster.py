@@ -20,8 +20,8 @@ deck = Presentation(ROOT / "docs/CarbonX_EL_Phase2_SDG_format.pptx")
 logo = next(sh for sh in deck.slides[2].slide_layout.shapes if sh.shape_type == 13)
 logo_src = "data:image/png;base64," + base64.b64encode(logo.image.blob).decode()
 buf = io.BytesIO()
-qrcode.make("https://github.com/Shreyaskale7/CarbonX", box_size=8, border=1).save(buf, format="PNG")
-qr_src = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+qrcode.make("https://shreyaskale7.github.io/CarbonX/", box_size=8, border=1).save(buf, format="PNG")
+qr2_src = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 HTML = f"""<!doctype html><meta charset=utf-8><style>
 @page {{ size: 594mm 841mm; margin: 0 }}
@@ -90,7 +90,7 @@ code {{ font: 23px Consolas, monospace }}
 <li>CarbonX does not cut emissions. It helps make sure a claimed cut is real, traceable and judged by a clear rule.</li>
 <li>Next: real bills from three utilities, cited sector shares, official targets, CEA's reply, then the open registry with a DOI.</li></ul></section>
 </main>
-<footer><img src="{qr_src}"><div><b>Code and registry (public on GitHub):</b> github.com/Shreyaskale7/CarbonX<br>
+<footer><img src="{qr2_src}"><div><b>Try the bills calculator (runs in your browser, uploads nothing):</b> shreyaskale7.github.io/CarbonX<br><br><b>Code and registry (public on GitHub):</b> github.com/Shreyaskale7/CarbonX<br>
 Refs: CEA CO2 Baseline Database v1-v22; BEE detailed procedure for compliance under CCTS; GHG Protocol Corporate Standard and Scope 2 Guidance; SBTi Net-Zero Standard v2.0; Imielinski and Lipski, J. ACM 31(4), 1984.</div></footer>"""
 
 OUT.mkdir(parents=True, exist_ok=True)
