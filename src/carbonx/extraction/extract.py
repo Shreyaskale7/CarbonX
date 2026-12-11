@@ -70,6 +70,11 @@ RIVAL_PENALTY = 3.0
 # exactly kWh. A confidence the model has not earned is not reported.
 CONFIDENCE_CAP = 0.5
 CLOSE_MARGIN = 0.25
+# Also sent to review: a winner the model itself gives under CONFIDENCE_CAP, and a winner whose runner-up is
+# another value in kWh/units still holding RUNNER_UP_MASS (two plausible consumption figures that disagree).
+RUNNER_UP_MASS = 0.15
+# A figure of this many digits or more is an account, bill or meter number, not a consumption.
+MAX_DIGITS = 11
 
 
 def text_from_pdf(path: Path) -> str:
@@ -268,7 +273,8 @@ class ConsumptionModel:
         if not cands:
             return cands, np.array([])
         z = self.clf.decision_function(self.vec.transform([c.features for c in cands]))
-        penalty = np.array([RIVAL_PENALTY * (c.unit in RIVALS or c.unit == CURRENCY) for c in cands])
+        penalty = np.array([RIVAL_PENALTY * (c.unit in RIVALS or c.unit == CURRENCY) + 3 * RIVAL_PENALTY * (c.value >= 10 ** MAX_DIGITS)
+                            for c in cands])
         return cands, z - penalty
 
     def _by_value(self, text: str, calibrated: bool) -> list[tuple[float, float, list[Candidate]]]:
@@ -350,6 +356,10 @@ class ConsumptionModel:
         reasons = []
         if len(ranked) > 1 and conf - ranked[1][1] < CLOSE_MARGIN:
             reasons.append("top two candidates are close")
+        elif len(ranked) > 1 and ranked[1][1] >= RUNNER_UP_MASS and {c.unit for c in ranked[1][2]} & {ENERGY, "units"}:
+            reasons.append("another kWh figure also looks plausible")
+        if conf < CONFIDENCE_CAP:
+            reasons.append("the model is not confident")
         # 'Units' is how Indian bills say kWh, so it passes; a rival unit, an
         # amount or no unit at all does not.
         units = {c.unit for c in members}

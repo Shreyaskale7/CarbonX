@@ -188,3 +188,16 @@ def test_ocr_boxes_become_aligned_rows_that_pair_with_their_header():
 def test_words_close_together_stay_one_cell():
     boxes = [_box("Units", 10, 0, 35), _box("Consumed", 48, 0, 56), _box("1234", 200, 0)]
     assert text_from_boxes(boxes) == "Units Consumed  1234"
+
+
+def test_an_account_number_is_never_the_consumption(model):
+    text = "Account No 123456789012345\nUnits consumed 4,200 kWh\nTotal 4,200 kWh"
+
+    assert model.predict(text).value == 4200.0
+    assert all(c["value"] < 1e11 for c in model.top_candidates(text, 3)[:1])
+
+
+def test_two_plausible_kwh_figures_that_disagree_go_to_review(model):
+    text = "Figure A  100 kWh\nFigure B  4,200 kWh"
+    p = model.predict(text)
+    assert p.needs_review and p.confidence <= 0.5

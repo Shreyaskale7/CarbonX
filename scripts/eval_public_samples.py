@@ -18,14 +18,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from eval_real_bills import load
 
 from carbonx.extraction.extract import ConsumptionModel, baseline
-from carbonx.extraction.synthetic import SEEN, corpus
+from carbonx.extraction.synthetic import TRAIN, corpus
 
 DIR = ROOT / "data" / "bills" / "public_samples"
 CANDIDATES = ROOT / "data" / "bills" / "work" / "candidates"
 
 
 def fit(extra: list[dict]) -> ConsumptionModel:
-    s = corpus(100, SEEN, seed=20260926)
+    s = corpus(100, TRAIN, seed=20260926)
     m = ConsumptionModel()
     m.fit_leave_one_layout_out([x.text for x in s] + [b["text"] for b in extra], [x.kwh for x in s] + [b["kwh"] for b in extra],
                                [x.layout for x in s] + [100 + int(i * 3 / max(len(extra), 1)) for i in range(len(extra))])

@@ -122,6 +122,8 @@ features. `src/carbonx/extraction/extract.py`, `docs/EXTRACTION.md`.
 baseline of 0%. Confidence is **not** calibrated there (ECE 0.347).
 `docs/EXTRACTION_RESULTS.md`. Do not round this up.
 
+**Update 2026-12-11 (extraction v2).** The 33.3% above is the frozen v1 test. Under v2 (unit-aware candidates, capped confidence) the same frozen layouts 9 to 11 score 0% top-1 because their bills now go to review with the right value in the top 3; leave-one-layout-out over 14 synthetic layouts gives 76% top-1 and 0 wrong among 700 bills not sent to review. On 6 public sample bills (n = 6, hand-read labels) the results vary with the training set and are not an accuracy. `docs/EXTRACTION_LOLO.md`, `docs/EXTRACTION.md` section 9.
+
 **Why report a weak number?** Because the first model scored 0% at 99.6%
 confidence on a new layout, and finding that is the result. Layouts 6 to 8
 became development data once they were used for error analysis; 9 to 11 were
