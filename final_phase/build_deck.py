@@ -153,10 +153,10 @@ card(hist_fig, 8.1, 1.4, 4.8, 1.75, "The idea",
 card(hist_fig, 8.1, 3.3, 4.8, 1.55, "Only two readings matter",
      "The needed reduction rises with the factor change, so the smallest and largest change give the whole window.", 13)
 card(hist_fig, 8.1, 5.0, 4.8, 1.6, "How wide is it?",
-     "At a 1% target the window is 0.72 points at a 10% Scope 2 share, 2.19 at 30% and 3.70 at 50%.", 13)
+     "At a 1% target the window is 0.72 points at a 10% Scope 2 share. At the seven disclosed company shares (1% to 19%) it runs from 0.07 to 1.39 points.", 13)
 textbox(hist_fig, 0.45, 5.55, 7.3, 1.1,
         "Three readings used: same factor as the baseline year (0.00%), 'latest' when reports were due (-2.45%), 'latest' once the FY2025-26 factor exists (-7.20%). "
-        "30% is an illustration; company-wide disclosures we collected show 1% to 19%, so the window there is narrower.", 11.5, False, INK, italic=True)
+        "30% (2.19 points) is an upper-end illustration; disclosures are company-wide, not the CCTS target basis.", 11.5, False, INK, italic=True)
 note(hist_fig, "Imielinski and Lipski (1984) call this a certain answer. We make no claim of novelty beyond applying it here. Assumes the real reduction is uniform across fuel and electricity.")
 
 live = new_slide("NEW RESULT  2 of 2", "The same result, in the console")
@@ -195,7 +195,7 @@ bullets(tb.text_frame, [
 card(pack, 7.1, 4.95, 5.75, 1.7, "Honest scope",
      "This proves the pack was not altered after it was written and that the arithmetic repeats. It does not prove the source documents are true. That remains the verifier's job.", 12.5)
 
-bills = new_slide("AI / ML", "Reading bills: known and unknown")
+bills = new_slide("AI / ML", "Reading bills: it suggests, a person confirms")
 stat(bills, 0.45, 1.4, 3.0, "11 of 11", "digital PDF bills read correctly")
 stat(bills, 3.65, 1.4, 3.0, "8 of 29", "scanned bills read correctly")
 stat(bills, 6.85, 1.4, 3.0, "40", "redacted real bills, one utility")

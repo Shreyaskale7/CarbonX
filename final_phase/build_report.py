@@ -321,9 +321,9 @@ h3("Who decides pass or fail (RQ3)")
 para("Using CEA's own values with FY2023-24 as the baseline year (factor 0.7275), three readings give factor changes of 0.00% (same factor as the baseline year), "
      "-2.45% ('latest' when reports were due, 0.7097) and -7.20% ('latest' once the FY2025-26 factor exists, 0.6751). At a 1% target the window in which the reading decides is:")
 table([["Scope 2 share of target basis", "Window width (percentage points of real reduction)"],
-       ["10%", "0.72"], ["30%", "2.19  (from 1.19% worse than baseline to 1.00% better)"], ["50%", "3.70"]], [6, 11], align_center=False)
+       ["Seven disclosed company shares, 1.0% to 19.3%", "0.07 to 1.39"], ["10%", "0.72"], ["30% (illustration, upper end)", "2.19  (from 1.19% worse than baseline to 1.00% better)"], ["50% (illustration)", "3.70"]], [6, 11], align_center=False)
 figure(ASSETS / "window_vs_share.png", 13.5, "Real reduction needed to meet a 1% target under the three readings, by Scope 2 share. Company-wide disclosures of seven firms (about 1% to 19%) are shown for scale; they are not the CCTS target basis.")
-para("The 30% share is an illustration. The company-wide disclosures we collected show shares of about 1% to 19%, where the window is correspondingly narrower. "
+para("The 30% and 50% shares are illustrations at the upper end. The company-wide disclosures we collected show shares of about 1% to 19%, where the window runs from 0.07 to 1.39 points; these are company totals, not the CCTS target basis. "
      "No sector has yet been placed on the curve because no cited sector share on the target basis has been collected.")
 h3("Reproducibility and database guarantees")
 bullets([

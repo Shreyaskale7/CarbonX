@@ -66,14 +66,14 @@ code {{ font: 23px Consolas, monospace }}
 <div class=stat><b>10,000 &times; 4</b>random edit sequences, old reports rebuilt identically, 0 failures</div>
 <div class=stat><b>21.85%</b>spread of CEA's four averages, on the electricity share of a plant</div>
 <div class=stat><b>4.87%</b>gap between two readings of &ldquo;latest&rdquo;</div>
-<div class=stat><b>2.19 pts</b>window where the reading, not the plant, decides (30% share, 1% target)</div></div>
+<div class=stat><b>0.07-1.39 pts</b>window the reading decides, at disclosed Scope 2 shares of 1% to 19%</div></div>
 <section class=full><h2>New result: who decides pass or fail, the plant or the reading?</h2>
 <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center">
 <div><img class=fig src="{b64(ASSETS / 'window_vs_share.png')}"><div class=cap>Real reduction needed to meet a 1% target under three readings of the rule, by Scope 2 share. Readings: same factor as baseline year, latest at the deadline (&minus;2.45%), latest once FY2025-26 exists (&minus;7.20%).</div></div>
 <ul><li>Each reading is a possible world. A pass that holds in every world is <b>certain</b>.</li>
 <li>Only the smallest and largest factor change matter, so two exact calculations give the whole window.</li>
-<li>At a 1% target the window is 0.72, 2.19 and 3.70 points at Scope 2 shares of 10%, 30% and 50%.</li>
-<li>30% is an illustration. Company disclosures we collected show about 1% to 19%.</li></ul></div></section>
+<li>At a 1% target: 0.72 points at a 10% share, 0.07 to 1.39 at seven disclosed company shares.</li>
+<li>30% (2.19 points) is an upper-end illustration; disclosures are company totals.</li></ul></div></section>
 <section><h2>The verifier's console</h2><img class=fig style="max-height:370px;object-fit:cover;object-position:top" src="{b64(ASSETS / 'c_matters.png')}"><div class=cap>One offline HTML file. Slide the plant's real reduction and see each reading's verdict. Synthetic plant data.</div></section>
 <section><h2>Evidence you can check without trusting us</h2><ul>
 <li>Every file in the pack has a SHA-256 in a manifest.</li>

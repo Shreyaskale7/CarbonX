@@ -78,8 +78,8 @@ footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0
   <h2>2. Your emissions</h2>
   <p class="sub">Electricity: kWh / 1000 &times; the CEA grid emission factor (tCO<sub>2</sub>/MWh) of that financial year (April to March). Fuels: as above.</p>
   <div id="fytable"></div>
-  <h3>Renewable electricity you can claim (optional, market-based)</h3>
-  <p class="sub">If part of your electricity is covered by renewable certificates or a renewable supply contract (green open access, group captive, a green tariff), enter the kWh covered per financial year. Market-based emissions treat those kWh as zero and the rest at the CEA grid average; no residual-mix factor is used because none is in our data. Whether a certificate or contract may be claimed is for you and your verifier to decide. Rooftop solar you use directly is already missing from your bill; do not enter it here.</p>
+  <h3>Renewable electricity you can claim (optional, market-based, indicative)</h3>
+  <p class="sub">If part of your electricity is covered by renewable certificates or a renewable supply contract (green open access, group captive, a green tariff), enter the kWh covered per financial year. The market-based figure is indicative only: it treats those kWh as zero and the rest at the CEA grid average; no residual-mix factor is used because none is in our data. Whether a certificate or contract may be claimed is for you and your verifier to decide. Rooftop solar you use directly is already missing from your bill; do not enter it here.</p>
   <div id="market"></div>
   <div id="chart"></div>
 </section>
@@ -417,7 +417,7 @@ function drawMarket(fys, names) {
     if (!cell) return; cell.textContent = cv > o.kwh ? "more than your electricity" : fmt(marketTco2(o, cv), 1); };
   if (sig !== marketSig) {
     marketSig = sig;
-    $("market").innerHTML = ok.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Financial year</th><th class="n">Electricity (kWh)</th><th class="n">Covered by certificates or contracts (kWh)</th><th class="n">Location-based (tCO2)</th><th class="n">Market-based (tCO2)</th></tr></thead><tbody>' +
+    $("market").innerHTML = ok.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Financial year</th><th class="n">Electricity (kWh)</th><th class="n">Covered by certificates or contracts (kWh)</th><th class="n">Location-based (tCO2)</th><th class="n">Market-based, indicative (tCO2)</th></tr></thead><tbody>' +
       ok.map(fy => "<tr><td><b>" + fy + "</b></td><td class='n'>" + fmt(fys[fy].kwh, 0) + "</td><td class='n'><input type='number' min='0' step='any' data-fy='" + fy + "' aria-label='covered kWh " + fy + "' value='" + (S.covered[fy] > 0 ? S.covered[fy] : "") + "'></td><td class='n'>" + fmt(fys[fy].tco2, 1) + "</td><td class='n' id='mk_" + fy + "'></td></tr>").join("") + "</tbody></table></div>" : "";
     $("market").querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => { const v = parseFloat(inp.value); S.covered[inp.dataset.fy] = v > 0 ? v : 0; refresh(); }));
   }
