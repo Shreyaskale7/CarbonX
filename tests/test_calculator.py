@@ -135,7 +135,8 @@ const api = new Function("DATA", block + "; return {allocate, perFy, compare, bu
     const alloc = api.allocate(c.rows), falloc = api.fuelAlloc(c.fuel), fys = api.perFy(alloc, data.table, c.policy, falloc);
     const per = {}; for (const [k, o] of Object.entries(fys)) per[k] = { kwh: o.kwh, tco2: o.tco2, scope1: o.scope1 };
     const cmp = c.compare ? api.compare(alloc, data.table, c.policy, c.compare[0], c.compare[1], c.lfl, falloc) : null;
-    const sheet = await api.buildSheet(c.rows, data.table, c.policy, [], cmp, false, c.fuel);
+    const covered = {}; if (c.cov) for (const [k, o] of Object.entries(fys)) covered[k] = Math.floor(o.kwh * c.cov);
+    const sheet = await api.buildSheet(c.rows, data.table, c.policy, [], cmp, false, c.fuel, covered);
     out.cases.push({ per, cmp, sheet });
   }
   for (const h of job.bytes) {
@@ -176,7 +177,7 @@ def node_result():
             fuel.append({"fuel": rng.choice(FUEL_SLUGS), "start": s.isoformat(), "end": (s + timedelta(rng.randint(1, 100))).isoformat(),
                          "qty": rng.randint(0, 900), "ncv": rng.choice([4000, 6500, 10200, 41.8]), "unit": rng.choice(["kcal/kg", "GJ/t"]),
                          "ox": rng.choice([1, 0.98, 0.5])})
-        cases.append({"rows": rows, "fuel": fuel, "policy": rng.choice(["latest", "first"]), "compare": cmp, "lfl": bool(i % 3)})
+        cases.append({"rows": rows, "fuel": fuel, "cov": rng.choice([0, 0, 0.25, 0.8, 1]), "policy": rng.choice(["latest", "first"]), "compare": cmp, "lfl": bool(i % 3)})
     byts = [[], [97, 98, 99], list(range(256)), [rng.randint(0, 255) for _ in range(1000)], [rng.randint(0, 255) for _ in range(55)],
             [rng.randint(0, 255) for _ in range(56)], [rng.randint(0, 255) for _ in range(64)], [rng.randint(0, 255) for _ in range(119)]]
     done = subprocess.run([NODE, "-e", HARNESS, str(HTML)], input=json.dumps({"cases": cases, "bytes": byts, "texts": TEXTS, "fuelOne": FUEL_ONE}),
@@ -216,7 +217,7 @@ def test_browser_emissions_and_split_equal_the_references(node_result):
 
 
 def test_a_sheet_built_by_the_browser_passes_the_python_recheck_and_fails_when_changed(node_result):
-    checked = 0
+    checked = seen_covered = 0
     for case, got in zip(node_result["cases"], node_result["out"]["cases"], strict=True):
         sheet = got["sheet"]
         if not sheet["per_fy"]:
@@ -226,7 +227,18 @@ def test_a_sheet_built_by_the_browser_passes_the_python_recheck_and_fails_when_c
         bad = copy.deepcopy(sheet)
         bad["rows"][0]["kwh"] = str(float(bad["rows"][0]["kwh"]) + 1)
         assert bc.verify(bad)
-    assert checked >= 30
+        if "covered_kwh" in sheet:
+            seen_covered += 1
+            forged = copy.deepcopy(sheet)
+            fy = next(iter(forged["covered_kwh"]))
+            forged["per_fy"][fy]["market_tco2"] = "999999.000000000"      # an invented figure
+            forged["sha256"] = bc.sheet_hash(forged)                  # and fixes the hash
+            assert any("market-based" in m for m in bc.verify(forged))
+            over = copy.deepcopy(sheet)
+            over["covered_kwh"][fy] = str(float(over["per_fy"][fy]["kwh"]) + 1)
+            over["sha256"] = bc.sheet_hash(over)
+            assert any("outside" in m for m in bc.verify(over))
+    assert checked >= 30 and seen_covered >= 5
 
 
 def test_browser_reads_tables_the_way_the_reference_expects(node_result):

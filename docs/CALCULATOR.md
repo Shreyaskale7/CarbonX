@@ -32,3 +32,15 @@ verification or assurance. PDF bills are not read in the page; extraction stays 
   emissions, split and sheet hash as the Python.
 
 Added at one member's request; not yet signed by the team (see `SCOPE_PROPOSAL.md`).
+
+
+## Added 2026-12-11: market-based figure, yearly CSV, save in browser
+
+- **Market-based electricity.** Per financial year you may enter the kWh covered by renewable certificates or a renewable
+  supply contract. Market-based tCO2 = (kWh - covered) / 1000 x the CEA grid factor, shown beside the location-based figure.
+  No residual-mix factor is used because none is in our data. Whether a certificate or contract may be claimed is for the
+  plant and its verifier. Rooftop solar used directly is already missing from the bill and must not be entered here.
+  The sheet carries `covered_kwh` and `market_tco2`; `bills_calc.verify` recomputes them and refuses covered kWh above the
+  year's electricity. Tests build sheets in the browser code and re-check them in Python, including forged market figures.
+- **Yearly table as CSV**, and **Save / Restore** in the browser's own storage (nothing leaves the machine).
+- The page is served at `/calculator` and linked in the site's navigation.

@@ -190,6 +190,19 @@ def verify(sheet: dict[str, Any], tol: float = 1e-6) -> list[str]:
         want = got.get(fy)
         if want is not None and abs(float(want["scope1"]) - float(d.get("scope1_tco2", "0"))) > tol * max(1.0, abs(float(want["scope1"]))):
             bad.append(f"{fy}: stated Scope 1 {d.get('scope1_tco2')} tCO2e, recomputed {float(want['scope1']):.6f}")
+    for fy, cov in sheet.get("covered_kwh", {}).items():
+        want = got.get(fy)
+        if want is None or want["factor_row"] is None:
+            bad.append(f"{fy}: covered kWh given for a year with no factor")
+            continue
+        covered = Fraction(cov)
+        if not 0 <= covered <= want["kwh"]:
+            bad.append(f"{fy}: covered kWh {cov} is outside 0 to the year's electricity")
+            continue
+        market = (want["kwh"] - covered) / 1000 * Fraction(want["factor_row"]["value"])
+        stated = sheet["per_fy"][fy].get("market_tco2")
+        if stated is None or abs(float(market) - float(stated)) > tol * max(1.0, abs(float(market))):
+            bad.append(f"{fy}: stated market-based {stated} tCO2, recomputed {float(market):.6f}")
     c = sheet.get("comparison")
     if c:
         r = compare(alloc, table, "latest", c["base"], c["cur"], c["like_for_like"], fuel)

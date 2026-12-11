@@ -78,6 +78,9 @@ footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0
   <h2>2. Your emissions</h2>
   <p class="sub">Electricity: kWh / 1000 &times; the CEA grid emission factor (tCO<sub>2</sub>/MWh) of that financial year (April to March). Fuels: as above.</p>
   <div id="fytable"></div>
+  <h3>Renewable electricity you can claim (optional, market-based)</h3>
+  <p class="sub">If part of your electricity is covered by renewable certificates or a renewable supply contract (green open access, group captive, a green tariff), enter the kWh covered per financial year. Market-based emissions treat those kWh as zero and the rest at the CEA grid average; no residual-mix factor is used because none is in our data. Whether a certificate or contract may be claimed is for you and your verifier to decide. Rooftop solar you use directly is already missing from your bill; do not enter it here.</p>
+  <div id="market"></div>
   <div id="chart"></div>
 </section>
 
@@ -102,7 +105,8 @@ footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0
 <section class="card" id="s5">
   <h2>5. Take it with you</h2>
   <p class="sub">The sheet holds your rows, the exact CEA factor row and file cell used for every year, the results and a SHA-256 of itself. Change one character and a re-check fails.</p>
-  <div class="row noprint"><button class="primary" id="dl">Download calculation sheet (JSON)</button><button id="pr">Print or save as PDF</button></div>
+  <div class="row noprint"><button class="primary" id="dl">Download calculation sheet (JSON)</button><button id="pr">Print or save as PDF</button><button id="csvdl">Download the yearly table (CSV)</button><button id="save">Save in this browser</button><button id="restore">Restore saved</button></div>
+  <div id="saved" class="sub"></div>
   <div id="sheetinfo" class="sub"></div>
   <p class="sub">Re-check a sheet with the public code: <code>python -m carbonx.compliance.bills_calc sheet.json</code></p>
 </section>
@@ -239,18 +243,22 @@ async function sha256Hex(bytes, plain) {
   const h = await crypto.subtle.digest("SHA-256", u8);
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
-async function buildSheet(rows, table, policy, files, comparison, plain, fuelRows) {
-  fuelRows = fuelRows || [];
+function marketTco2(o, covered) { return (o.kwh - covered) / 1000 * parseFloat(o.row.value); }
+async function buildSheet(rows, table, policy, files, comparison, plain, fuelRows, covered) {
+  fuelRows = fuelRows || []; covered = covered || {};
   const alloc = allocate(rows), falloc = fuelAlloc(fuelRows), fys = perFy(alloc, table, policy, falloc);
   const factors = {}, per = {};
   for (const fy of Object.keys(fys).sort()) {
     const o = fys[fy];
     if (o.row) { factors[fy] = { version: o.row.v, value: o.row.value, cell: o.row.cell };
-                 per[fy] = { kwh: String(o.kwh.toFixed(6)), tco2: o.tco2.toFixed(9), scope1_tco2: o.scope1.toFixed(9), months: o.months }; }
+                 per[fy] = { kwh: String(o.kwh.toFixed(6)), tco2: o.tco2.toFixed(9), scope1_tco2: o.scope1.toFixed(9), months: o.months };
+                 if (covered[fy] > 0 && covered[fy] <= o.kwh) per[fy].market_tco2 = marketTco2(o, covered[fy]).toFixed(9); }
   }
   const sheet = { schema: "carbonx.bills_sheet/1", note: NOTE, series: DATA.series, unit: DATA.unit, policy,
     rows: rows.map(r => ({ start: r.start, end: r.end, kwh: String(r.kwh) })), files, factors, per_fy: per,
     fuel_rows: fuelRows.map(f => ({ slug: f.fuel, start: f.start, end: f.end, qty: String(f.qty), ncv: String(f.ncv), ncv_unit: f.unit, oxidation: String(f.ox), co2e_per_tj: FUELS[f.fuel].co2e, source: "BEE Annexure IV, p. " + FUELS[f.fuel].page })) };
+  const cov = {}; for (const fy of Object.keys(per)) if (covered[fy] > 0 && covered[fy] <= fys[fy].kwh) cov[fy] = String(covered[fy]);
+  if (Object.keys(cov).length) sheet.covered_kwh = cov;
   if (comparison) sheet.comparison = { base: comparison.base, cur: comparison.cur, like_for_like: comparison.like_for_like,
     change: comparison.change.toFixed(9), your_use: comparison.your_use.toFixed(9), the_grid: comparison.the_grid.toFixed(9),
     scope1_change: comparison.scope1_change.toFixed(9), total_change: comparison.total_change.toFixed(9) };
@@ -353,7 +361,7 @@ function exampleRows() {
 /* ==== PURE LOGIC END ==== */
 
 if (typeof document !== "undefined" && document.getElementById("rows")) {
-const S = { rows: [], fuel: [], files: [], base: null, cur: null, lfl: true, policy: "latest", sheet: null };
+const S = { rows: [], fuel: [], covered: {}, files: [], base: null, cur: null, lfl: true, policy: "latest", sheet: null };
 const $ = (id) => document.getElementById(id);
 const fmt = (x, d = 1) => x === null || x === undefined || isNaN(x) ? "n/a" : x.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d });
 const FYKEYS = Object.keys(TABLE).sort();
@@ -402,6 +410,19 @@ function drawFuel() {
   });
 }
 
+let marketSig = "";
+function drawMarket(fys, names) {
+  const ok = names.filter(fy => fys[fy].row), sig = ok.join("|");
+  const out = (fy) => { const o = fys[fy], cv = S.covered[fy] > 0 ? S.covered[fy] : 0, cell = document.getElementById("mk_" + fy);
+    if (!cell) return; cell.textContent = cv > o.kwh ? "more than your electricity" : fmt(marketTco2(o, cv), 1); };
+  if (sig !== marketSig) {
+    marketSig = sig;
+    $("market").innerHTML = ok.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Financial year</th><th class="n">Electricity (kWh)</th><th class="n">Covered by certificates or contracts (kWh)</th><th class="n">Location-based (tCO2)</th><th class="n">Market-based (tCO2)</th></tr></thead><tbody>' +
+      ok.map(fy => "<tr><td><b>" + fy + "</b></td><td class='n'>" + fmt(fys[fy].kwh, 0) + "</td><td class='n'><input type='number' min='0' step='any' data-fy='" + fy + "' aria-label='covered kWh " + fy + "' value='" + (S.covered[fy] > 0 ? S.covered[fy] : "") + "'></td><td class='n'>" + fmt(fys[fy].tco2, 1) + "</td><td class='n' id='mk_" + fy + "'></td></tr>").join("") + "</tbody></table></div>" : "";
+    $("market").querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => { const v = parseFloat(inp.value); S.covered[inp.dataset.fy] = v > 0 ? v : 0; refresh(); }));
+  }
+  ok.forEach(out);
+}
 function refresh() {
   const v = validate(S.rows, TABLE), good = v.good, fv = validateFuel(S.fuel), fgood = fv.good;
   $("issues").innerHTML = v.msgs.map(m => '<div class="msg">' + m + "</div>").join("");
@@ -413,6 +434,9 @@ function refresh() {
     names.map(fy => { const o = fys[fy]; return "<tr><td><b>" + fy + "</b></td><td class='n'>" + o.months.length + " of 12</td><td class='n'>" + fmt(o.kwh, 0) + "</td><td class='n'>" + (o.row ? parseFloat(o.row.value).toFixed(4) : "none") +
       "</td><td>" + (o.row ? o.row.v + ", " + o.row.cell : "") + "</td><td class='n'>" + (o.tco2 === null ? "n/a" : fmt(o.tco2, 1)) + "</td><td class='n'>" + fmt(o.scope1, 1) + "</td><td class='n'><b>" + (o.tco2 === null ? "n/a" : fmt(o.tco2 + o.scope1, 1)) + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
   drawChart(alloc, fys, falloc);
+  drawMarket(fys, names);
+  S.fyCsv = ["financial_year,months_of_data,electricity_kwh,grid_factor_tco2_per_mwh,cea_version,cea_cell,electricity_tco2,scope1_tco2e,total_tco2e,covered_renewable_kwh,market_based_electricity_tco2"].concat(names.map(fy => { const o = fys[fy], cv = S.covered[fy] > 0 ? S.covered[fy] : "";
+    return [fy, o.months.length, o.kwh.toFixed(0), o.row ? o.row.value : "", o.row ? o.row.v : "", o.row ? o.row.cell : "", o.tco2 === null ? "" : o.tco2.toFixed(3), o.scope1.toFixed(3), o.tco2 === null ? "" : (o.tco2 + o.scope1).toFixed(3), cv, cv !== "" && o.row ? marketTco2(o, cv).toFixed(3) : ""].join(","); })).join("\n");
   // 3. decomposition
   const usable = names.filter(fy => fys[fy].row);
   const sel = (id, cur) => { const e = $(id); e.innerHTML = usable.map(fy => '<option' + (fy === cur ? " selected" : "") + ">" + fy + "</option>").join(""); };
@@ -423,7 +447,7 @@ function refresh() {
   drawDecomp(c, usable.length);
   drawSafe(alloc, fys, c);
   // 5. sheet
-  buildSheet(good, TABLE, S.policy, S.files, c, false, fgood).then(sh => { S.sheet = sh; $("sheetinfo").innerHTML = "Sheet SHA-256: <span class='mono'>" + sh.sha256 + "</span>"; });
+  buildSheet(good, TABLE, S.policy, S.files, c, false, fgood, S.covered).then(sh => { S.sheet = sh; $("sheetinfo").innerHTML = "Sheet SHA-256: <span class='mono'>" + sh.sha256 + "</span>"; });
 }
 function drawChart(alloc, fys, falloc) {
   const keys = [...new Set([...Object.keys(alloc), ...Object.keys(falloc || {})])].sort((a, b) => { const [fa, ma] = a.split("|"), [fb, mb] = b.split("|"); return fa === fb ? ma - mb : fa < fb ? -1 : 1; });
@@ -498,6 +522,14 @@ $("base").addEventListener("change", (e) => { S.base = e.target.value; refresh()
 $("cur").addEventListener("change", (e) => { S.cur = e.target.value; refresh(); });
 $("lfl").addEventListener("change", (e) => { S.lfl = e.target.value === "1"; refresh(); });
 $("policy").addEventListener("change", (e) => { S.policy = e.target.value; refresh(); });
+$("csvdl").addEventListener("click", () => { if (!S.fyCsv) return; const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([S.fyCsv + "\n"], { type: "text/csv" })); a.download = "carbonx_yearly_table.csv"; a.click(); });
+$("save").addEventListener("click", () => { try { localStorage.setItem("carbonx_bills_v1", JSON.stringify({ rows: S.rows, fuel: S.fuel, covered: S.covered, policy: S.policy }));
+  $("saved").textContent = "Saved in this browser only (not uploaded)."; } catch (e) { $("saved").textContent = "This browser would not let the page save."; } });
+$("restore").addEventListener("click", () => { try { const d = JSON.parse(localStorage.getItem("carbonx_bills_v1") || "null");
+  if (!d) { $("saved").textContent = "Nothing saved in this browser yet."; return; }
+  S.covered = d.covered || {}; S.policy = d.policy || "latest"; marketSig = ""; setRows(d.rows || [], d.fuel || []); $("saved").textContent = "Restored."; }
+  catch (e) { $("saved").textContent = "The saved data could not be read."; } });
 $("dl").addEventListener("click", () => {
   if (!S.sheet) return;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S.sheet, null, 1)], { type: "application/json" }));
