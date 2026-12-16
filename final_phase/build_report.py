@@ -6,6 +6,7 @@ Section order follows the college's Phase-1 report: Introduction, Problem Defini
 Planning and Implementation, Results and Discussion, Prototype, Conclusion, References. Counts are read from the repository.
 """
 import pathlib
+import re
 import subprocess
 
 from docx import Document
@@ -33,27 +34,35 @@ LOC = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines()) for p
 doc = Document()
 sec = doc.sections[0]
 sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
-sec.left_margin = sec.right_margin = Cm(1.6)
-sec.top_margin = sec.bottom_margin = Cm(1.8)
+sec.left_margin = sec.right_margin = Pt(36)
+sec.top_margin, sec.bottom_margin = Pt(42.5), Pt(38)
+sec.header_distance, sec.footer_distance = Pt(17), Pt(15)
 
 
-def style_font(st, size, bold=False, color=None):
-    st.font.name = FONT
-    st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+def style_font(st, size, bold=False, before=0, after=6, line=1.0, align=WD_ALIGN_PARAGRAPH.JUSTIFY):
+    rf = st.element.get_or_add_rPr().get_or_add_rFonts()
+    for k in list(rf.attrib):
+        del rf.attrib[k]                      # theme fonts would otherwise override the name (headings came out in Calibri)
+    for k in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        rf.set(qn(k), FONT)
     st.font.size = Pt(size)
     st.font.bold = bold
-    st.font.color.rgb = color or RGBColor(0, 0, 0)
+    st.font.italic = False
+    st.font.color.rgb = RGBColor(0, 0, 0)
+    f = st.paragraph_format
+    f.space_before, f.space_after, f.line_spacing, f.alignment = Pt(before), Pt(after), line, align
 
 
-style_font(doc.styles["Normal"], 11)
-doc.styles["Normal"].paragraph_format.space_after = Pt(6)
-doc.styles["Normal"].paragraph_format.line_spacing = 1.15
-for name, size in (("Heading 1", 14), ("Heading 2", 12), ("Heading 3", 10.5)):
-    st = doc.styles[name]
-    style_font(st, size, True)
-    st.paragraph_format.space_before = Pt(12 if name == "Heading 1" else 8)
-    st.paragraph_format.space_after = Pt(4)
-    st.paragraph_format.keep_with_next = True
+style_font(doc.styles["Normal"], 11, after=6, line=1.1)
+style_font(doc.styles["Heading 1"], 15, True, 6, 6)
+style_font(doc.styles["Heading 2"], 13, True, 8, 4)
+style_font(doc.styles["Heading 3"], 11, True, 7, 3.5)
+for name in ("Heading 1", "Heading 2", "Heading 3"):
+    doc.styles[name].paragraph_format.keep_with_next = True
+for name in ("List Bullet", "List Number"):
+    style_font(doc.styles[name], 11, after=3, line=1.08)
+    f = doc.styles[name].paragraph_format
+    f.left_indent, f.first_line_indent = Pt(28), Pt(-14)
 
 
 def para(text="", bold=False, italic=False, size=None, align=WD_ALIGN_PARAGRAPH.JUSTIFY, style=None):
@@ -76,12 +85,12 @@ def rich(parts, style=None):
     return p
 
 
-def bullets(items):
+def bullets(items, style="List Bullet"):
     for it in items:
         if isinstance(it, tuple):
-            rich([(it[0] + " ", True), (it[1], False)], style="List Bullet")
+            rich([(it[0] + " ", True), (it[1], False)], style=style)
         else:
-            para(it, style="List Bullet")
+            para(it, style=style)
 
 
 def h1(t):
@@ -91,7 +100,8 @@ def h1(t):
 
 
 def h2(t):
-    return doc.add_heading(t, 2)
+    t = re.sub(r"^(\d+\.\d+) +", r"\1  ", t)
+    return doc.add_heading(t, 3 if t.startswith("4.") else 2)   # the reference sets chapter 4's sub-sections at 11pt bold
 
 
 def h3(t):
@@ -107,7 +117,7 @@ def shade(cell, hex_fill):
     tcPr.append(shd)
 
 
-def table(rows, widths=None, header=True, size=9, align_center=False):
+def table(rows, widths=None, header=True, size=10, align_center=False):
     t = doc.add_table(rows=len(rows), cols=len(rows[0]))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -116,14 +126,15 @@ def table(rows, widths=None, header=True, size=9, align_center=False):
             c = t.cell(i, j)
             c.text = ""
             p = c.paragraphs[0]
-            p.paragraph_format.space_after = Pt(1)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = 1.0
             p.paragraph_format.keep_with_next = i < len(rows) - 1
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if align_center else WD_ALIGN_PARAGRAPH.LEFT
             r = p.add_run(str(val))
             r.font.size = Pt(size)
             if header and i == 0:
                 r.bold = True
-                shade(c, "D9E2F3")
+                shade(c, "D9E1EC")
             if widths:
                 c.width = Cm(widths[j])
     doc.add_paragraph().paragraph_format.space_after = Pt(2)
@@ -134,12 +145,13 @@ fig_n = [0]
 
 
 def figure(name, width_cm, caption):
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p = para(align=WD_ALIGN_PARAGRAPH.CENTER)
+    p.paragraph_format.space_before, p.paragraph_format.space_after, p.paragraph_format.line_spacing = Pt(7), Pt(2), 1.0
     p.paragraph_format.keep_with_next = True
     p.add_run().add_picture(str(name), width=Cm(width_cm))
     fig_n[0] += 1
-    c = para(f"Figure {fig_n[0]}: {caption}", italic=True, size=9, align=WD_ALIGN_PARAGRAPH.CENTER)
+    c = para(f"Figure {fig_n[0]} \u2013 {caption}", italic=True, size=9, align=WD_ALIGN_PARAGRAPH.CENTER)
+    c.paragraph_format.space_after, c.paragraph_format.line_spacing = Pt(5), 1.0
     return c
 
 
@@ -148,30 +160,40 @@ def page_break():
 
 
 # ---------------------------------------------------------------- cover
-p = para(align=WD_ALIGN_PARAGRAPH.CENTER)
-p.add_run().add_picture(str(ASSETS / "rvce_logo.png"), width=Cm(3.0))
-para("RV COLLEGE OF ENGINEERING", True, size=18, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("Bengaluru-560 059", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("REPORT ON", True, size=18, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("EXPERIENTIAL LEARNING", True, size=16, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("ACY 2026-27", True, size=12, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("CLUSTER", True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("Computer Science", size=12, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("Title of the Project", True, size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("CarbonX: Traceable, Reproducible Carbon Accounting under Emission Factor Revision", True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("Students Group", True, size=12, align=WD_ALIGN_PARAGRAPH.CENTER)
+def cover(text, size, bold=True, before=2, after=2, italic=False):
+    p = para(text, bold, italic, size, WD_ALIGN_PARAGRAPH.CENTER)
+    f = p.paragraph_format
+    f.space_before, f.space_after, f.line_spacing = Pt(before), Pt(after), 1.0
+    return p
+
+
+p = cover("", 11, before=0)
+p.add_run().add_picture(str(ASSETS / "rvce_logo.png"), width=Cm(2.6))
+cover("RV COLLEGE OF ENGINEERING", 18, before=1, after=1)
+cover("Bengaluru \u2013 560 059", 12, before=0, after=4.5)
+cover("REPORT ON", 18, after=1)
+cover("EXPERIENTIAL LEARNING", 16, after=1)
+cover("ACY 2026\u201327", 12, after=4.5)
+cover("CLUSTER", 16)
+cover("Computer Science", 16, bold=False, italic=True, after=4.5)
+cover("Title of the Project", 16)
+cover("CarbonX", 20, after=0.6)
+cover("Traceable, Reproducible Carbon Accounting under Emission Factor Revision", 12, after=5)
+cover("Students Group", 16, before=1.5, after=4)
 table([["SL. No.", "USN", "Name", "Prog."],
        ["1", "1RV24CS293", "SUSHMA BHANDARI", "CS"],
        ["2", "1RV24CS106", "ISHITA RAWAL", "CS"],
        ["3", "1RV24CI142", "YASH BHALOTIA", "CI"],
-       ["4", "1RV24CD049", "SHREYAS KALE", "CD"]], [2, 4, 8, 2], size=10, align_center=True)
-para("Project Evaluators", True, size=12, align=WD_ALIGN_PARAGRAPH.CENTER)
-table([["SL. No.", "Name of the Evaluators (Enter in the order of evaluation)"], ["1", ""], ["2", ""], ["3", ""], ["4", ""], ["5", ""]], [2, 14], size=10)
-table([["Dr. Harsha [Faculty Mentor]", ""], ["Name of the Faculty Mentor", "Name of the Cluster Head"]], [8, 8], header=False, size=10, align_center=True)
-page_break()
+       ["4", "1RV24CD049", "SHREYAS KALE", "CD"]], [2, 4.5, 9, 2], size=11, align_center=True)
+cover("Project Evaluators", 16, before=0, after=3.5)
+table([["SL. No.", "Name of the Evaluators (Enter the Names in Capitals)"], ["1", ""], ["2", ""], ["3", ""], ["4", ""], ["5", ""]], [2, 15.5], size=11, align_center=True)
+table([["Dr. Harsha [Faculty Mentor]", ""], ["Name of the Faculty Mentor", "Name of the Cluster Head"]], [8.75, 8.75], header=False, size=10, align_center=True)
+h = doc.add_paragraph()
+h.paragraph_format.page_break_before = True
+h.paragraph_format.space_after = Pt(0)
 
 # ---------------------------------------------------------------- contents (page numbers filled in by fill_toc.py)
-para("Table of Contents", True, size=16, align=WD_ALIGN_PARAGRAPH.CENTER)
+cover("Table of Contents", 16, before=4, after=4.5)
 TOC_ROWS = ["Introduction", "Problem Definition", "Objectives", "Methodology", "Project Execution",
             "Results and Discussion", "Prototype (Software)", "Conclusion", "References"]
 table([["Sr. No", "Topic", "Page No"]] + [[str(i + 1), t, ""] for i, t in enumerate(TOC_ROWS)], [2, 11, 3], size=10, align_center=False)
@@ -221,7 +243,7 @@ bullets([
     "To measure, per Scope 2 share, how much factor revision alone moves a plant's total, and how large the pass-or-fail window left by competing readings is.",
     "To read electricity bills into structured data with honest, held-out measurements.",
     "To package a report with its evidence in a form an outsider can verify without trusting the tool.",
-])
+], style="List Number")
 
 # ---------------------------------------------------------------- 4 methodology
 h1("4. Methodology")
@@ -421,7 +443,8 @@ refs = [
     "CarbonX Bills calculator, https://shreyaskale7.github.io/CarbonX/ (accessed 16 December 2026).",
 ]
 for i, r in enumerate(refs, 1):
-    para(f"[{i}] {r}")
+    f = para(f"[{i}]\t{r}", align=WD_ALIGN_PARAGRAPH.JUSTIFY).paragraph_format
+    f.space_after, f.line_spacing, f.left_indent, f.first_line_indent = Pt(4), 1.07, Pt(23), Pt(-23)
 
 # ------------------------------- red topic header and college footer, as in the reference report
 def run(p, text, bold=False, color=None):
@@ -441,8 +464,8 @@ run(hp, "CarbonX \u2013 Traceable, Reproducible Carbon Accounting", False, RED)
 fp = sec.footer.paragraphs[0]
 for stop in list(fp.style.paragraph_format.tab_stops):
     fp.paragraph_format.tab_stops.add_tab_stop(stop.position, WD_TAB_ALIGNMENT.CLEAR)
-fp.paragraph_format.tab_stops.add_tab_stop(Cm(8.9), WD_TAB_ALIGNMENT.CENTER)
-fp.paragraph_format.tab_stops.add_tab_stop(Cm(17.8), WD_TAB_ALIGNMENT.RIGHT)
+fp.paragraph_format.tab_stops.add_tab_stop(Cm(9.25), WD_TAB_ALIGNMENT.CENTER)
+fp.paragraph_format.tab_stops.add_tab_stop(Cm(18.45), WD_TAB_ALIGNMENT.RIGHT)
 run(fp, "RV College of Engineering\t2026-27\tPage No. ")
 for kind, txt in (("begin", None), (None, "PAGE"), ("end", None)):
     r = run(fp, "")
