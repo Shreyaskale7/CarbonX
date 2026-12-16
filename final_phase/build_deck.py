@@ -217,13 +217,13 @@ note(how, "30 seconds. Collect the bills, fingerprint them, choose the factor, c
 
 deep = new_slide("TECHNICAL DEPTH", "More than a calculator: same answer in 2030")
 table_slide(deep, [["What could go wrong", "What we built", "Technique"],
-    ["New factor overwrites the old one", "Keep both, with the date we learned each", "Bitemporal database (DBMS)"],
-    ["An old report picks up the new factor", "Every calculation is locked to the factor row it used", "Factor pinning (DBMS)"],
-    ["Someone edits an old reading", "Each log entry carries the previous one's fingerprint", "SHA-256 hash chain (DBMS)"],
-    ["kWh multiplied by a per-litre factor", "Refused before any number is produced", "Dimensional type checker (ToC)"],
-    ["One credit used twice", "A used credit has no path back", "Finite automaton (ToC)"],
-    ["Units typed wrongly from a bill", "Model suggests the value, a person confirms", "OCR + ranking model (AI/ML)"],
-    ["Works in the demo, fails in an odd case", "Random edits and revisions, then compare byte for byte", "Property-based testing, 384 tests"]], [3.7, 5.0, 3.75], 13, 2)
+    ["New factor overwrites the old one", "Keep both, with the date we learned each", "Bitemporal versioning"],
+    ["An old report picks up the new factor", "Every calculation is locked to the factor row it used", "Factor pinning"],
+    ["Someone edits an old reading", "Each log entry carries the previous one's fingerprint", "SHA-256 hash chain"],
+    ["A scanned bill has no readable text", "The page image is converted into words and numbers", "OCR"],
+    ["A bill has dozens of numbers", "A model scores each one and picks the units consumed", "Logistic-regression ranking model"],
+    ["The model is unsure or wrong", "Low-confidence values go to a person before they count", "Confidence score + human review"],
+    ["Works in the demo, fails in real life", "Random edits for the records; unseen customers for the model", "Property-based and held-out testing"]], [3.55, 5.15, 3.75], 13, 2)
 note(deep, "Say: the calculation is one line. The hard question is whether you get the same answer five years later, after the government has changed its data.")
 
 hist_fig = new_slide("KEY FINDING", "Who decides: the plant or the rule?")
@@ -265,7 +265,7 @@ repro = bullet_slide("TESTING", "How we know it works", [
     ("We checked a real bill end to end.", "A college's published bill: 1,215 kWh, giving 0.87 tonnes of CO2."),
 ], "This is the answer to: how do you know what you are doing is correct?")
 
-bills = bullet_slide("AI / ML", "Reading bills: it suggests, a person confirms", [
+bills = bullet_slide("BILL READING", "Reading bills: it suggests, a person confirms", [
     ("The task:", "a bill has dozens of numbers, such as kVA, charges and tax. Only one is the units consumed."),
     ("The method:", "OCR for scans, then a logistic-regression model ranks every number on the page. We test on customers it has never seen."),
     ("What works:", "11 of 11 digital PDF bills read correctly."),
