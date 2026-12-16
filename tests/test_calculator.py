@@ -120,6 +120,15 @@ def test_a_changed_sheet_fails_the_recheck_even_if_the_hash_is_recomputed():
 # ---- the browser page agrees with the Python ----------------------------------------------------------------
 
 NODE = shutil.which("node")
+
+
+@pytest.mark.skipif(not NODE, reason="node is not installed")
+def test_bill_review_and_coverage_regressions():
+    done = subprocess.run([NODE, "--test", str(ROOT / "tests" / "calculator_review.test.cjs")],
+                          capture_output=True, text=True, cwd=ROOT, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
 FUEL_SLUGS = [f["slug"] for f in DATA["fuels"]]
 FUEL_ONE = [{"fuel": "other_bituminous_coal", "start": "2025-04-01", "end": "2025-05-01", "qty": 1000, "ncv": 4000, "unit": "kcal/kg", "ox": 0.98},
             {"fuel": "gas_diesel_oil", "start": "2025-04-01", "end": "2025-05-01", "qty": 20, "ncv": 43.0, "unit": "GJ/t", "ox": 1}]

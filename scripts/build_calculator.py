@@ -30,7 +30,8 @@ def data() -> dict:
         table.setdefault(r["fy"], []).append({"v": r["version_label"], "value": r["value"], "cell": r["cell"]})
     with (ROOT / "data" / "bee" / "fuel_factors.csv").open(encoding="utf-8", newline="") as fh:
         fuels = [{"slug": r["slug"], "name": r["fuel"], "co2e": r["co2e_t_per_tj"], "page": r["page"]} for r in csv.DictReader(fh)]
-    return {"series": bills_calc.SERIES, "unit": bills_calc.UNIT, "note": bills_calc.NOTE, "table": table, "fuels": fuels}
+    case = json.loads((ROOT / "data" / "public_bills" / "case_study.json").read_text(encoding="utf-8"))
+    return {"series": bills_calc.SERIES, "unit": bills_calc.UNIT, "note": bills_calc.NOTE, "table": table, "fuels": fuels, "case_study": case}
 
 
 def render() -> str:

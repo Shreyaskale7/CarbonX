@@ -40,6 +40,14 @@ td.x button { padding:2px 9px; border-color:var(--rule); color:var(--muted); }
 svg text { font:11px var(--sans); fill:var(--muted); } code, .mono { font-family:var(--mono); font-size:13px; background:var(--soft); border-radius:4px; padding:1px 5px; word-break:break-all; }
 .hidden { display:none; } textarea { width:100%; min-height:90px; font:13px var(--mono); border:1px solid var(--rule); border-radius:8px; padding:8px; }
 footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0; padding:0 18px; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.review-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+.review-grid input, .review-grid select { max-width:100%; padding:6px; }
+#preview iframe, #preview img { width:100%; height:420px; object-fit:contain; border:1px solid var(--rule); }
+#sourceinfo { overflow-wrap:anywhere; }
+#rows { min-width:720px; } #rows input { min-width:90px; }
+.selected { background:var(--soft); }
+@media (max-width:700px) { .review-grid { grid-template-columns:1fr; } }
 @media print { header button, .noprint, .card.edit { display:none !important; } body { background:#fff; } .card { break-inside:avoid; border-color:#999; } }
 </style>
 </head>
@@ -51,9 +59,10 @@ footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0
 
 <section class="card edit" id="s1">
   <h2>1. Your electricity bills</h2>
-  <p class="sub">One row per billing period, in kWh. Periods can be any length and can cross months or financial years; they are split by days. Years covered by the registry: <span id="range"></span>.</p>
+  <p class="sub">Enter or import readings, then review each bill before calculation. Period ends are exclusive. Allocation across months assumes uniform daily use. Years covered by the registry: <span id="range"></span>.</p>
   <div class="row noprint">
-    <button class="primary" id="ex">Load an example</button>
+    <button class="primary" id="ex">Load synthetic example</button>
+    <button id="case">Load real bill case study</button>
     <button id="add">Add a month</button>
     <button id="clear">Clear</button>
     <label class="field"><span>Load a CSV file</span><input type="file" id="csv" accept=".csv,.tsv,.txt"></label>
@@ -62,7 +71,28 @@ footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0
     <p class="sub">Lines like <code>2025-04-01,2025-05-01,120000</code> (start, end, kWh) or <code>2025-04,120000</code> (month, kWh). The CarbonX activity template also works.</p>
     <textarea id="paste" aria-label="Paste bills"></textarea><div class="row"><button id="pastego">Use these rows</button></div>
   </details>
-  <div style="overflow:auto;max-height:340px"><table id="rows" aria-label="Billing periods"><thead><tr><th>Period starts</th><th>Period ends (not included)</th><th class="n">Electricity (kWh)</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div id="caseinfo" class="banner hidden"></div>
+  <div style="overflow:auto;max-height:340px"><table id="rows" aria-label="Billing periods"><thead><tr><th>Period starts</th><th>Period ends (not included)</th><th class="n">Reading</th><th>Unit</th><th>Review</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div id="review" class="banner hidden">
+    <h3 id="reviewtitle">Review bill</h3>
+    <div class="review-grid">
+      <div>
+        <p class="sub">Compare the dates and reading above with the original. This page does not perform OCR; imported or transcribed figures require your confirmation.</p>
+        <label class="field">Meter/account alias (use the same alias for the same meter)<input id="meter" maxlength="100"></label>
+        <label class="field">Bill reference (optional; use the same reference for revisions)<input id="billref" maxlength="150"></label>
+        <label class="field">Electricity type<select id="electricity"><option value="grid">Gross grid import</option><option value="solar">Solar supply</option><option value="net">Net billed / bank-adjusted units</option><option value="unknown">Unknown</option></select></label>
+        <label class="field">Treatment<select id="treatment"><option value="include">Include this bill</option><option value="exclude">Exclude: duplicate / superseded / outside scope</option></select></label>
+        <label class="field">Review or exclusion note<input id="reviewnote" maxlength="300"></label>
+        <label><input id="confirmed" type="checkbox"> I checked the source, dates, unit, meter and gross grid-import reading.</label>
+        <p id="reviewstatus" class="sub" aria-live="polite"></p>
+      </div>
+      <div>
+        <label class="field">Open original PDF/image beside the reading (stays local)<input id="reviewfile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
+        <p id="sourceinfo" class="sub"></p>
+        <div id="preview"><p class="sub">Choose a local source file to preview it here. Original files are not bundled into exports.</p></div>
+      </div>
+    </div>
+  </div>
   <div id="issues" aria-live="polite"></div>
   <h3>Fuels you burn on site (optional, Scope 1)</h3>
   <p class="sub">Coal, diesel, gas and other fuels. Emissions = tonnes &times; net calorific value &times; BEE's Annexure IV factor &times; oxidation factor. Enter the calorific value from your supplier's certificate: it is never assumed.</p>
@@ -70,12 +100,13 @@ footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0
   <div style="overflow:auto;max-height:300px"><table id="frows" aria-label="Fuel rows"><thead><tr><th>Fuel</th><th>Period starts</th><th>Period ends</th><th class="n">Tonnes</th><th class="n">Net calorific value</th><th>Unit</th><th class="n">Oxidation (0 to 1)</th><th></th></tr></thead><tbody></tbody></table></div>
   <div id="fissues" aria-live="polite"></div>
   <h3>Fingerprint your bill files (optional)</h3>
-  <p class="sub">Choose the PDF or image files behind these numbers. Their SHA-256 fingerprints go in your sheet, so anyone can later check the same files. The files stay on your computer.</p>
+  <p class="sub">Choose additional supporting files. Their SHA-256 fingerprints go in your sheet. A fingerprint checks file consistency, not authenticity. Files stay on your computer.</p>
   <input type="file" id="files" multiple> <div id="filelist" class="sub"></div>
 </section>
 
 <section class="card" id="s2">
   <h2>2. Your emissions</h2>
+  <p id="resultstatus" class="banner">No reviewed calculation yet.</p>
   <p class="sub">Electricity: kWh / 1000 &times; the CEA grid emission factor (tCO<sub>2</sub>/MWh) of that financial year (April to March). Fuels: as above.</p>
   <div id="fytable"></div>
   <h3>Renewable electricity you can claim (optional, market-based, indicative)</h3>
@@ -98,7 +129,8 @@ footer { color:var(--muted); font-size:13px; max-width:900px; margin:26px auto 0
 <section class="card" id="s4">
   <h2>4. Is the number safe to quote?</h2>
   <p class="sub">CEA revises its factors, and rules can be read in different ways. This shows how much your figure moves.</p>
-  <div class="row noprint"><label class="field"><span>Which published value of each year</span><select id="policy"><option value="latest">Newest published value</option><option value="first">First published value (as a report filed then would have used)</option></select></label></div>
+  <div class="row noprint"><label class="field"><span>Which available value of each year</span><select id="policy"><option value="latest">Newest available in this registry</option><option value="first">Earliest available in this registry</option></select></label></div>
+  <p class="sub">The earliest stored value is not necessarily the first publication or the value available on a historical filing date. This calculator does not select factors as of a reporting date.</p>
   <div id="safe"></div>
 </section>
 
@@ -130,7 +162,7 @@ function parseDate(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());
   if (!m) return null;
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-  return d.getUTCMonth() === +m[2] - 1 ? d : null;
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? d : null;
 }
 function iso(d) { return d.toISOString().slice(0, 10); }
 function fyLabel(d) {
@@ -197,12 +229,12 @@ function readings(table, base) {
   const out = [], fb = pick(table, base, "latest");
   if (fb) out.push(["same factor as the baseline year", parseFloat(fb.value)]);
   const a = val("FY2024-25", "v21.0"), b = val("FY2025-26", "v22.0");
-  if (a !== null) out.push(["latest published when reports were due (FY2024-25, v21)", a]);
-  if (b !== null) out.push(["FY2025-26 factor, published later (v22)", b]);
+  if (a !== null) out.push(["FY2024-25 factor in registry version v21", a]);
+  if (b !== null) out.push(["FY2025-26 factor in registry version v22", b]);
   return out;
 }
 function explain(c) {
-  const baseTotal = c.tco2_base + c.scope1_base, pct = (x) => Math.abs(x / baseTotal * 100).toFixed(1) + "%";
+  const baseTotal = c.tco2_base + c.scope1_base, pct = (x) => baseTotal ? Math.abs(x / baseTotal * 100).toFixed(1) + "%" : "percentage unavailable: zero baseline";
   const t = (x) => Math.abs(x).toLocaleString("en-IN", { maximumFractionDigits: 1 }) + " tCO2";
   const dir = c.total_change < 0 ? "fell" : "rose";
   let s = "Your emissions " + dir + " by " + t(c.total_change) + " (" + pct(c.total_change) + "). ";
@@ -255,7 +287,7 @@ async function buildSheet(rows, table, policy, files, comparison, plain, fuelRow
                  if (covered[fy] > 0 && covered[fy] <= o.kwh) per[fy].market_tco2 = marketTco2(o, covered[fy]).toFixed(9); }
   }
   const sheet = { schema: "carbonx.bills_sheet/1", note: NOTE, series: DATA.series, unit: DATA.unit, policy,
-    rows: rows.map(r => ({ start: r.start, end: r.end, kwh: String(r.kwh) })), files, factors, per_fy: per,
+    rows: rows.map(r => ({ start: r.start, end: r.end, kwh: String(r.kwh), ...(r.review ? { review: r.review } : {}) })), files, factors, per_fy: per,
     fuel_rows: fuelRows.map(f => ({ slug: f.fuel, start: f.start, end: f.end, qty: String(f.qty), ncv: String(f.ncv), ncv_unit: f.unit, oxidation: String(f.ox), co2e_per_tj: FUELS[f.fuel].co2e, source: "BEE Annexure IV, p. " + FUELS[f.fuel].page })) };
   const cov = {}; for (const fy of Object.keys(per)) if (covered[fy] > 0 && covered[fy] <= fys[fy].kwh) cov[fy] = String(covered[fy]);
   if (Object.keys(cov).length) sheet.covered_kwh = cov;
@@ -279,11 +311,12 @@ function parseTable(text) {                                             // -> {r
   if (first.some(x => /^[a-z_]+$/.test(x)) && !first.some(x => parseDate(x) || /^\d{4}-\d{2}$/.test(x))) {
     const find = (names) => first.findIndex(x => names.includes(x));
     idx = { s: find(["period_start", "start", "from"]), e: find(["period_end", "end", "to"]), k: find(["quantity", "kwh"]),
-            m: find(["month"]), item: find(["item"]), unit: find(["unit"]), ncv: find(["ncv"]), ncvu: find(["ncv_unit"]), ox: find(["oxidation_factor"]) };
+            m: find(["month"]), item: find(["item"]), unit: find(["unit"]), meter: find(["meter", "meter_id", "account"]), billref: find(["bill_reference", "billref"]), ncv: find(["ncv"]), ncvu: find(["ncv_unit"]), ox: find(["oxidation_factor"]) };
     start = 1;
   }
   lines.slice(start).forEach((line, i) => {
     const c = splitLine(line, delim), ln = i + start + 1;
+    if (idx && c.length !== first.length) { out.problems.push("line " + ln + ": column count differs from the header; use tabs for comma-formatted numbers"); return; }
     let s, e, k;
     if (idx) {
       if (idx.item >= 0 && c[idx.item] && c[idx.item].startsWith("fuel.")) {
@@ -301,12 +334,12 @@ function parseTable(text) {                                             // -> {r
         if (u === "mwh") k *= 1000; else if (u !== "kwh") { out.problems.push("line " + ln + ": unit " + c[idx.unit] + " is not kWh"); return; }
       }
       if (idx.s >= 0 && idx.e >= 0) { s = c[idx.s]; e = c[idx.e]; }
-      else if (idx.m >= 0 || idx.s >= 0) { const m = /^(\d{4})-(\d{2})$/.exec(c[idx.m >= 0 ? idx.m : idx.s]); if (m) { s = m[1] + "-" + m[2] + "-01"; e = iso(nextMonth(parseDate(s))); } }
-    } else if (c.length >= 3) { s = c[0]; e = c[1]; k = num(c[2], strip); }
-    else if (c.length === 2) { const m = /^(\d{4})-(\d{2})$/.exec(c[0]); if (m) { s = m[1] + "-" + m[2] + "-01"; e = iso(nextMonth(parseDate(s))); } k = num(c[1], strip); }
+      else if (idx.m >= 0 || idx.s >= 0) { const m = /^(\d{4})-(\d{2})$/.exec(c[idx.m >= 0 ? idx.m : idx.s]); if (m) { s = m[1] + "-" + m[2] + "-01"; if (parseDate(s)) e = iso(nextMonth(parseDate(s))); } }
+    } else if (c.length === 3) { s = c[0]; e = c[1]; k = num(c[2], strip); }
+    else if (c.length === 2) { const m = /^(\d{4})-(\d{2})$/.exec(c[0]); if (m) { s = m[1] + "-" + m[2] + "-01"; if (parseDate(s)) e = iso(nextMonth(parseDate(s))); } k = num(c[1], strip); }
     const ds = s && parseDate(s), de = e && parseDate(e);
-    if (!ds || !de || !(de > ds) || !(k >= 0)) { out.problems.push("line " + ln + ": need a start, a later end and a kWh figure"); return; }
-    out.rows.push({ start: iso(ds), end: iso(de), kwh: k });
+    if (!ds || !de || !(de > ds) || !(k >= 0) || !Number.isFinite(k)) { out.problems.push("line " + ln + ": need a start, a later end and a finite kWh figure; use tabs for comma-formatted numbers"); return; }
+    out.rows.push({ start: iso(ds), end: iso(de), kwh: k, ...(idx && idx.meter >= 0 ? {meter: c[idx.meter]} : {}), ...(idx && idx.billref >= 0 ? {billref: c[idx.billref]} : {}) });
   });
   return out;
 }
@@ -316,27 +349,81 @@ function validateFuel(fuelRows) {
     const s = parseDate(f.start), e = parseDate(f.end), n = "Fuel row " + (i + 1) + ": ";
     if (!FUELS[f.fuel]) msgs.push(n + "choose a fuel.");
     else if (!s || !e || !(e > s)) msgs.push(n + "the end date must be after the start date (YYYY-MM-DD).");
-    else if (!(f.qty >= 0) || f.qty === "") msgs.push(n + "enter the quantity in tonnes.");
-    else if (!(f.ncv > 0)) msgs.push(n + "enter the net calorific value (it is never assumed).");
+    else if (!Number.isFinite(f.qty) || f.qty < 0) msgs.push(n + "enter a finite quantity in tonnes.");
+    else if (!Number.isFinite(f.ncv) || !(f.ncv > 0)) msgs.push(n + "enter the net calorific value (it is never assumed).");
+    else if (!["kcal/kg", "GJ/t"].includes(f.unit)) msgs.push(n + "select a valid calorific-value unit.");
     else if (!(f.ox > 0 && f.ox <= 1)) msgs.push(n + "the oxidation factor must be above 0 and at most 1.");
     else good.push(f);
   });
   return { msgs, good };
 }
-function validate(rows, table) {                                        // problems per row and warnings
-  const msgs = [], good = [];
+function validate(rows, table) {                                        // fail closed: never silently total a subset
+  const msgs = [], candidates = [], warnings = [];
   rows.forEach((r, i) => {
+    const n = "Row " + (i + 1) + ": ";
+    if (r.treatment === "exclude") {
+      if (!(r.reviewnote || "").trim()) msgs.push(n + "give a reason for excluding this bill.");
+      return;
+    }
+    if (r.sourcePending) { msgs.push(n + "wait for the source fingerprint to finish."); return; }
     const s = parseDate(r.start), e = parseDate(r.end);
-    if (!s || !e) { msgs.push("Row " + (i + 1) + ": dates need the form YYYY-MM-DD."); return; }
-    if (!(e > s)) { msgs.push("Row " + (i + 1) + ": the end date must be after the start date."); return; }
-    if (!(r.kwh >= 0) || r.kwh === "" || isNaN(r.kwh)) { msgs.push("Row " + (i + 1) + ": enter the kWh as a number."); return; }
-    good.push(r);
+    if (!s || !e || !(e > s)) { msgs.push(n + "enter valid dates with an end after the start."); return; }
+    if (!table[fyLabel(s)] || !table[fyLabel(new Date(e.getTime() - 86400000))]) { msgs.push(n + "dates are outside this registry's factor coverage."); return; }
+    if (!Number.isFinite(r.kwh) || r.kwh < 0) { msgs.push(n + "enter a finite, non-negative reading."); return; }
+    if (!["kWh", "MWh"].includes(r.unit)) { msgs.push(n + "use an energy reading in kWh or MWh; kVAh and rupees cannot be treated as kWh."); return; }
+    if (!Number.isFinite(r.kwh * (r.unit === "MWh" ? 1000 : 1))) { msgs.push(n + "the converted quantity is too large."); return; }
+    if (r.electricity !== "grid") { msgs.push(n + "only gross grid-import electricity belongs in this calculation; review or exclude this bill."); return; }
+    if (!(r.meter || "").trim()) { msgs.push(n + "enter a meter/account alias."); return; }
+    if (r.confirmed !== true) msgs.push(n + "review and confirm the bill before calculation.");
+    const review = { meter: r.meter.trim(), bill_reference: r.billref || "", entered_quantity: String(r.kwh), entered_unit: r.unit,
+      electricity: r.electricity, confirmed: r.confirmed === true, note: r.reviewnote || "", synthetic: r.synthetic === true,
+      source: r.source || null };
+    candidates.push({ ...r, index: i + 1, kwh: r.kwh * (r.unit === "MWh" ? 1000 : 1), review });
   });
-  const sorted = [...good].sort((a, b) => a.start < b.start ? -1 : 1);
-  for (let i = 1; i < sorted.length; i++) if (sorted[i].start < sorted[i - 1].end) msgs.push("Periods starting " + sorted[i - 1].start + " and " + sorted[i].start + " overlap, so some days are counted twice.");
-  const fys = Object.keys(perFy(allocate(good), table, "latest"));
-  for (const fy of fys) if (!table[fy]) msgs.push(fy + " has no CEA factor in the registry, so its emissions cannot be calculated.");
-  return { msgs, good };
+  for (let i = 0; i < candidates.length; i++) for (let j = i + 1; j < candidates.length; j++) {
+    const a = candidates[i], b = candidates[j];
+    if (a.meter.trim().toLowerCase() !== b.meter.trim().toLowerCase()) continue;
+    if ((a.start < b.end && b.start < a.end) || (a.billref && a.billref.trim().toLowerCase() === (b.billref || "").trim().toLowerCase()))
+      msgs.push("Rows " + a.index + " and " + b.index + ": same-meter overlap or duplicate/revised bill reference. Exclude the superseded bill or correct the dates/meter alias.");
+  }
+  if (!msgs.length) {
+    const fys = Object.keys(perFy(allocate(candidates), table, "latest"));
+    for (const fy of fys) if (!table[fy]) msgs.push(fy + " has no CEA factor in this registry.");
+  }
+  const coverage = msgs.length ? [] : billCoverage(candidates);
+  for (const c of coverage) {
+    if (c.gapDays) warnings.push(c.meter + ": " + c.gapDays + " missing day(s) between bills in " + c.fy + ".");
+    if (c.days < c.yearDays) warnings.push(c.meter + ": " + c.days + " of " + c.yearDays + " days covered in " + c.fy + "; this is a partial-year estimate.");
+  }
+  return { msgs, warnings, coverage, good: msgs.length ? [] : candidates };
+}
+function billCoverage(rows) {
+  const groups = new Map();
+  for (const r of rows) {
+    for (let d = parseDate(r.start), end = parseDate(r.end); d < end; d = new Date(d.getTime() + 86400000)) {
+      const fy = fyLabel(d), meter = r.meter.trim().toLowerCase(), key = meter + "|" + fy;
+      if (!groups.has(key)) groups.set(key, { meter, fy, dates: new Set(), months: {} });
+      const g = groups.get(key), m = monthIndex(d); g.dates.add(iso(d));
+      if (!g.months[m]) g.months[m] = new Set(); g.months[m].add(iso(d));
+    }
+  }
+  return [...groups.values()].map(g => {
+    const dates = [...g.dates].sort(), y = +g.fy.slice(2, 6), yearDays = (Date.UTC(y + 1, 3, 1) - Date.UTC(y, 3, 1)) / 86400000;
+    const span = (parseDate(dates[dates.length - 1]) - parseDate(dates[0])) / 86400000 + 1;
+    const months = Object.fromEntries(Object.entries(g.months).map(([m, days]) => [m, days.size]));
+    return { meter: g.meter, fy: g.fy, days: dates.length, yearDays, gapDays: span - dates.length, months };
+  });
+}
+function comparisonWarnings(coverage, c) {
+  if (!c) return [];
+  const a = coverage.filter(g => g.fy === c.base), b = coverage.filter(g => g.fy === c.cur), messages = [];
+  if (a.map(g => g.meter).sort().join("|") !== b.map(g => g.meter).sort().join("|")) messages.push("Different meters are represented in the two years; totals are not directly comparable.");
+  for (const g of [...a, ...b]) {
+    const y = +g.fy.slice(2, 6), months = c.months || Object.keys(g.months).map(Number);
+    if (months.some(m => (g.months[m] || 0) !== new Date(Date.UTC(y, 4 + m, 0)).getUTCDate()))
+      messages.push("Incomplete calendar-month coverage for " + g.meter + " in " + g.fy + ". Matching month names does not mean matching days.");
+  }
+  return messages;
 }
 function exampleFuel() {
   const rows = [];
@@ -361,8 +448,10 @@ function exampleRows() {
 /* ==== PURE LOGIC END ==== */
 
 if (typeof document !== "undefined" && document.getElementById("rows")) {
-const S = { rows: [], fuel: [], covered: {}, files: [], base: null, cur: null, lfl: true, policy: "latest", sheet: null };
+const S = { rows: [], fuel: [], covered: {}, files: [], base: null, cur: null, lfl: true, policy: "latest", sheet: null, selected: 0, revision: 0, importProblems: [] };
 const $ = (id) => document.getElementById(id);
+const esc = (x) => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const previews = new Map();
 const fmt = (x, d = 1) => x === null || x === undefined || isNaN(x) ? "n/a" : x.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d });
 const FYKEYS = Object.keys(TABLE).sort();
 $("range").textContent = FYKEYS[0] + " to " + FYKEYS[FYKEYS.length - 1];
@@ -371,20 +460,68 @@ function drawRows() {
   const tb = $("rows").querySelector("tbody"); tb.innerHTML = "";
   S.rows.forEach((r, i) => {
     const tr = document.createElement("tr");
+    if (i === S.selected) tr.className = "selected";
     for (const [k, type] of [["start", "text"], ["end", "text"], ["kwh", "number"]]) {
       const td = document.createElement("td"); if (k === "kwh") td.className = "n";
       const inp = document.createElement("input"); inp.type = type; inp.value = r[k]; inp.setAttribute("aria-label", k + " row " + (i + 1));
       if (k !== "kwh") inp.placeholder = "YYYY-MM-DD"; else { inp.min = 0; inp.step = "any"; }
-      inp.addEventListener("input", () => { r[k] = k === "kwh" ? (inp.value === "" ? "" : parseFloat(inp.value)) : inp.value.trim(); refresh(); });
+      inp.addEventListener("input", () => { r[k] = k === "kwh" ? (inp.value === "" ? "" : parseFloat(inp.value)) : inp.value.trim(); invalidate(r); });
       td.appendChild(inp); tr.appendChild(td);
     }
+    const u = document.createElement("td"), select = document.createElement("select"); select.setAttribute("aria-label", "unit row " + (i + 1));
+    for (const unit of ["kWh", "MWh", "kVAh", "INR", "unknown"]) { const option = document.createElement("option"); option.value = option.textContent = unit; select.appendChild(option); }
+    select.value = r.unit; select.addEventListener("change", () => { r.unit = select.value; invalidate(r); }); u.appendChild(select); tr.appendChild(u);
+    const review = document.createElement("td"), rb = document.createElement("button"); rb.dataset.reviewRow = i;
+    rb.textContent = reviewLabel(r); rb.addEventListener("click", () => { S.selected = i; drawRows(); drawReview(); }); review.appendChild(rb); tr.appendChild(review);
     const x = document.createElement("td"); x.className = "x";
     const b = document.createElement("button"); b.textContent = "×"; b.setAttribute("aria-label", "Remove row " + (i + 1));
-    b.addEventListener("click", () => { S.rows.splice(i, 1); drawRows(); refresh(); }); x.appendChild(b); tr.appendChild(x);
+    b.addEventListener("click", () => { if (previews.has(r)) URL.revokeObjectURL(previews.get(r)); previews.delete(r); S.rows.splice(i, 1); S.selected = Math.min(S.selected, S.rows.length - 1); drawRows(); drawReview(); refresh(); }); x.appendChild(b); tr.appendChild(x);
     tb.appendChild(tr);
   });
 }
-function setRows(rows, fuel) { S.rows = rows; if (fuel) S.fuel = fuel; S.base = S.cur = null; drawRows(); drawFuel(); refresh(); }
+function reviewLabel(r) { return r.treatment === "exclude" ? "Excluded" : r.confirmed ? (r.synthetic ? "Synthetic demo" : "Confirmed") : "Review needed"; }
+function invalidate(r) { r.confirmed = false; r.synthetic = false; updateReviewLabels(); drawReview(); refresh(); }
+function updateReviewLabels() { document.querySelectorAll("[data-review-row]").forEach(b => { b.textContent = reviewLabel(S.rows[+b.dataset.reviewRow]); }); }
+function setRows(rows, fuel) {
+  for (const url of previews.values()) URL.revokeObjectURL(url); previews.clear();
+  S.rows = rows.map(r => ({ meter: "main", unit: "kWh", electricity: "grid", treatment: "include", confirmed: false, ...r, ...(r.sourcePending ? {sourcePending: false, confirmed: false} : {}) }));
+  if (fuel) S.fuel = fuel;
+  S.covered = {}; S.files = []; $("filelist").textContent = ""; $("files").value = ""; marketSig = "";
+  S.filesPending = false; S.fileToken = (S.fileToken || 0) + 1;
+  S.base = S.cur = null; S.selected = 0; S.importProblems = []; $("caseinfo").classList.add("hidden");
+  drawRows(); drawReview(); drawFuel(); refresh();
+}
+function drawReview() {
+  const r = S.rows[S.selected]; $("review").classList.toggle("hidden", !r); if (!r) return;
+  $("reviewtitle").textContent = "Review bill " + (S.selected + 1);
+  for (const k of ["meter", "billref", "electricity", "treatment", "reviewnote"]) $(k).value = r[k] || "";
+  $("confirmed").checked = r.confirmed; $("confirmed").disabled = r.treatment === "exclude";
+  $("reviewstatus").textContent = r.synthetic ? "Synthetic demonstration data; this is not a human-verified real bill." : reviewLabel(r) + ". Editing a reading or source resets confirmation.";
+  $("sourceinfo").textContent = r.source ? (r.source.name || r.source.reference || "Source") + (r.source.sha256 ? " · SHA-256: " + r.source.sha256 : "") : "No source file attached. Check your original before confirming.";
+  if (r.source && r.source.url && /^https:\/\//.test(r.source.url)) {
+    const a = document.createElement("a"); a.href = r.source.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = " Open institution's original PDF (page 18)"; $("sourceinfo").appendChild(a);
+  }
+  $("preview").replaceChildren();
+  const url = previews.get(r);
+  if (url) {
+    const node = document.createElement(r.source.mime === "application/pdf" ? "iframe" : "img"); node.src = url;
+    if (node.tagName === "IFRAME") node.title = "Original bill preview"; else node.alt = "Original bill for review";
+    $("preview").appendChild(node);
+  } else $("preview").textContent = "Choose the original PDF/image to preview it here. Saved sessions retain fingerprints, but you must reopen local files to see them.";
+  $("reviewfile").value = "";
+}
+for (const k of ["meter", "billref", "electricity", "treatment", "reviewnote"]) $(k).addEventListener("change", () => {
+  const r = S.rows[S.selected]; if (!r) return; r[k] = $(k).value.trim(); invalidate(r);
+});
+$("confirmed").addEventListener("change", () => { const r = S.rows[S.selected]; if (!r) return; r.confirmed = $("confirmed").checked; updateReviewLabels(); drawReview(); refresh(); });
+$("reviewfile").addEventListener("change", async (e) => {
+  const r = S.rows[S.selected], f = e.target.files[0]; if (!r || !f) return;
+  if (!["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(f.type)) { $("reviewstatus").textContent = "Choose a PDF, PNG, JPEG or WebP file."; return; }
+  r.confirmed = false; r.sourcePending = true; refresh();
+  const sha256 = await sha256Hex(await f.arrayBuffer()); if (!S.rows.includes(r)) return;
+  if (previews.has(r)) URL.revokeObjectURL(previews.get(r)); previews.set(r, URL.createObjectURL(f));
+  r.source = { name: f.name, bytes: f.size, sha256, mime: f.type }; r.sourcePending = false; invalidate(r);
+});
 function drawFuel() {
   const tb = $("frows").querySelector("tbody"); tb.innerHTML = "";
   S.fuel.forEach((f, i) => {
@@ -412,7 +549,7 @@ function drawFuel() {
 
 let marketSig = "";
 function drawMarket(fys, names) {
-  const ok = names.filter(fy => fys[fy].row), sig = ok.join("|");
+  const ok = names.filter(fy => fys[fy].row), sig = ok.map(fy => fy + ":" + fys[fy].kwh + ":" + fys[fy].tco2).join("|");
   const out = (fy) => { const o = fys[fy], cv = S.covered[fy] > 0 ? S.covered[fy] : 0, cell = document.getElementById("mk_" + fy);
     if (!cell) return; cell.textContent = cv > o.kwh ? "more than your electricity" : fmt(marketTco2(o, cv), 1); };
   if (sig !== marketSig) {
@@ -424,19 +561,33 @@ function drawMarket(fys, names) {
   ok.forEach(out);
 }
 function refresh() {
+  const revision = ++S.revision; S.sheet = null; S.fyCsv = null;
+  for (const id of ["dl", "csvdl", "pr"]) $(id).disabled = true;
   const v = validate(S.rows, TABLE), good = v.good, fv = validateFuel(S.fuel), fgood = fv.good;
-  $("issues").innerHTML = v.msgs.map(m => '<div class="msg">' + m + "</div>").join("");
-  $("fissues").innerHTML = fv.msgs.map(m => '<div class="msg">' + m + "</div>").join("");
+  const problems = [...S.importProblems, ...v.msgs];
+  if (S.filesPending) problems.push("Wait for supporting-file fingerprints to finish.");
+  $("issues").innerHTML = [...problems, ...v.warnings].map(m => '<div class="msg">' + esc(m) + "</div>").join("");
+  $("fissues").innerHTML = fv.msgs.map(m => '<div class="msg">' + esc(m) + "</div>").join("");
+  if (problems.length || fv.msgs.length) {
+    $("resultstatus").textContent = "Calculation paused; inputs are incomplete or need review.";
+    $("fytable").textContent = "Calculation paused. Review included bills and resolve the issues above; no partial total is exported.";
+    for (const id of ["chart", "market", "decomp", "safe", "sheetinfo"]) $(id).textContent = ""; marketSig = ""; return;
+  }
   const alloc = allocate(good), falloc = fuelAlloc(fgood), fys = perFy(alloc, TABLE, S.policy, falloc), names = Object.keys(fys).sort();
+  $("resultstatus").textContent = good.some(r => r.synthetic) ? "Contains synthetic demonstration readings. Not a real-world emissions claim." : "User-confirmed electricity readings; not independent verification or certification. Fuel inputs, if any, are user-entered.";
   // 2. emissions
-  if (!names.length) { $("fytable").innerHTML = '<p class="sub">Add bills above to see your emissions.</p>'; $("chart").innerHTML = ""; $("decomp").innerHTML = ""; $("safe").innerHTML = ""; S.sheet = null; $("sheetinfo").textContent = ""; return; }
+  if (!names.length) { $("resultstatus").textContent = "No included readings."; $("fytable").innerHTML = '<p class="sub">Add bills above to see your emissions.</p>'; for (const id of ["chart", "market", "decomp", "safe", "sheetinfo"]) $(id).textContent = ""; marketSig = ""; return; }
   $("fytable").innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>Financial year</th><th class="n">Months of data</th><th class="n">Electricity (kWh)</th><th class="n">Grid factor (tCO2/MWh)</th><th>CEA version, cell</th><th class="n">Electricity emissions (tCO2)</th><th class="n">Fuel emissions (tCO2e)</th><th class="n">Total (tCO2e)</th></tr></thead><tbody>' +
     names.map(fy => { const o = fys[fy]; return "<tr><td><b>" + fy + "</b></td><td class='n'>" + o.months.length + " of 12</td><td class='n'>" + fmt(o.kwh, 0) + "</td><td class='n'>" + (o.row ? parseFloat(o.row.value).toFixed(4) : "none") +
       "</td><td>" + (o.row ? o.row.v + ", " + o.row.cell : "") + "</td><td class='n'>" + (o.tco2 === null ? "n/a" : fmt(o.tco2, 1)) + "</td><td class='n'>" + fmt(o.scope1, 1) + "</td><td class='n'><b>" + (o.tco2 === null ? "n/a" : fmt(o.tco2 + o.scope1, 1)) + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
   drawChart(alloc, fys, falloc);
   drawMarket(fys, names);
-  S.fyCsv = ["financial_year,months_of_data,electricity_kwh,grid_factor_tco2_per_mwh,cea_version,cea_cell,electricity_tco2,scope1_tco2e,total_tco2e,covered_renewable_kwh,market_based_electricity_tco2"].concat(names.map(fy => { const o = fys[fy], cv = S.covered[fy] > 0 ? S.covered[fy] : "";
-    return [fy, o.months.length, o.kwh.toFixed(0), o.row ? o.row.value : "", o.row ? o.row.v : "", o.row ? o.row.cell : "", o.tco2 === null ? "" : o.tco2.toFixed(3), o.scope1.toFixed(3), o.tco2 === null ? "" : (o.tco2 + o.scope1).toFixed(3), cv, cv !== "" && o.row ? marketTco2(o, cv).toFixed(3) : ""].join(","); })).join("\n");
+  const coverageText = v.coverage.map(g => g.meter + " · " + g.fy + ": " + g.days + "/" + g.yearDays + " days").join("; ");
+  if (coverageText) $("fytable").insertAdjacentHTML("beforeend", '<p class="sub">Coverage by meter: ' + esc(coverageText) + ". Partial periods are not annualised.</p>");
+  const invalidCovered = Object.entries(S.covered).some(([fy, kwh]) => kwh > 0 && (!fys[fy] || kwh > fys[fy].kwh || !Number.isFinite(kwh)));
+  if (invalidCovered) { $("issues").insertAdjacentHTML("beforeend", '<div class="msg">Renewable coverage exceeds the grid-import quantity. Correct it before exporting.</div>'); }
+  S.fyCsv = ["financial_year,months_of_data,electricity_kwh,grid_factor_tco2_per_mwh,cea_version,cea_cell,electricity_tco2,scope1_tco2e,total_tco2e,covered_renewable_kwh,market_based_electricity_tco2,data_status,coverage_status,factor_policy"].concat(names.map(fy => { const o = fys[fy], cv = S.covered[fy] > 0 ? S.covered[fy] : "";
+    return [fy, o.months.length, o.kwh.toFixed(6), o.row ? o.row.value : "", o.row ? o.row.v : "", o.row ? o.row.cell : "", o.tco2 === null ? "" : o.tco2.toFixed(3), o.scope1.toFixed(3), o.tco2 === null ? "" : (o.tco2 + o.scope1).toFixed(3), cv, cv !== "" && o.row ? marketTco2(o, cv).toFixed(3) : "", good.some(r => r.synthetic) ? "synthetic_demo" : "user_confirmed_not_verified", v.coverage.some(g => g.fy === fy && g.days < g.yearDays) ? "partial_year" : "see_JSON_meter_coverage", S.policy === "first" ? "earliest_in_registry" : "newest_in_registry"].join(","); })).join("\n");
   // 3. decomposition
   const usable = names.filter(fy => fys[fy].row);
   const sel = (id, cur) => { const e = $(id); e.innerHTML = usable.map(fy => '<option' + (fy === cur ? " selected" : "") + ">" + fy + "</option>").join(""); };
@@ -445,9 +596,22 @@ function refresh() {
   sel("base", S.base); sel("cur", S.cur); $("lfl").value = S.lfl ? "1" : "0"; $("policy").value = S.policy;
   const c = (usable.length > 1 && S.base !== S.cur) ? compare(alloc, TABLE, S.policy, S.base, S.cur, S.lfl, falloc) : null;
   drawDecomp(c, usable.length);
+  const comparisonIssues = comparisonWarnings(v.coverage, c);
+  if (c) $("decomp").insertAdjacentHTML("afterbegin", comparisonIssues.map(m => '<div class="msg">' + esc(m) + "</div>").join(""));
   drawSafe(alloc, fys, c);
   // 5. sheet
-  buildSheet(good, TABLE, S.policy, S.files, c, false, fgood, S.covered).then(sh => { S.sheet = sh; $("sheetinfo").innerHTML = "Sheet SHA-256: <span class='mono'>" + sh.sha256 + "</span>"; });
+  if (invalidCovered) { S.fyCsv = null; $("sheetinfo").textContent = "Exports paused until renewable coverage is corrected."; return; }
+  const reviewRecords = S.rows.map(r => ({ start: r.start, end: r.end, quantity: String(r.kwh), unit: r.unit, meter: r.meter, bill_reference: r.billref || "",
+    treatment: r.treatment, confirmed: r.confirmed === true, synthetic: r.synthetic === true, note: r.reviewnote || "", source: r.source || null }));
+  const files = [...S.files, ...good.filter(r => r.source && r.source.sha256).map(r => r.source)];
+  buildSheet(good, TABLE, S.policy, files, c, false, fgood, S.covered).then(async sh => {
+    sh.input_review = reviewRecords; sh.coverage = v.coverage; sh.warnings = [...v.warnings, ...comparisonIssues];
+    sh.assumptions = ["Uniform daily allocation within each billing period; end date exclusive.", "Factor policies select earliest/newest available registry rows, not a historical filing date.", "User confirmation and file hashes do not authenticate bills or certify emissions."];
+    delete sh.sha256; sh.sha256 = await sha256Hex(new TextEncoder().encode(canonical(sh)));
+    if (revision !== S.revision) return;
+    S.sheet = sh; for (const id of ["dl", "csvdl", "pr"]) $(id).disabled = false;
+    $("sheetinfo").innerHTML = "Sheet SHA-256: <span class='mono'>" + sh.sha256 + "</span>";
+  }).catch(() => { if (revision === S.revision) $("sheetinfo").textContent = "Could not build the calculation sheet. Review inputs and retry."; });
 }
 function drawChart(alloc, fys, falloc) {
   const keys = [...new Set([...Object.keys(alloc), ...Object.keys(falloc || {})])].sort((a, b) => { const [fa, ma] = a.split("|"), [fb, mb] = b.split("|"); return fa === fb ? ma - mb : fa < fb ? -1 : 1; });
@@ -468,7 +632,7 @@ function drawChart(alloc, fys, falloc) {
 function drawDecomp(c, n) {
   const el = $("decomp");
   if (!c) { el.innerHTML = '<p class="sub">' + (n < 2 ? "Add bills from at least two financial years to compare them." : "Choose two different years, with months in common.") + "</p>"; return; }
-  const cls = (x) => x < 0 ? "good" : "bad", bt = c.tco2_base + c.scope1_base, ct = c.tco2_cur + c.scope1_cur, sg = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), 1);
+  const cls = (x) => x < 0 ? "good" : "bad", bt = c.tco2_base + c.scope1_base, ct = c.tco2_cur + c.scope1_cur, sg = (x) => Number.isFinite(x) ? (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), 1) : "n/a";
   const tot = Math.abs(c.your_use_total) + Math.abs(c.the_grid) || 1, same = (c.your_use_total < 0) === (c.the_grid < 0);
   let note = c.like_for_like ? "Compared on the same " + c.months.length + " calendar month(s) in each year." : "All months in each year, so the two years may cover different months.";
   el.innerHTML = '<div class="tiles"><div class="tile"><small>' + c.base + " emissions</small><b>" + fmt(bt, 1) + "</b><small>tCO2</small></div>" +
@@ -478,45 +642,57 @@ function drawDecomp(c, n) {
     '<div class="tile ' + cls(c.the_grid) + '"><small>From the grid factor (' + sg((c.factor_cur / c.factor_base - 1) * 100) + "%)</small><b>" + sg(c.the_grid) + "</b><small>tCO2</small></div></div>" +
     '<p class="big">' + explain(c) + "</p>" +
     (same ? '<div class="bar" aria-hidden="true"><i style="width:' + Math.abs(c.your_use_total) / tot * 100 + '%;background:var(--b1)"></i><i style="width:' + Math.abs(c.the_grid) / tot * 100 + '%;background:var(--b3)"></i></div><div class="legend"><span><em style="background:var(--b1)"></em>your use</span><span><em style="background:var(--b3)"></em>the grid</span></div>' : "") +
-    '<p class="sub">' + note + " The grid factor applies to purchased electricity only.</p>";
+    '<p class="sub">' + note + " The grid factor applies to purchased electricity only. Lower consumption may reflect lower production or incomplete coverage; it does not by itself prove efficiency or credit eligibility.</p>";
 }
 function drawSafe(alloc, fys, c) {
   let h = "";
   const a = perFy(alloc, TABLE, "latest"), b = perFy(alloc, TABLE, "first"), rows = [];
   for (const fy of Object.keys(a).sort()) if (a[fy].row && b[fy].row && a[fy].row.value !== b[fy].row.value) rows.push([fy, b[fy].tco2, a[fy].tco2, b[fy].row.v, a[fy].row.v]);
   h += "<h3>If CEA restated a year</h3>";
-  h += rows.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Year</th><th class="n">First published (tCO2)</th><th class="n">Newest (tCO2)</th><th class="n">Difference</th></tr></thead><tbody>' +
+  h += rows.length ? '<div style="overflow-x:auto"><table><thead><tr><th>Year</th><th class="n">Earliest in registry (tCO2)</th><th class="n">Newest (tCO2)</th><th class="n">Difference</th></tr></thead><tbody>' +
     rows.map(r => "<tr><td>" + r[0] + " (" + r[3] + " → " + r[4] + ")</td><td class='n'>" + fmt(r[1], 2) + "</td><td class='n'>" + fmt(r[2], 2) + "</td><td class='n'>" + fmt((r[2] / r[1] - 1) * 100, 2) + "%</td></tr>").join("") + "</tbody></table></div>" +
-    '<p class="sub">CEA has restated these years. A report filed earlier used the first value; CarbonX keeps both, so an old figure can always be rebuilt.</p>' : '<p class="sub">None of your years has been restated in the registry.</p>';
+    '<p class="sub">These stored factor versions differ. This compares available registry rows, not a reconstruction of what was available on a historical filing date. Save the calculation sheet to retain the exact factor used.</p>' : '<p class="sub">None of your years has been restated in the registry.</p>';
   if (fys["FY2025-26"] && fys["FY2025-26"].row) {
     const base = c ? c.base : Object.keys(fys).sort()[0], k = fys["FY2025-26"].kwh, rd = readings(TABLE, base);
-    h += "<h3>FY2025-26 depends on which reading of the rule a verifier applies</h3>";
-    h += "<p class='sub'>BEE's procedure names the “latest” grid factor but not as of when. For your FY2025-26 electricity (" + fmt(k, 0) + " kWh):</p>";
+    h += "<h3>FY2025-26: illustrative factor sensitivity</h3>";
+    h += "<p class='sub'>These illustrative factor choices are not a determination of the applicable compliance rule. For your FY2025-26 electricity (" + fmt(k, 0) + " kWh):</p>";
     h += '<table><thead><tr><th>Reading</th><th class="n">Factor</th><th class="n">Emissions (tCO2)</th></tr></thead><tbody>' + rd.map(r => "<tr><td>" + r[0] + "</td><td class='n'>" + r[1].toFixed(4) + "</td><td class='n'>" + fmt(k / 1000 * r[1], 1) + "</td></tr>").join("") + "</tbody></table>";
-    if (rd.length > 1) { const v = rd.map(r => k / 1000 * r[1]), spread = (Math.max(...v) / Math.min(...v) - 1) * 100; h += '<p class="sub">The same bills give figures up to ' + fmt(spread, 1) + "% apart. That is a difference in the rule, not in your plant. Say which reading you used when you quote the number.</p>"; }
+    if (rd.length > 1) { const v = rd.map(r => k / 1000 * r[1]), spread = (Math.max(...v) / Math.min(...v) - 1) * 100; h += '<p class="sub">The same bills give figures up to ' + fmt(spread, 1) + "% apart. That is a factor-selection sensitivity, not a measured change in your plant. Confirm the applicable method with your verifier.</p>"; }
   }
   $("safe").innerHTML = h;
 }
 
-$("ex").addEventListener("click", () => setRows(exampleRows(), exampleFuel()));
+function loadSynthetic() { setRows(exampleRows().map(r => ({ ...r, confirmed: true, synthetic: true })), exampleFuel()); $("caseinfo").classList.remove("hidden"); $("caseinfo").textContent = "Synthetic demonstration only. These figures are not real bills. Editing a reading requires review again."; }
+$("ex").addEventListener("click", loadSynthetic);
+$("case").addEventListener("click", () => {
+  const c = DATA.case_study;
+  setRows([{ start: c.start, end: c.end, kwh: c.kwh, meter: "tanda-main", billref: c.id,
+    source: { reference: "College energy audit, PDF page " + c.source_page, url: c.source_url, sha256: c.source_pdf_sha256 },
+    reviewnote: c.label_status }], []);
+  $("caseinfo").classList.remove("hidden");
+  $("caseinfo").textContent = "Real bill case study · " + c.institution + " · " + c.supplier + ". " + c.new_kwh + " − " + c.old_kwh + " = " + c.kwh + " kWh; the charge basis is " + c.kvah + " kVAh and the amount is ₹" + c.bill_amount_inr + ". " + c.note + " " + c.label_status + ". Open the source below and confirm after your own review.";
+});
 $("fadd").addEventListener("click", () => { const last = S.fuel.length ? parseDate(S.fuel[S.fuel.length - 1].end) : null, d = last || new Date(Date.UTC(2024, 3, 1)); S.fuel.push({ fuel: "", start: iso(d), end: iso(nextMonth(d)), qty: "", ncv: "", unit: "kcal/kg", ox: 1 }); drawFuel(); refresh(); });
 $("fclear").addEventListener("click", () => { S.fuel = []; drawFuel(); refresh(); });
 $("clear").addEventListener("click", () => { S.files = []; $("filelist").textContent = ""; setRows([], []); });
 $("add").addEventListener("click", () => {
   const last = S.rows.length ? parseDate(S.rows[S.rows.length - 1].end) : null, d = last || new Date(Date.UTC(2024, 3, 1));
-  S.rows.push({ start: iso(d), end: iso(nextMonth(d)), kwh: "" }); drawRows(); refresh();
+  S.rows.push({ start: iso(d), end: iso(nextMonth(d)), kwh: "", meter: "main", unit: "kWh", electricity: "grid", treatment: "include", confirmed: false }); S.selected = S.rows.length - 1; drawRows(); drawReview(); refresh();
 });
 function load(text) {
   const t = parseTable(text);
   const note = (t.problems.length ? t.problems.join(" ") + " " : "") + (t.skipped ? t.skipped + " non-electricity row(s) skipped. " : "");
-  setRows(t.rows, t.fuel.length ? t.fuel : S.fuel); if (note) $("issues").insertAdjacentHTML("afterbegin", '<div class="msg">' + note + "</div>");
+  setRows(t.rows, t.fuel); S.importProblems = t.problems.length ? [note + "Correct the source and import it again; rows with errors are not silently omitted."] : []; refresh();
+  if (!t.problems.length && t.skipped) $("issues").insertAdjacentHTML("afterbegin", '<div class="msg">' + esc(note) + "</div>");
 }
 $("pastego").addEventListener("click", () => load($("paste").value));
 $("csv").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) f.text().then(load); });
 $("files").addEventListener("change", async (e) => {
-  S.files = [];
-  for (const f of e.target.files) S.files.push({ name: f.name, bytes: f.size, sha256: await sha256Hex(await f.arrayBuffer()) });
-  $("filelist").innerHTML = S.files.map(f => f.name + ' <span class="mono">' + f.sha256.slice(0, 16) + "…</span>").join("<br>"); refresh();
+  const selected = [...e.target.files], token = S.fileToken = (S.fileToken || 0) + 1;
+  S.files = []; S.filesPending = true; refresh(); const files = [];
+  for (const f of selected) files.push({ name: f.name, bytes: f.size, sha256: await sha256Hex(await f.arrayBuffer()) });
+  if (token !== S.fileToken) return; S.files = files; S.filesPending = false;
+  $("filelist").innerHTML = S.files.map(f => esc(f.name) + ' <span class="mono">' + f.sha256.slice(0, 16) + "…</span>").join("<br>"); refresh();
 });
 $("base").addEventListener("change", (e) => { S.base = e.target.value; refresh(); });
 $("cur").addEventListener("change", (e) => { S.cur = e.target.value; refresh(); });
@@ -524,19 +700,19 @@ $("lfl").addEventListener("change", (e) => { S.lfl = e.target.value === "1"; ref
 $("policy").addEventListener("change", (e) => { S.policy = e.target.value; refresh(); });
 $("csvdl").addEventListener("click", () => { if (!S.fyCsv) return; const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([S.fyCsv + "\n"], { type: "text/csv" })); a.download = "carbonx_yearly_table.csv"; a.click(); });
-$("save").addEventListener("click", () => { try { localStorage.setItem("carbonx_bills_v1", JSON.stringify({ rows: S.rows, fuel: S.fuel, covered: S.covered, policy: S.policy }));
+$("save").addEventListener("click", () => { try { localStorage.setItem("carbonx_bills_v1", JSON.stringify({ rows: S.rows, fuel: S.fuel, covered: S.covered, policy: S.policy, importProblems: S.importProblems }));
   $("saved").textContent = "Saved in this browser only (not uploaded)."; } catch (e) { $("saved").textContent = "This browser would not let the page save."; } });
 $("restore").addEventListener("click", () => { try { const d = JSON.parse(localStorage.getItem("carbonx_bills_v1") || "null");
   if (!d) { $("saved").textContent = "Nothing saved in this browser yet."; return; }
-  S.covered = d.covered || {}; S.policy = d.policy || "latest"; marketSig = ""; setRows(d.rows || [], d.fuel || []); $("saved").textContent = "Restored."; }
+  S.policy = ["first", "latest"].includes(d.policy) ? d.policy : "latest"; setRows(d.rows || [], d.fuel || []); S.covered = d.covered || {}; S.importProblems = d.importProblems || []; marketSig = ""; refresh(); $("saved").textContent = "Restored. Reopen source files for preview; stored fingerprints are retained."; }
   catch (e) { $("saved").textContent = "The saved data could not be read."; } });
 $("dl").addEventListener("click", () => {
   if (!S.sheet) return;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S.sheet, null, 1)], { type: "application/json" }));
   a.download = "carbonx_bills_sheet_" + S.sheet.sha256.slice(0, 8) + ".json"; a.click();
 });
-$("pr").addEventListener("click", () => window.print());
-setRows(exampleRows(), exampleFuel());
+$("pr").addEventListener("click", () => { if (S.sheet) window.print(); });
+loadSynthetic();
 }
 </script>
 </body>

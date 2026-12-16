@@ -63,7 +63,7 @@ Table = dict[str, list[dict[str, Any]]]   # fy -> factor rows, oldest version fi
 
 
 def pick(table: Table, fy: str, policy: str) -> dict[str, Any] | None:
-    """The factor row for a year: the newest published value ('latest') or the first one ('first')."""
+    """The factor row for a year: the newest or earliest available registry row ('latest' / 'first'); not filing-date selection."""
     if policy not in ("latest", "first"):
         raise ValueError("policy is 'latest' or 'first'")
     rows = table.get(fy)
@@ -139,7 +139,7 @@ def fuel_allocate(fuel_rows: list[dict[str, Any]]) -> dict[tuple[str, int], Frac
 
 
 def readings(table: Table, base: str) -> list[tuple[str, Fraction]]:
-    """Three factors a verifier could argue for FY2025-26 (the paper's three readings)."""
+    """Illustrative factor sensitivity for FY2025-26; not a compliance-rule determination."""
     def row(fy: str, v: str) -> Fraction | None:
         return next((Fraction(r["value"]) for r in table.get(fy, []) if r["v"] == v), None)
     fb = pick(table, base, "latest")
@@ -148,9 +148,9 @@ def readings(table: Table, base: str) -> list[tuple[str, Fraction]]:
         out.append(("same factor as the baseline year", Fraction(fb["value"])))
     a, b = row("FY2024-25", "v21.0"), row("FY2025-26", "v22.0")
     if a is not None:
-        out.append(("latest published when reports were due (FY2024-25, v21)", a))
+        out.append(("FY2024-25 factor in registry version v21", a))
     if b is not None:
-        out.append(("FY2025-26 factor, published later (v22)", b))
+        out.append(("FY2025-26 factor in registry version v22", b))
     return out
 
 
