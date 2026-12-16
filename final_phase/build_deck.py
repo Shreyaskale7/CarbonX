@@ -166,8 +166,8 @@ card(live, 8.85, 3.0, 4.05, 1.5, "Every percentage is qualified", "The banner sa
 card(live, 8.85, 4.65, 4.05, 1.95, "Offline and exact", "One HTML file, no network. The page's arithmetic is checked against the Python code in a test.", 12.5)
 
 calc = new_slide("NEW: A PRODUCT FOR INDUSTRY", "Bring your bills: your reduction, split in two")
-picture(calc, "calc_split.png", 0.45, 1.35, w=7.7)
-textbox(calc, 0.45, 5.75, 7.7, 1.0, "Example with invented bills. A plant's emissions fell 16.4%; 61% of that came from using less electricity and 39% only because the grid factor fell. Without the split, the plant would take credit for all of it.", 12.5, False, INK, italic=True)
+picture(calc, "calc_split.png", 0.75, 1.35, w=7.1)
+textbox(calc, 0.45, 5.75, 7.7, 1.0, "Example with invented bills. A plant's emissions fell 14.5%; 75% of that came from using less energy and 25% only because the grid factor fell. Without the split, the plant would take credit for all of it.", 12.5, False, INK, italic=True)
 card(calc, 8.4, 1.35, 4.5, 1.7, "What it does", "Paste or load monthly electricity bills and fuel use. Get emissions per month, the split between your own use and the grid, and a sheet to download.", 12.5)
 card(calc, 8.4, 3.2, 4.5, 1.7, "Why it is different", "Every factor shown with its CEA version and file cell. If CEA restates a year, the old figure can still be rebuilt. Runs in the browser; bills never leave the machine.", 12.5)
 card(calc, 8.4, 5.05, 4.5, 1.6, "What it is not", "Electricity and on-site fuels only (Scope 1 and 2). Takes your figures as entered. Decision support, not verification or assurance.", 12.5)
@@ -283,9 +283,9 @@ for s in old[11].shapes:
         for p in s.text_frame.paragraphs:
             for r in p.runs:
                 if r.text.strip() == "319":
-                    r.text = "383"
+                    r.text = "384"
                 elif r.text.startswith("automated tests, CI green"):
-                    r.text = "tests passed in CI on PostgreSQL 16 (run of 11 Dec)"
+                    r.text = "tests passed in CI on PostgreSQL 16 (run of 16 Dec)"
 for s in old[13].shapes:
     if s.has_text_frame and s.text_frame.text.strip() == "Thank you":
         tf = s.text_frame

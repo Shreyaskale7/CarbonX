@@ -10,7 +10,7 @@ import subprocess
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -33,7 +33,8 @@ LOC = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines()) for p
 doc = Document()
 sec = doc.sections[0]
 sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
-sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Cm(1.9)
+sec.left_margin = sec.right_margin = Cm(1.6)
+sec.top_margin = sec.bottom_margin = Cm(1.8)
 
 
 def style_font(st, size, bold=False, color=None):
@@ -44,7 +45,7 @@ def style_font(st, size, bold=False, color=None):
     st.font.color.rgb = color or RGBColor(0, 0, 0)
 
 
-style_font(doc.styles["Normal"], 10)
+style_font(doc.styles["Normal"], 11)
 doc.styles["Normal"].paragraph_format.space_after = Pt(6)
 doc.styles["Normal"].paragraph_format.line_spacing = 1.15
 for name, size in (("Heading 1", 14), ("Heading 2", 12), ("Heading 3", 10.5)):
@@ -84,7 +85,9 @@ def bullets(items):
 
 
 def h1(t):
-    return doc.add_heading(t, 1)
+    h = doc.add_heading(t, 1)
+    h.paragraph_format.page_break_before = True
+    return h
 
 
 def h2(t):
@@ -145,19 +148,17 @@ def page_break():
 
 
 # ---------------------------------------------------------------- cover
-para("RV COLLEGE OF ENGINEERING", True, size=16, align=WD_ALIGN_PARAGRAPH.CENTER)
+p = para(align=WD_ALIGN_PARAGRAPH.CENTER)
+p.add_run().add_picture(str(ASSETS / "rvce_logo.png"), width=Cm(3.0))
+para("RV COLLEGE OF ENGINEERING", True, size=18, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("Bengaluru-560 059", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("")
 para("REPORT ON", True, size=18, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("EXPERIENTIAL LEARNING", True, size=16, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("ACY 2026-27", True, size=12, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("")
 para("CLUSTER", True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("Computer Science", size=12, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("")
 para("Title of the Project", True, size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("CarbonX: Traceable, Reproducible Carbon Accounting under Emission Factor Revision", True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("")
 para("Students Group", True, size=12, align=WD_ALIGN_PARAGRAPH.CENTER)
 table([["SL. No.", "USN", "Name", "Prog."],
        ["1", "1RV24CS293", "SUSHMA BHANDARI", "CS"],
@@ -165,16 +166,15 @@ table([["SL. No.", "USN", "Name", "Prog."],
        ["3", "1RV24CI142", "YASH BHALOTIA", "CI"],
        ["4", "1RV24CD049", "SHREYAS KALE", "CD"]], [2, 4, 8, 2], size=10, align_center=True)
 para("Project Evaluators", True, size=12, align=WD_ALIGN_PARAGRAPH.CENTER)
-table([["SL. No.", "Name of the Evaluators (Enter in the order of evaluation)"], ["1", ""], ["2", ""]], [2, 14], size=10)
+table([["SL. No.", "Name of the Evaluators (Enter in the order of evaluation)"], ["1", ""], ["2", ""], ["3", ""], ["4", ""], ["5", ""]], [2, 14], size=10)
 table([["Dr. Harsha [Faculty Mentor]", ""], ["Name of the Faculty Mentor", "Name of the Cluster Head"]], [8, 8], header=False, size=10, align_center=True)
 page_break()
 
 # ---------------------------------------------------------------- contents (page numbers filled in by fill_toc.py)
-para("CONTENTS", True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER)
-TOC_ROWS = ["Introduction", "Problem Definition", "Objectives", "Methodology", "Planning and Implementation",
+para("Table of Contents", True, size=16, align=WD_ALIGN_PARAGRAPH.CENTER)
+TOC_ROWS = ["Introduction", "Problem Definition", "Objectives", "Methodology", "Project Execution",
             "Results and Discussion", "Prototype (Software)", "Conclusion", "References"]
-table([["Sr.No", "Topic", "Page No"]] + [[str(i + 1), t, ""] for i, t in enumerate(TOC_ROWS)], [2, 11, 3], size=10, align_center=False)
-page_break()
+table([["Sr. No", "Topic", "Page No"]] + [[str(i + 1), t, ""] for i, t in enumerate(TOC_ROWS)], [2, 11, 3], size=10, align_center=False)
 
 # ---------------------------------------------------------------- 1 introduction
 h1("1. Introduction")
@@ -273,7 +273,7 @@ para("Reproducibility is verified by property-based testing, not assertion: Hypo
 rich([("Tools used: ", True), ("pytest, Hypothesis, ruff, mypy, GitHub Actions.", False)])
 
 # ---------------------------------------------------------------- 5 planning
-h1("5. Planning and Implementation")
+h1("5. Project Execution")
 h2("5.1 Planning and Design")
 para("The work was planned in phases, each with its own acceptance test, and the scope was fixed at the start. Items considered and cut include an order book, price discovery, "
      "multi-role access control, Scope 3, a blockchain, an LLM chatbot and a mobile app. Adding anything to the build list needs the whole team's written agreement; the items added later "
@@ -322,6 +322,7 @@ para("Using CEA's own values with FY2023-24 as the baseline year (factor 0.7275)
      "-2.45% ('latest' when reports were due, 0.7097) and -7.20% ('latest' once the FY2025-26 factor exists, 0.6751). At a 1% target the window in which the reading decides is:")
 table([["Scope 2 share of target basis", "Window width (percentage points of real reduction)"],
        ["Seven disclosed company shares, 1.0% to 19.3%", "0.07 to 1.39"], ["10%", "0.72"], ["30% (illustration, upper end)", "2.19  (from 1.19% worse than baseline to 1.00% better)"], ["50% (illustration)", "3.70"]], [6, 11], align_center=False)
+figure(ASSETS / "rq2_steps.png", 13.5, "Size of the year-on-year changes in CEA's grid emission factor.")
 figure(ASSETS / "window_vs_share.png", 13.5, "Real reduction needed to meet a 1% target under the three readings, by Scope 2 share. Company-wide disclosures of seven firms (about 1% to 19%) are shown for scale; they are not the CCTS target basis.")
 para("The 30% and 50% shares are illustrations at the upper end. The company-wide disclosures we collected show shares of about 1% to 19%, where the window runs from 0.07 to 1.39 points; these are company totals, not the CCTS target basis. "
      "No sector has yet been placed on the curve because no cited sector share on the target basis has been collected.")
@@ -329,7 +330,7 @@ h3("Reproducibility and database guarantees")
 bullets([
     "10,000 generated sequences of edits, factor revisions and back-dated corrections, repeated several times: no failures. The test found a real race condition, which a migration fixed.",
     "Thirteen deliberate attempts to break the guarantee are recorded in docs/ADVERSARIAL_LOG.md, each fixed and noted.",
-    "Continuous integration on PostgreSQL 16 passed on 11 December 2026 (383 passed, 23 skipped), including the work added for the final phase.",
+    "Continuous integration on PostgreSQL 16 passed on 16 December 2026 (384 passed, 23 skipped), including the work added for the final phase.",
 ])
 h3("BEE worksheet test run (fictional targets)")
 table([["Case", "Result"],
@@ -365,14 +366,25 @@ bullets([
 
 # ---------------------------------------------------------------- 7 prototype
 h1("7. Prototype (Software)")
-h2("7.1 Prototype Description")
+h2("7.1 System Overview and Frontend")
 para("The verifier's console is a single HTML file that loads nothing from the network. It lists every figure with its evidence, the saved reports, the BEE forms, the factor history, "
      "the materiality curve, next year's factor, spot checks and the change log. Each view states that the system is a research prototype and that all plant data are synthetic.")
 figure(ASSETS / "c_matters.png", 12.5, "The console's 'How much it matters' view: the bar shows plant fails under every reading, the reading decides, or plant passes under every reading.")
 figure(ASSETS / "c_figures.png", 12.5, "The console's 'Every figure' view, listing each reported figure with its source.")
-h2("7.2 Development Process")
+h3("Public bills calculator")
+para("The same method is published as a website, https://shreyaskale7.github.io/CarbonX/, which runs entirely in the browser and uploads nothing. "
+     "It is organised in tabs: Bills, Emissions, Reduction, Reliability and Export. A bill is counted only after the user confirms its dates, unit and reading; "
+     "apparent-energy (kVAh) or rupee figures, solar or net-metered readings and overlapping bills are refused. The result can be downloaded with the exact CEA factor used and a SHA-256 checksum. "
+     "A worked example uses a real bill that a government college published in its energy audit.")
+figure(ASSETS / "calc_home.png", 14.5, "Home page of the public bills calculator.")
+figure(ASSETS / "calc_emissions.png", 14.5, "Emissions per financial year, with the CEA version and source cell of each factor (synthetic example data).")
+figure(ASSETS / "calc_split.png", 14.5, "A reduction split into the part from the user's own energy use and the part from the grid factor (synthetic example data).")
+figure(ASSETS / "calc_safe.png", 14.5, "How far the figure moves under a different factor version or reading.")
+h2("7.2 Backend and Pipeline")
 para("The database came first (schema, constraints, triggers), then the factor registry, the typed calculation language and the report engine. The compliance worksheets, evidence pack and console were built on top. "
      "Code that decides compliance outcomes was kept outside the files that define the engine version, so adding it did not change the fingerprint of the engine that old reports were produced with.")
+figure(ASSETS / "c_history.png", 12.5, "The console's factor-history view.")
+figure(ASSETS / "c_bee.png", 12.5, "The console's view of the drafted BEE forms.")
 h2("7.3 Testing and Validation")
 bullets([
     "Property-based tests (Hypothesis) for reproducibility, the certain-verdict formula and the evidence pack.",
@@ -395,7 +407,7 @@ para("The most useful lesson was that a result is only as good as the check behi
      "We also learned to say plainly what the prototype does not do: it supports a verifier, it does not replace one.")
 
 # ---------------------------------------------------------------- references
-h1("References")
+h1("9. References")
 refs = [
     "Central Electricity Authority, Ministry of Power, Government of India, \"CO2 baseline database for the Indian power sector,\" https://cea.nic.in/cdm-co2-baseline-database/ (files retrieved 26 September 2026).",
     "International Carbon Action Partnership, \"India notifies emission intensity targets for nine sectors under Carbon Credit Trading Scheme,\" 17 November 2025 (updated), https://icapcarbonaction.com/en/news/india-notifies-emission-intensity-targets-nine-sectors-under-carbon-credit-trading-scheme (accessed 12 November 2026).",
@@ -405,17 +417,35 @@ refs = [
     "Science Based Targets initiative, \"SBTi Corporate Net-Zero Standard, Version 2.0, Chapter 2: Target base year assessment,\" criterion CNZS-C8, https://standards.sciencebasedtargets.org/chapter/2-target-base-year-assessment (accessed 12 November 2026).",
     "T. Imielinski and W. Lipski, \"Incomplete information in relational databases,\" Journal of the ACM, vol. 31, no. 4, pp. 761-791, 1984.",
     "R. J. Hyndman and G. Athanasopoulos, Forecasting: Principles and Practice, 3rd ed. Melbourne: OTexts, 2021.",
-    "CarbonX repository, https://github.com/Shreyaskale7/CarbonX (accessed 11 December 2026).",
+    "CarbonX repository, https://github.com/Shreyaskale7/CarbonX (accessed 16 December 2026).",
+    "CarbonX Bills calculator, https://shreyaskale7.github.io/CarbonX/ (accessed 16 December 2026).",
 ]
 for i, r in enumerate(refs, 1):
     para(f"[{i}] {r}")
 
-# ---------------------------------------------------------------- footer with page numbers
+# ------------------------------- red topic header and college footer, as in the reference report
+def run(p, text, bold=False, color=None):
+    r = p.add_run(text)
+    r.bold = bold
+    r.font.name, r.font.size = FONT, Pt(11)
+    if color:
+        r.font.color.rgb = color
+    return r
+
+
+RED = RGBColor(0xFF, 0, 0)
+hp = sec.header.paragraphs[0]
+hp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+run(hp, "EL Topic: ", True, RED)
+run(hp, "CarbonX \u2013 Traceable, Reproducible Carbon Accounting", False, RED)
 fp = sec.footer.paragraphs[0]
-fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+for stop in list(fp.style.paragraph_format.tab_stops):
+    fp.paragraph_format.tab_stops.add_tab_stop(stop.position, WD_TAB_ALIGNMENT.CLEAR)
+fp.paragraph_format.tab_stops.add_tab_stop(Cm(8.9), WD_TAB_ALIGNMENT.CENTER)
+fp.paragraph_format.tab_stops.add_tab_stop(Cm(17.8), WD_TAB_ALIGNMENT.RIGHT)
+run(fp, "RV College of Engineering\t2026-27\tPage No. ")
 for kind, txt in (("begin", None), (None, "PAGE"), ("end", None)):
-    r = fp.add_run()
-    r.font.size = Pt(9)
+    r = run(fp, "")
     if kind:
         e = OxmlElement("w:fldChar")
         e.set(qn("w:fldCharType"), kind)
