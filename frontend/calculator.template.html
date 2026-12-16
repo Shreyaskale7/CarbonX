@@ -48,14 +48,36 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 #rows { min-width:720px; } #rows input { min-width:90px; }
 .selected { background:var(--soft); }
 @media (max-width:700px) { .review-grid { grid-template-columns:1fr; } }
+.tabs { display:flex; gap:2px; background:#fff; border-bottom:1px solid var(--rule); padding:0 12px; overflow-x:auto; position:sticky; top:0; z-index:5; }
+.tabs a { padding:11px 14px; color:var(--muted); text-decoration:none; font-size:14px; font-weight:600; white-space:nowrap; border-bottom:3px solid transparent; }
+.tabs a:hover { color:var(--navy); } .tabs a[aria-current] { color:var(--navy); border-bottom-color:var(--navy); }
+.tabs a:focus-visible { outline:3px solid #7fb0ff; outline-offset:-3px; }
+.off { display:none; }
+#home { text-align:center; padding:40px 0 10px; } #home h1 { font-size:44px; } #home .lead { margin:0 auto 22px; }
+#home .row { justify-content:center; } #home button { padding:11px 22px; }
+#home .tiles { text-align:left; margin-top:36px; }
+#pager { justify-content:space-between; }
+@media (max-width:700px) { #home h1 { font-size:32px; } }
+@media print { .tabs, #home, #pager { display:none !important; } .off:not(.edit) { display:block !important; } }
 @media print { header button, .noprint, .card.edit { display:none !important; } body { background:#fff; } .card { break-inside:avoid; border-color:#999; } }
 </style>
 </head>
 <body>
 <header><b>CarbonX Bills</b><span>Research prototype, from the CarbonX carbon-accounting ledger</span><span class="pill">Runs in your browser. Nothing is uploaded.</span></header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#home">Home</a><a href="#s1">Bills</a><a href="#s2">Emissions</a><a href="#s3">Reduction</a><a href="#s4">Reliability</a><a href="#s5">Export</a>
+</nav>
 <main>
+<div id="home">
 <h1>Is your carbon reduction real?</h1>
 <p class="lead">Bring your monthly electricity bills. See your emissions, and how much of any reduction came from <b>using less</b> and how much came only because <b>the grid got cleaner</b>.</p>
+<div class="row"><button class="primary" data-load="ex">Try the demo</button><button data-load="case">See it on a real bill</button></div>
+<div class="tiles">
+  <div class="tile"><h3>1. Check your bills</h3><small>Nothing is counted until you confirm the dates, unit and reading against the original.</small></div>
+  <div class="tile"><h3>2. See the split</h3><small>Your change in emissions, divided exactly into your own use and the change in the grid factor.</small></div>
+  <div class="tile"><h3>3. Take the proof</h3><small>A calculation sheet with the exact CEA factor, its source cell and a SHA-256, which anyone can re-check.</small></div>
+</div>
+</div>
 
 <section class="card edit" id="s1">
   <h2>1. Your electricity bills</h2>
@@ -142,6 +164,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   <div id="sheetinfo" class="sub"></div>
   <p class="sub">Re-check a sheet with the public code: <code>python -m carbonx.compliance.bills_calc sheet.json</code></p>
 </section>
+<div class="row noprint" id="pager"><button id="prev">Back</button><button class="primary" id="next">Next</button></div>
 </main>
 <footer>
 CarbonX is a research prototype from RV College of Engineering. It is decision support for accredited verifiers: it does not verify emissions and gives no assurance opinion.
@@ -713,6 +736,20 @@ $("dl").addEventListener("click", () => {
 });
 $("pr").addEventListener("click", () => { if (S.sheet) window.print(); });
 loadSynthetic();
+const TABS = ["home", "s1", "s2", "s3", "s4", "s5"];
+function showTab() {
+  const cur = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home", i = TABS.indexOf(cur);
+  for (const id of TABS) $(id).classList.toggle("off", id !== cur);
+  document.querySelectorAll(".tabs a").forEach(a => a.hash === "#" + cur ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("pager").classList.toggle("off", i === 0); $("next").style.visibility = i === TABS.length - 1 ? "hidden" : "";
+  document.documentElement.scrollTop = 0;
+}
+const step = (d) => { location.hash = TABS[TABS.indexOf(location.hash.slice(1)) + d] || "home"; };
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+document.querySelectorAll("[data-load]").forEach(b => b.addEventListener("click", () => { $(b.dataset.load).click(); location.hash = "s1"; }));
+window.addEventListener("hashchange", showTab);
+showTab();
 }
 </script>
 </body>
