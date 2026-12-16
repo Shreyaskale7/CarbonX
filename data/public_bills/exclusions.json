@@ -1,0 +1,61 @@
+[
+  {
+    "source": "amity",
+    "pages": [
+      5
+    ],
+    "reason": "Duplicate solar invoice 10015319; retained page 4."
+  },
+  {
+    "source": "amity",
+    "pages": [
+      28
+    ],
+    "reason": "Duplicate DHBVN bill; retained page 27."
+  },
+  {
+    "source": "amity",
+    "pages": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "reason": "Equipment-purchase invoices, not electricity consumption bills."
+  },
+  {
+    "source": "bnmv",
+    "pages": [
+      3,
+      4
+    ],
+    "reason": "Payment receipts, not additional consumption bills."
+  },
+  {
+    "source": "tanda",
+    "pages": [
+      52
+    ],
+    "reason": "Continuation only; missing corresponding front page, not counted as complete bill."
+  },
+  {
+    "source": "iitm",
+    "pages": [
+      41
+    ],
+    "reason": "Four embedded bill photographs too small for confident labels; not in main count."
+  },
+  {
+    "source": "svpuat",
+    "pages": [
+      14
+    ],
+    "reason": "Four blurred embedded bills; not in main count."
+  },
+  {
+    "source": "srm/cdlsiet/trgc",
+    "pages": [],
+    "reason": "Summary tables and audit analysis are not source bills; excluded."
+  }
+]
