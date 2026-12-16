@@ -204,20 +204,25 @@ fac = bullet_slide("THE ROOT CAUSE", "Why does the emission factor change?", [
 
 sig = bullet_slide("SIGNIFICANCE", "Why is this problem significant?", [
     ("Because the number is now money.", "It decides whether a company earns credits it can sell, or has to buy credits and risk a double penalty."),
-    ("A small error is a big amount.", "Just 1% of the 477 million tonnes covered today is 4.77 million tonnes. At an indicative $10 a tonne, that is about $48 million resting on a measurement error."),
-    ("It can be unfair.", "Two identical factories can get opposite results, one rewarded and one penalised, only because a different emission factor was used."),
-    ("It can reward no real effort.", "When the grid gets cleaner, a factory's number falls by itself. Without separating that out, credits can go to a company that did nothing."),
+    ("A small error is a big amount.", "Just 1% of the 477 million tonnes covered today is 4.77 million tonnes. At an indicative $10 a tonne, that is about $48 million."),
+    ("The rule itself can be read two ways.", "BEE says use the 'latest' factor. For FY2025-26, two honest readings of 'latest' differ by 4.87%."),
+    ("So it can be unfair.", "Two identical factories can get opposite results, and a factory can earn credits just because the grid got cleaner."),
     ("And it can break the market.", "A credit is valuable only if buyers believe a tonne was really saved. Once that trust goes, the price goes with it."),
 ], "Say the 4.77 million tonne line slowly. The $10 price is an indicative estimate, say so if asked.", 18.5, 10)
 
-wrong = bullet_slide("THE GAP", "What goes wrong in industry today?", [
-    ("It is done in spreadsheets.", "A person copies units from bills and multiplies by a factor in a cell. One wrong cell changes the whole report."),
-    ("The wrong number gets picked from the bill.", "A bill prints kWh, kVAh, kVA and rupees side by side. On one real bill, using kVAh instead of kWh overstates emissions by 1.89%."),
-    ("The factor version is not recorded.", "The sheet says 0.71, but not which CEA release it came from, and CEA has published 23 versions."),
-    ("Old reports get silently changed.", "Update the factor for this year and last year's filed figure changes with it."),
-    ("Edits leave no trace.", "If someone lowers a reading before an audit, the file looks exactly as clean as before."),
-    ("Evidence is rebuilt at the last minute.", "Before verification, teams spend their time hunting through emails for the bill behind each number."),
-], "Each point here is one thing CarbonX fixes. You can point back to this slide during the demo.", 17, 7)
+wrong = new_slide("THE GAP", "What goes wrong in industry today?")
+picture(wrong, "deck/wrong.png", 0.5, 1.3, w=12.35)
+note(wrong, "Walk left to right: this is how it is done today. Then drop to the red row: this is what can go wrong at each step. Every red box is something CarbonX fixes.")
+
+fac = new_slide("THE ROOT CAUSE", "Why does the emission factor change?")
+picture(fac, "deck/factor.png", 0.55, 1.3, w=12.25)
+note(fac, "Two reasons: the energy mix changes every year, and CEA revises past years. Neither has anything to do with the factory. If asked whether CEA is wrong: no, revising is correct. The problem is software that overwrites the old value.")
+
+matter = new_slide("WHY IT MATTERS", "Same plant, three different answers")
+picture(matter, "report/three_readings.png", 2.45, 1.2, w=8.4)
+points(matter, [("Nothing changed at the plant.", "Same machines, same electricity. Only the factor that was picked is different."),
+                ("So a lazy plant can look good and a hard-working one can look bad.", "(Percentages apply to the Scope 2, grid electricity, part.)")], y=5.5, size=15.5, gap=3)
+note(matter, "This is the slide to slow down on.")
 
 already = bullet_slide("THE OBVIOUS QUESTION", "BEE and trading exist. So why us?", [
     ("BEE decides the rules and issues the certificate.", "But it issues it on the basis of a number the factory calculated and submitted."),
@@ -238,19 +243,29 @@ fit = new_slide("WHERE WE FIT", "The system today vs with CarbonX")
 picture(fit, "deck/fit.png", 0.72, 1.17, h=5.55)
 note(fit, "Say: We don't replace anyone. The factory, the verifier and BEE all stay. We come in as the evidence layer between the factory and the verifier. Then walk through the four blue points: before filing, during verification, at BEE, years later. We don't issue credits and we don't trade.")
 
-diff = new_slide("WHAT IS DIFFERENT", "How we are different")
-table_slide(diff, [["", "Excel and email", "Commercial carbon software", "CarbonX"],
-    ["Calculates emissions", "Yes", "Yes", "Yes"],
-    ["Links a number to its bill", "By hand", "Often yes", "Yes, with a fingerprint"],
-    ["Built around India's CEA factor history", "No", "Not typically the focus", "Yes: 23 versions, cell by cell"],
-    ["Rebuild an old report after a revision", "Usually not", "Varies, hard to check", "Yes, identical to the byte, tested"],
-    ["Tells you when the rule decides pass or fail", "No", "Not that we found", "Yes, computed exactly"],
-    ["Outsider can check it without the tool", "No", "Usually needs the platform", "Yes, one zip and one script"]], [3.55, 2.75, 3.0, 3.15], 15.5, 3)
-note(diff, "If they say platforms already exist, agree. They tell you the number. We tell you where it came from, and whether another reading of the rule would change it.")
+diff = new_slide("WHAT IS DIFFERENT", "How we compare with tools in the market")
+table_slide(diff, [["", "Excel", "SAP Sustainability Control Tower", "Persefoni, Watershed", "CarbonX"],
+    ["Built for", "Anything", "Large enterprises on SAP", "Corporate carbon reporting", "Proving a CCTS number"],
+    ["Calculates emissions", "By hand", "Yes", "Yes", "Yes"],
+    ["Links a number to its bill", "No", "Yes, through company systems", "Yes", "Yes, with a fingerprint"],
+    ["All 23 versions of India's CEA factor", "No", "Not their focus", "Not their focus", "Yes, cell by cell"],
+    ["Flags when BEE's rule decides pass or fail", "No", "Not that we found", "Not that we found", "Yes"],
+    ["Outsider can re-check without the tool", "No", "Needs platform access", "Needs platform access", "Yes, one zip and one script"],
+    ["Cost", "Cheap", "Enterprise licence", "Paid subscription", "Free prototype"]], [2.75, 1.35, 2.85, 2.7, 2.8], 13, 4)
+note(diff, "Be generous to them: they are good, mature products and they do far more than we do. Our point is narrow: India's factor history and proving a CCTS number. The comparison is from their public descriptions; we have not tested them hands-on.")
 
-how = new_slide("OUR SOLUTION", "How CarbonX works, in six steps")
-picture(how, "report/overview.png", 1.3, 1.3, w=10.75)
-note(how, "30 seconds. Collect the bills, fingerprint them, choose the factor, calculate, lock the report, share it with the verifier.")
+solution = bullet_slide("OUR SOLUTION", "CarbonX: the evidence layer for carbon credits", [
+    ("Read.", "Upload an electricity bill. The system finds the units consumed and a person confirms it."),
+    ("Calculate.", "It applies India's official CEA factor, checks the units, and records exactly which version was used."),
+    ("Lock.", "The report is frozen with a fingerprint. New factors or corrections later cannot change what was filed."),
+    ("Watch.", "Every change goes into a hash-chained log, so a hidden edit is caught and named."),
+    ("Warn.", "It tells the plant if it passes for sure, fails for sure, or if the result depends on how the rule is read."),
+    ("Share.", "The verifier gets one evidence pack they can re-check themselves, without trusting us."),
+], "Six verbs: read, calculate, lock, watch, warn, share. If you remember those you can present this without looking.", 18, 9)
+
+arch = new_slide("ARCHITECTURE", "How it is built")
+picture(arch, "deck/arch.png", 0.45, 1.3, w=12.45)
+note(arch, "Left to right. Data comes in, it is read and confirmed, the blue core stores and calculates everything without overwriting, and three things come out: a console for the verifier, a calculator for the plant, and an evidence pack.")
 
 deep = new_slide("TECHNICAL DEPTH", "More than a calculator: same answer in 2030")
 table_slide(deep, [["What could go wrong", "What we built", "Technique"],
@@ -286,32 +301,17 @@ points(calc, [("Enter your electricity bills.", "It runs in the browser and noth
     ("See what was really you.", "In this example emissions fell 14.5%: 75% from using less energy, 25% only because the grid got cleaner."),
     ("Scope:", "electricity and on-site fuels. Decision support, not certification.")], x=7.6, y=1.55, w=5.4, size=16.5)
 
-pack = bullet_slide("FOR THE VERIFIER", "An evidence pack anyone can check", [
-    ("One zip file", "with the report, every calculation, the factor used and drafts of BEE's Form I and Form A."),
-    ("Every file has a fingerprint,", "listed in a manifest inside the pack."),
-    ("A small script re-checks it.", "It recomputes the fingerprints and the sums, and needs nothing from us to run."),
-    ("Change one character and it fails,", "naming the file that was altered."),
-    ("What it does not prove:", "that the original bill was genuine. That remains the verifier's job."),
-    ("Why it matters:", "the verifier does not have to trust CarbonX or our team. They only have to run the check."),
-], "Use this if they ask how a verifier can trust your tool. Answer: they don't have to.")
-
-repro = bullet_slide("TESTING", "How we know it works", [
-    ("384 automated tests,", "run on every change we push to GitHub."),
-    ("The main promise is tested directly.", "We file a report, revise the factor, correct a reading with a back date, then rebuild the report: identical, character for character."),
-    ("We try to break it at random.", "Property-based testing generates thousands of sequences of edits and revisions. It found a real timing bug, which we fixed."),
-    ("Every factor can be checked by hand.", "Each value points to the cell it came from in CEA's own file."),
-    ("We checked a real bill end to end.", "A college's published bill: 1,215 kWh, giving 0.87 tonnes of CO2."),
-    ("We cross-check the two front ends.", "The calculations shown in the browser are tested against the same results from the Python code."),
-], "This is the answer to: how do you know what you are doing is correct?")
-
-bills = bullet_slide("BILL READING", "Reading bills: it suggests, a person confirms", [
-    ("The task:", "a bill has dozens of numbers, such as kVA, charges and tax. Only one is the units consumed."),
-    ("The method:", "OCR for scans, then a logistic-regression model ranks every number on the page. We test on customers it has never seen."),
-    ("What works:", "11 of 11 digital PDF bills read correctly."),
-    ("What doesn't yet:", "only 8 of 29 scanned bills read correctly."),
-    ("How we handle that:", "the AI only proposes a value. Nothing is counted until a person has confirmed it."),
-    ("Privacy:", "personal details are removed from a bill before it is stored, and no raw bills are kept in our public code."),
-], "Say the weak number yourself before they find it.")
+results = new_slide("RESULTS", "What we achieved")
+table_slide(results, [["What we did", "Result"],
+    ["Built a dataset of India's grid emission factor", "All 23 CEA versions, 2,071 values, each traceable to its source cell"],
+    ["Measured how much the wording of the rule matters", "4.87% gap between two honest readings of 'latest' for FY2025-26"],
+    ["Tested that a filed report never changes", "Rebuilt byte for byte after factor revisions and back-dated corrections"],
+    ["Tested that a hidden edit is caught", "Chain breaks and names the exact entry, shown live in our demo"],
+    ["Read units consumed from electricity bills", "11 of 11 digital PDFs; 8 of 29 scans, so a person confirms every value"],
+    ["Ran a real published bill end to end", "1,215 kWh from a college's bill, giving 0.87 tonnes of CO2"],
+    ["Separated a factory's effort from the grid's", "In our sample factory, 75% of a 14.5% fall was its own, 25% was the grid"],
+    ["Automated testing", "384 tests, run on every change"]], [5.0, 7.45], 14, 1)
+note(results, "Pick three to say aloud: the dataset, the 4.87%, and that a filed report never changes. Leave the rest for questions.")
 
 bee = bullet_slide("FOR THE REGULATOR", "How this can help BEE", [
     ("Close the gap in the rule.", "Naming the CEA version to use for each compliance year would give every plant the same treatment."),
@@ -362,8 +362,8 @@ nxt = bullet_slide("NEXT STEPS", "What we do next, including the paper", [
 # old indexes: 0 title 1 outline 2 problem 3 timeline 4 system 5 pipeline 6 stack 7 db 8 verification 9 data/AI
 # 10 history 11 repro 12 bills 13 thanks
 by_title = {sh.text_frame.text: s for s in old for sh in s.shapes if sh.has_text_frame}
-final = [old[0], now, india, big, sig, wrong, fac, matter, already, fit, diff, how, deep, hist_fig,
-         live, calc, pack, repro, bills, bee, impact, old[13]]
+final = [old[0], now, india, sig, wrong, fac, matter, already, fit, solution, arch, deep,
+         diff, hist_fig, live, calc, results, bee, impact, old[13]]
 for s in old[11].shapes:
     if s.has_text_frame:
         for p in s.text_frame.paragraphs:
