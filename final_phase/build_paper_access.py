@@ -62,9 +62,7 @@ def pdf() -> Path:
     plain = re.sub(r",? and ", ", ", names)
     affil = re.search(r"\\IEEEauthorblockA\{([^\\]*)\\\\", tex)[1].strip()
     emails = re.sub(r"^\\texttt\{(.*)\}$", r"\1", re.search(r"\\newcommand\{\\authoremails\}\{(.*)\}\s*\n", tex)[1]).replace("\\{", "{").replace("\\}", "}")
-    head = (f"<div class=top><span>Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.</span>"
-            f"<span>Digital Object Identifier 10.1109/ACCESS.2026.DOI</span></div>"
-            f"<div class=head><h1>{html.escape(TITLE)}</h1><div class=authors><span class=n>{html.escape(plain)}</span></div>"
+    head = (f"<div class=head><h1>{html.escape(TITLE)}</h1><div class=authors><span class=n>{html.escape(plain)}</span></div>"
             f"<div class=aff>{html.escape(affil)} ({html.escape(emails)})</div>"
             f"<div class=corr>Corresponding author: Shreyas Kale (e-mail: shreyaskale.cd24@rvce.edu.in).</div></div>")
     # swap the preview's head for the Access head, and put the abstract and index terms in a full-width ruled block
@@ -96,8 +94,7 @@ def latex() -> Path:
     authors = ", ".join(f"\\uppercase{{{n}}}" for n in people[:-1]) + f", and \\uppercase{{{people[-1]}}}"
     title = re.search(r"\\title\{(.*)\}", t)[1]
     front_old = t[t.index("\\title{"):t.index("\\begin{abstract}")]
-    front_new = ("\\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}\n"
-                 "\\doi{10.1109/ACCESS.2026.DOI}\n\n"
+    front_new = ("\\history{}\n\\doi{}\n\n"
                  f"\\title{{{title}}}\n"
                  f"\\author{{{authors}}}\n"
                  "\\address{RV College of Engineering, Bengaluru, India (e-mail: \\authoremails{})}\n"

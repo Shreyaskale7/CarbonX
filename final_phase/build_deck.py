@@ -146,7 +146,7 @@ card(why, 7.1, 3.4, 5.75, 1.45, "The factor changes under you", "CEA revises the
 card(why, 7.1, 5.0, 5.75, 1.65, "The rule is open to readings", "BEE says 'latest' factor, not 'latest as of when'. Two honest readings can pass and fail the same plant.", 13.5)
 note(why, "CarbonX does not cut emissions itself. It protects the credibility of a claimed cut: traceable, reproducible, judged by a stated rule.")
 
-hist_fig = new_slide("NEW RESULT  1 of 2", "Who decides: the plant or the reading?")
+hist_fig = new_slide("KEY FINDING", "Who decides: the plant or the reading?")
 picture(hist_fig, "window_vs_share.png", 0.4, 1.35, w=7.4)
 card(hist_fig, 8.1, 1.4, 4.8, 1.75, "The idea",
      "Treat each reading of BEE's rule as a possible world. If a plant passes in every world, the pass is certain. Same for a fail.", 13)
@@ -159,8 +159,8 @@ textbox(hist_fig, 0.45, 5.55, 7.3, 1.1,
         "30% (2.19 points) is an upper-end illustration; disclosures are company-wide, not the CCTS target basis.", 11.5, False, INK, italic=True)
 note(hist_fig, "Imielinski and Lipski (1984) call this a certain answer. We make no claim of novelty beyond applying it here. Assumes the real reduction is uniform across fuel and electricity.")
 
-live = new_slide("NEW RESULT  2 of 2", "The same result, in the console")
-picture(live, "c_matters.png", 0.45, 1.3, w=8.1)
+live = new_slide("THE PRODUCT", "A verifier sees it in one screen")
+picture(live, "light/c_matters.png", 0.45, 1.3, w=8.1)
 card(live, 8.85, 1.35, 4.05, 1.5, "Slide the plant's real cut", "The bar shows fail-for-sure, the reading decides, pass-for-sure. The table shows each reading's verdict.", 12.5)
 card(live, 8.85, 3.0, 4.05, 1.5, "Every percentage is qualified", "The banner says each figure applies to the Scope 2 share of the target basis, never the total.", 12.5)
 card(live, 8.85, 4.65, 4.05, 1.95, "Offline and exact", "One HTML file, no network. The page's arithmetic is checked against the Python code in a test.", 12.5)
@@ -272,12 +272,76 @@ bullets(tb2.text_frame, [
 card(nxt, 0.45, 5.0, 12.45, 1.6, "What we will show live",
      "1. The offline console: slide the plant's real cut and watch the verdict change.  2. Run verify_pack.py on the sample evidence pack, then change one byte and run it again.  3. Open an old saved report and rebuild it identically after a factor revision.", 13.5)
 
+# ---- the pitch: size, importance, difference, BEE, rollout
+big = new_slide("THE PROBLEM", "How big is this problem?")
+stat(big, 0.45, 1.4, 4.0, "~740", "industrial entities notified under CCTS")
+stat(big, 4.67, 1.4, 4.0, "700+ Mt", "CO2e covered by the scheme")
+stat(big, 8.89, 1.4, 4.0, "9 sectors", "cement, steel, aluminium, refining, fertiliser and more")
+stat(big, 0.45, 3.15, 4.0, "2x", "penalty for a plant that misses its target")
+stat(big, 4.67, 3.15, 4.0, "23 versions", "of India's official grid emission factor data since 2006")
+stat(big, 8.89, 3.15, 4.0, "4.87%", "gap between two honest readings of the word 'latest'")
+card(big, 0.45, 4.95, 12.45, 1.7, "Why this is important now",
+     "India is turning carbon into money. Every one of these plants has to report a number, a verifier has to sign off on it, and credits or penalties follow from it. If that number cannot be proved, or changes when a spreadsheet is updated, both the payout and the trust in the market are at risk.", 14.5)
+note(big, "Open with scale. This is not an academic problem: every notified plant has to produce this number, and money moves on it.")
+
+matter = new_slide("WHY IT MATTERS", "Same plant, three different answers")
+picture(matter, "report/three_readings.png", 1.55, 1.25, w=10.2)
+textbox(matter, 0.6, 5.8, 12.1, 0.9, "A plant that did nothing can look like it cut its electricity emissions by 7%. A plant that worked hard can look like it did nothing. Today the choice can be made silently, inside a spreadsheet. (Percentages apply to the Scope 2, grid electricity, part.)", 14.5, True, INK, PP_ALIGN.CENTER)
+note(matter, "This is the slide to slow down on. Same plant, same electricity. Only the factor the verifier picks has changed.")
+
+diff = new_slide("WHAT IS DIFFERENT", "What exists today, and what we do differently")
+grid = [["", "Spreadsheets and email", "Commercial carbon software", "CarbonX"],
+        ["Calculates emissions", "Yes", "Yes", "Yes"],
+        ["Links a figure to its bill", "By hand", "Often yes", "Yes, with a fingerprint"],
+        ["Built around India's CEA factor history", "No", "Not typically the focus", "Yes: 23 versions, cell by cell"],
+        ["Rebuild an old report after CEA revises", "Usually not", "Varies, hard to check", "Yes, identical to the byte, tested"],
+        ["Shows when the rule decides pass or fail", "No", "Not that we found", "Yes, computed exactly"],
+        ["Outsider can check without the tool", "No", "Usually needs the platform", "Yes, one zip and one script"],
+        ["Cost and openness", "Cheap, unreliable", "Paid, closed", "Free prototype, public code"]]
+tbl = diff.shapes.add_table(len(grid), 4, Inches(0.45), Inches(1.35), Inches(12.45), Inches(4.6)).table
+for j, w_ in enumerate([3.55, 2.75, 3.0, 3.15]):
+    tbl.columns[j].width = Inches(w_)
+for i, row_ in enumerate(grid):
+    for j, v in enumerate(row_):
+        c = tbl.cell(i, j)
+        c.fill.solid()
+        c.fill.fore_color.rgb = NAVY if i == 0 else (CARD if j == 3 else RGBColor(255, 255, 255))
+        p_ = c.text_frame.paragraphs[0]
+        c.text_frame.word_wrap = True
+        run(p_, v, 13, i == 0 or j in (0, 3), RGBColor(255, 255, 255) if i == 0 else (RED if j == 3 else NAVY))
+textbox(diff, 0.45, 6.1, 12.45, 0.6, "We do not claim carbon software is new. Our difference is India-specific factor history, proven reproducibility, and making the rule's ambiguity visible.", 13, False, INK, PP_ALIGN.CENTER, italic=True)
+note(diff, "If asked 'platforms already exist': agree. Then give the three differences in the bottom line.")
+
+how = new_slide("OUR SOLUTION", "How CarbonX works, in six steps")
+picture(how, "report/overview.png", 1.3, 1.3, w=10.75)
+note(how, "Keep this to 30 seconds. Collect, fingerprint, choose the factor, calculate, lock, share.")
+
+bee = new_slide("FOR THE REGULATOR", "How this can help BEE")
+card(bee, 0.45, 1.35, 6.15, 1.6, "1. Close the gap in the rule", "Show BEE, with numbers, what 'latest' leaves open. One added line naming the factor version would give every plant the same treatment.", 13.5)
+card(bee, 6.75, 1.35, 6.15, 1.6, "2. Test a rule before notifying it", "Run a proposed wording against CEA's real history and see how many percentage points it moves outcomes, before industry is bound by it.", 13.5)
+card(bee, 0.45, 3.1, 6.15, 1.6, "3. One standard submission format", "Plants submit an evidence pack: report, Form I and Form A drafts, factor versions and fingerprints, all in one checkable file.", 13.5)
+card(bee, 6.75, 3.1, 6.15, 1.6, "4. Faster, more consistent verification", "Accredited agencies check integrity in seconds and spend their time on the risky lines, using the same method across agencies.", 13.5)
+card(bee, 0.45, 4.85, 6.15, 1.8, "5. Settle disputes years later", "If a credit is questioned in 2029, the 2026 report can be rebuilt exactly as filed, with the factor that was in force then.", 13.5)
+card(bee, 6.75, 4.85, 6.15, 1.8, "6. Protect trust in the credits", "Buyers on the exchanges pay for a tonne that someone claims was saved. Traceable numbers make that claim harder to fake or quietly revise.", 13.5)
+note(bee, "These are proposals for how BEE could use it. We are not affiliated with BEE and the tool is not accredited. Say so if asked.")
+
+roll = new_slide("REAL-WORLD ROLLOUT", "How we take this into industry")
+phases = [("Phase 1", "Now", ["Working prototype", "Free public bills calculator, live", "Show it to verifiers and mentors"]),
+          ("Phase 2", "0 to 6 months", ["Pilot with 1 plant and 1 accredited verifier", "Run it beside their spreadsheet", "Measure hours saved and errors caught"]),
+          ("Phase 3", "6 to 18 months", ["One sector cluster, 10 to 20 plants", "Load notified targets", "Connect to plant ERP and meter exports"]),
+          ("Phase 4", "18 months +", ["Offer to verification agencies as their workbench", "Propose the evidence pack to BEE as a submission format", "Extend to more sectors"])]
+for k, (a, b, lines) in enumerate(phases):
+    card(roll, 0.45 + k * 3.14, 1.35, 3.02, 3.55, f"{a}  |  {b}", lines, 13, 14)
+card(roll, 0.45, 5.05, 6.15, 1.6, "Who pays", "Free calculator for colleges and small units. Subscription for obligated plants. Per-seat licence for verification agencies.", 13)
+card(roll, 6.75, 5.05, 6.15, 1.6, "Why a plant would say yes", "A missed target costs twice. Preparing evidence through the year is far cheaper than rebuilding it in the last month before filing.", 13)
+note(roll, "This is our plan. Phase 1 is done; phases 2 to 4 are proposed and no pilot has been signed yet.")
+
 # ---- order -------------------------------------------------------------------------------------------------
 # old indexes: 0 title 1 outline 2 problem 3 timeline 4 system 5 pipeline 6 stack 7 db 8 verification 9 data/AI
 # 10 history 11 repro 12 bills 13 thanks
 by_title = {sh.text_frame.text: s for s in old for sh in s.shapes if sh.has_text_frame}
-final = [old[0], why, old[2], old[4], old[5], old[7], old[8], old[9], old[10],
-         hist_fig, live, calc, pack, old[11], bills, wrong, limits, impact, nxt, old[13]]
+final = [old[0], big, why, matter, diff, how, hist_fig, bee, roll, impact,
+         live, calc, pack, old[11], bills, limits, nxt, old[13]]
 for s in old[11].shapes:
     if s.has_text_frame:
         for p in s.text_frame.paragraphs:
