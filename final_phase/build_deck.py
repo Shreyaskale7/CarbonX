@@ -274,7 +274,7 @@ card(nxt, 0.45, 5.0, 12.45, 1.6, "What we will show live",
 
 # ---- the pitch: size, importance, difference, BEE, rollout
 big = new_slide("THE PROBLEM", "How big is this problem?")
-stat(big, 0.45, 1.4, 4.0, "~740", "industrial entities notified under CCTS")
+stat(big, 0.45, 1.4, 4.0, "~490", "industrial units with targets today; ~740 once all 9 sectors are in")
 stat(big, 4.67, 1.4, 4.0, "700+ Mt", "CO2e covered by the scheme")
 stat(big, 8.89, 1.4, 4.0, "9 sectors", "cement, steel, aluminium, refining, fertiliser and more")
 stat(big, 0.45, 3.15, 4.0, "2x", "penalty for a plant that misses its target")
@@ -336,12 +336,62 @@ card(roll, 0.45, 5.05, 6.15, 1.6, "Who pays", "Free calculator for colleges and 
 card(roll, 6.75, 5.05, 6.15, 1.6, "Why a plant would say yes", "A missed target costs twice. Preparing evidence through the year is far cheaper than rebuilding it in the last month before filing.", 13)
 note(roll, "This is our plan. Phase 1 is done; phases 2 to 4 are proposed and no pilot has been signed yet.")
 
+# ---- panel points: why now, why the factor moves, where we fit, technical depth
+now = new_slide("WHY NOW", "Carbon now has a price")
+stat(now, 0.45, 1.35, 4.0, "~29%", "of global emissions are under a carbon price")
+stat(now, 4.67, 1.35, 4.0, "87", "carbon pricing policies worldwide")
+stat(now, 8.89, 1.35, 4.0, "$107 bn", "government revenue from carbon pricing in 2025")
+steps_ = [("Late 2022", "Energy Conservation Act amended: legal basis"), ("June 2023", "Carbon Credit Trading Scheme notified"),
+          ("Oct 2025", "Emission targets for the first sectors"), ("Jan 2026", "208 more industries: ~490 units in total")]
+for k, (a_, b_) in enumerate(steps_):
+    card(now, 0.45 + k * 3.14, 3.1, 3.02, 1.65, a_, b_, 13, 16)
+card(now, 0.45, 4.9, 12.45, 1.4, "The shift", "Cutting carbon used to be largely voluntary. Now a tonne saved can become a certificate that is sold. The moment carbon becomes money, accountability becomes critical: measure it wrongly and the wrong company gets rewarded.", 14)
+textbox(now, 0.45, 6.33, 12.45, 0.35, "Sources: World Bank, State and Trends of Carbon Pricing 2026; PIB, Government of India (January 2026); ICAP.", 10.5, False, INK, PP_ALIGN.CENTER, italic=True)
+note(now, "Say: Until recently, cutting carbon was largely a voluntary effort. Now India has its own carbon credit trading scheme, and a tonne saved can be sold. The moment carbon becomes money, the number has to be provable. (Say 'largely' voluntary: the PAT scheme already had compulsory energy-efficiency targets.)")
+
+fac = new_slide("THE ROOT CAUSE", "Why does the emission factor change at all?")
+card(fac, 0.45, 1.35, 12.45, 1.15, "Emission factor  =  total CO2 from India's power plants  ÷  total electricity they produced", "If either number changes, the factor changes.", 14, 17)
+card(fac, 0.45, 2.7, 6.15, 2.45, "1. A new year: the energy mix changes", ["More solar and wind  →  factor goes down", "Bad monsoon, less hydro, more coal  →  factor goes up", "CEA calculates a new factor every year"], 14.5, 16)
+card(fac, 6.75, 2.7, 6.15, 2.45, "2. A past year: CEA revises it", ["Plant data arrives late or is corrected", "CEA changes its method", "Real example: FY2023-24 was published as 0.7275, later revised to 0.7272"], 14.5, 16)
+card(fac, 0.45, 5.35, 12.45, 1.3, "What that does to a factory using 1,00,000 MWh, with no change at all", "At 0.7275: 72,750 tonnes of CO2.   At 0.6751 (FY2025-26): 67,510 tonnes.   5,240 tonnes 'reduced' without the factory doing anything.", 14.5, 15)
+note(fac, "Say: The factor changes for two reasons. The energy mix changes every year, and CEA revises past years. Neither has anything to do with the factory, but both change the factory's carbon number. If asked whether CEA is wrong: no, revising is correct. The problem is software that overwrites the old value.")
+
+fit = new_slide("WHERE WE FIT", "Where CarbonX fits in the system")
+chain_ = ["Factory measures and reports", "Accredited verifier checks it", "BEE reviews, can order a re-check", "Credit certificate is issued", "Certificate is traded"]
+help_ = ["Calculate, attach the bill, lock the factor version", "Trace every number, catch any edit", "Rebuild the report exactly as filed, even years later", "We do not issue credits", "We do not trade"]
+for k, (a_, b_) in enumerate(zip(chain_, help_)):
+    sh_ = card(fit, 0.45 + k * 2.52, 1.45, 2.4, 1.75, f"{k + 1}", a_, 13.5, 20)
+    card(fit, 0.45 + k * 2.52, 3.4, 2.4, 1.85, "CarbonX" if k < 3 else "Not us", b_, 12.5, 14)
+card(fit, 0.45, 5.45, 12.45, 1.2, "In one line", "We don't replace anyone. CarbonX is the evidence layer between the factory and the verifier, like the books and receipts behind an income tax audit.", 15)
+note(fit, "Say: Three points of contact. Before filing, the factory uses us to calculate and attach proof. During verification, the verifier uses us to trace and check. After certification, if a credit is questioned, BEE can rebuild what was filed.")
+
+deep = new_slide("TECHNICAL DEPTH", "More than a calculator: same answer in 2030")
+grid_ = [["What could go wrong", "What we built", "Technique", "Subject"],
+         ["New factor overwrites the old one", "Keep both, with the date we learned each", "Bitemporal database", "DBMS"],
+         ["An old report picks up the new factor", "Every calculation is locked to the factor row it used", "Factor pinning, exact arithmetic", "DBMS"],
+         ["Someone edits an old reading", "Each log entry carries the previous one's fingerprint", "SHA-256 hash chain", "DBMS"],
+         ["kWh multiplied by a per-litre factor", "Refused before any number is produced", "Dimensional type checker", "ToC"],
+         ["One credit used twice", "A used credit has no path back", "Finite automaton", "ToC"],
+         ["Units typed wrongly from a bill", "Model suggests the value, a person confirms", "OCR + ranking model, held-out testing", "AI/ML"],
+         ["Works in the demo, fails in an odd case", "Random edits and revisions, then compare byte for byte", "Property-based testing, 384 tests", "All"]]
+tb_ = deep.shapes.add_table(len(grid_), 4, Inches(0.45), Inches(1.35), Inches(12.45), Inches(5.25)).table
+for j, w_ in enumerate([3.45, 4.35, 3.45, 1.2]):
+    tb_.columns[j].width = Inches(w_)
+for i, row_ in enumerate(grid_):
+    for j, v in enumerate(row_):
+        c = tb_.cell(i, j)
+        c.fill.solid()
+        c.fill.fore_color.rgb = NAVY if i == 0 else (CARD if j == 2 else RGBColor(255, 255, 255))
+        c.text_frame.word_wrap = True
+        run(c.text_frame.paragraphs[0], v, 12.5, i == 0 or j == 2, RGBColor(255, 255, 255) if i == 0 else (RED if j == 2 else NAVY))
+note(deep, "Say: The calculation is one line. The hard question is whether you get the same answer five years later, after the government has changed its data. A calculator tells you the answer today. We guarantee the same answer in 2030. Decide beforehand who answers DBMS, AI and ToC questions.")
+
 # ---- order -------------------------------------------------------------------------------------------------
 # old indexes: 0 title 1 outline 2 problem 3 timeline 4 system 5 pipeline 6 stack 7 db 8 verification 9 data/AI
 # 10 history 11 repro 12 bills 13 thanks
 by_title = {sh.text_frame.text: s for s in old for sh in s.shapes if sh.has_text_frame}
-final = [old[0], big, why, matter, diff, how, hist_fig, bee, roll, impact,
-         live, calc, pack, old[11], bills, limits, nxt, old[13]]
+final = [old[0], now, big, fac, matter, fit, diff, how, deep, hist_fig,
+         live, calc, pack, old[11], bills, bee, roll, impact, limits, nxt, old[13]]
 for s in old[11].shapes:
     if s.has_text_frame:
         for p in s.text_frame.paragraphs:
