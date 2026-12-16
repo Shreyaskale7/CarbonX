@@ -23,7 +23,7 @@ TITLE = re.search(r"\\title\{(.*)\}", tex)[1]
 
 ACCESS_CSS = """
 @page { size: Letter; margin: 0.7in 0.6in 0.8in; }
-body { font: 9.4pt/1.17 'Times New Roman', Times, serif; margin: 0; text-align: justify; hyphens: auto; }
+body { font: 9.2pt/1.13 'Times New Roman', Times, serif; margin: 0; text-align: justify; hyphens: auto; }
 .top { font: 7.5pt Arial, sans-serif; color: #1a4f8b; border-bottom: 2px solid #1a4f8b; padding-bottom: 3px; margin-bottom: 14px; display: flex; justify-content: space-between; }
 .head { column-span: all; margin-bottom: 8px; }
 h1 { font: bold 22pt/1.12 Arial, Helvetica, sans-serif; margin: 6px 0 10px; text-align: left; }
@@ -38,7 +38,7 @@ h2 { font: bold 9.4pt Arial, Helvetica, sans-serif; text-align: center; text-tra
 h3 { font: bold italic 9.4pt 'Times New Roman', serif; margin: 6px 0 2px; }
 p { margin: 0 0 4px; }
 figure, .tbl { margin: 6px 0; break-inside: avoid; text-align: center; }
-figure img { width: 100%; }
+figure img { width: 90%; }
 figcaption, .tcap { font-size: 8pt; text-align: justify; margin-top: 2px; }
 .tcap { text-align: center; margin-bottom: 3px; text-transform: uppercase; }
 table { border-collapse: collapse; width: 100%; font-size: 7.6pt; margin: 0 auto; }
@@ -50,7 +50,7 @@ tr:last-child td { border-bottom: 2px solid #000; }
 code { font: 8pt 'Cascadia Mono', Consolas, monospace; }
 .v { color: #c00; font-weight: bold; }
 ul { margin: 0 0 4px 14px; padding: 0; } li { margin: 0; }
-.refs { font-size: 8pt; } .refs p { margin: 0 0 2px 14px; text-indent: -14px; overflow-wrap: anywhere; } .refs code { overflow-wrap: anywhere; }
+.refs { font-size: 7.5pt; line-height: 1.08; } .refs p { margin: 0 0 1px 14px; text-indent: -14px; overflow-wrap: anywhere; } .refs code { overflow-wrap: anywhere; }
 h2, h3 { break-after: avoid; }
 """
 

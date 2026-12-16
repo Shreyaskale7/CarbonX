@@ -1,7 +1,7 @@
 """The poster, made by filling a college reference poster (.pptx) with CarbonX's content.
 
     python final_phase/build_poster_rvce.py <reference_poster.pptx>
-      -> final_phase/out/CarbonX_EL_Final_Poster.pptx, .pdf, .png   (needs PowerPoint)
+      -> final_phase/out/CarbonX_EL_Poster_Classic.pptx, .pdf, .png   (needs PowerPoint)
 
 The frame, logo, yellow section bars and fonts are the reference's. Shapes are addressed by their index in that file.
 """
@@ -106,10 +106,10 @@ for r in s[2].text_frame.paragraphs[0].runs:
 set_text(s[3].text_frame, ["Sushma Bhandari | Ishita Rawal | Yash Bhalotia | Shreyas Kale",
                            "1RV24CS293 | 1RV24CS106 | 1RV24CI142 | 1RV24CD049"], 16)
 set_text(s[29].text_frame, ["Cluster: CSE"], 20)
-set_text(s[25].text_frame, ["India's Carbon Credit Trading Scheme sets emission-intensity targets for industrial plants. Calculating emissions is easy; proving them is not. "
-                            "CarbonX is a research prototype that links every reported figure to its source document and emission-factor version, and rebuilds any past report exactly."], 16)
-set_text(s[27].text_frame, ["Evidence for one reported number is spread over bills, spreadsheets and email, and CEA revises the grid emission factor every year. "
-                            "BEE's rule says to use the \"latest\" factor without saying as of when, so the same plant can pass or fail depending on the reading."], 20)
+set_text(s[25].text_frame, [("India's Carbon Credit Trading Scheme sets emission-intensity targets for industrial plants. Calculating emissions is easy; proving them is not. "
+                            "CarbonX is a research prototype that links every reported figure to its source document and emission-factor version, and rebuilds any past report exactly.")], 16)
+set_text(s[27].text_frame, [("Evidence for one reported number is spread over bills, spreadsheets and email, and CEA revises the grid emission factor every year. "
+                            "BEE's rule says to use the \"latest\" factor without saying as of when, so the same plant can pass or fail depending on the reading.")], 20)
 objectives = next(tf for tf in frames(slide.shapes) if "Minimize expensive" in tf.text)
 set_text(objectives, ["Build an open registry of India's grid emission factor history.",
                       "Make every past report reproducible after factors change.",
@@ -117,8 +117,8 @@ set_text(objectives, ["Build an open registry of India's grid emission factor hi
                       "Block calculations with wrong units.",
                       "Measure when the factor reading decides pass or fail.",
                       "Give plants a free calculator for their own bills."], 19)
-set_text(s[34].text_frame, ["The two readings of \"latest\" differ by 4.87% in the factor. At the Scope 2 shares disclosed by seven companies (1% to 19.3%), "
-                            "the range of real performance in which the reading alone decides a 1% target is 0.07 to 1.39 points. Naming the factor version in the rule would close it."], 19)
+set_text(s[34].text_frame, [("The two readings of \"latest\" differ by 4.87% in the factor. At the Scope 2 shares disclosed by seven companies (1% to 19.3%), "
+                            "the range of real performance in which the reading alone decides a 1% target is 0.07 to 1.39 points. Naming the factor version in the rule would close it.")], 19)
 set_text(s[33].text_frame, ["Working ledger on PostgreSQL 16; 384 automated tests pass.",
                             "Open record of 23 CEA database versions.",
                             "Research paper in IEEE format.",
@@ -134,7 +134,7 @@ put_picture(slide, s[39], ASSETS / "window_vs_share.png")
 put_picture(slide, s[40], ASSETS / "calc_split.png")
 
 OUT.mkdir(exist_ok=True)
-target = OUT / "CarbonX_EL_Final_Poster.pptx"
+target = OUT / "CarbonX_EL_Poster_Classic.pptx"
 prs.save(target)
 
 app = win32com.client.Dispatch("PowerPoint.Application")

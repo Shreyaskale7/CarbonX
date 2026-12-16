@@ -19,10 +19,10 @@ ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII
 
 CSS = """
 @page { size: Letter; margin: 0.75in 0.625in 0.9in; }
-body { font: 9.6pt/1.18 'Times New Roman', Times, serif; margin: 0; text-align: justify; hyphens: auto; }
+body { font: 9.15pt/1.12 'Times New Roman', Times, serif; margin: 0; text-align: justify; hyphens: auto; }
 .banner { font: 7.5pt sans-serif; color: #a00; border: 1px solid #a00; padding: 2px 6px; margin-bottom: 8px; text-align: center; }
 .head { column-span: all; text-align: center; margin-bottom: 8px; }
-h1 { font-size: 20pt; line-height: 1.12; margin: 6px 0 8px; font-weight: normal; }
+h1 { font-size: 18pt; line-height: 1.12; margin: 6px 0 8px; font-weight: normal; }
 .authors { font-size: 10pt; }
 .cols { column-count: 2; column-gap: 0.25in; }
 h2 { font-size: 9.6pt; text-align: center; text-transform: uppercase; font-weight: normal; margin: 9px 0 3px; }
@@ -31,7 +31,7 @@ p { margin: 0 0 4px; text-indent: 0; }
 .abs { font-weight: bold; font-size: 9pt; }
 .kw { font-weight: bold; font-style: italic; font-size: 9pt; }
 figure, .tbl { margin: 6px 0; break-inside: avoid; text-align: center; }
-figure img { width: 100%; }
+figure img { width: 86%; }
 figcaption, .tcap { font-size: 8pt; text-align: justify; margin-top: 2px; }
 .tcap { text-align: center; margin-bottom: 3px; text-transform: uppercase; }
 table { border-collapse: collapse; width: 100%; font-size: 7.6pt; margin: 0 auto; }
@@ -43,7 +43,7 @@ tr:last-child td { border-bottom: 2px solid #000; }
 code { font: 8pt 'Cascadia Mono', Consolas, monospace; }
 .v { color: #c00; font-weight: bold; }
 ul { margin: 0 0 4px 14px; padding: 0; } li { margin: 0; }
-.refs { font-size: 8pt; } .refs p { margin: 0 0 2px 14px; text-indent: -14px; overflow-wrap: anywhere; } .refs code { overflow-wrap: anywhere; }
+.refs { font-size: 7.4pt; line-height: 1.06; } .refs p { margin: 0 0 1px 14px; text-indent: -14px; overflow-wrap: anywhere; } .refs code { overflow-wrap: anywhere; }
 h2, h3 { break-after: avoid; }
 """
 EQ = ("<math display='block'><mfrac><mrow><mi>&Delta;</mi><mi mathvariant='normal'>GEI</mi></mrow>"
