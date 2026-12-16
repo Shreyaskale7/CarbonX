@@ -20,6 +20,15 @@ try:
     for r in range(2, tbl.Rows.Count + 1):
         topic = re.sub(r"[\r\x07]", "", tbl.Cell(r, 2).Range.Text).strip()
         tbl.Cell(r, 3).Range.Text = str(pages.get(topic, "?"))
+    figs = {}
+    for para in d.Paragraphs:
+        m = re.match("Figure (\\d+) \u2013", para.Range.Text)
+        if m:
+            figs[m.group(1)] = para.Range.Information(3)
+    lof = d.Tables(5)
+    for r in range(2, lof.Rows.Count + 1):
+        n = re.sub(r"[\r\x07]", "", lof.Cell(r, 1).Range.Text).strip()
+        lof.Cell(r, 3).Range.Text = str(figs.get(n, "?"))
     d.Save()
     d.ExportAsFixedFormat(src.replace(".docx", ".pdf"), 17)
     print("pages", d.ComputeStatistics(2), pages)
