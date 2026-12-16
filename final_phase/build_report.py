@@ -29,7 +29,6 @@ def sh(*a: str) -> str:
 
 COMMITS = sh("git", "rev-list", "--count", "HEAD")
 TEST_FILES = len(list((ROOT / "tests").glob("test_*.py")))
-MIGRATIONS = len([p for p in (ROOT / "db" / "migrations").rglob("*.py") if p.name[:1].isdigit()])
 LOC = sum(len(p.read_text(encoding="utf-8", errors="ignore").splitlines()) for p in (ROOT / "src").rglob("*.py"))
 
 doc = Document()
@@ -202,7 +201,7 @@ TOC_ROWS = ["Introduction", "Problem Definition", "Objectives", "Methodology", "
 table([["Sr. No", "Topic", "Page No"]] + [[str(i + 1), t, ""] for i, t in enumerate(TOC_ROWS)], [2, 11, 3], size=10, align_center=False)
 
 cover("List of Figures", 16, before=2, after=4.5)
-FIG_TITLES = ["Layered architecture of CarbonX.", "A restated emission factor on the two timelines.", "Entity-relationship diagram: organisations, facilities, evidence and activity.", "Entity-relationship diagram: factors, calculations, reports and credits.", "Data flow from source document to evidence pack.", "Steps performed by the hash-chained audit trigger.", "Deterministic finite automaton for the credit life-cycle.", "Change in a plant's total emissions from a factor choice alone, by Scope 2 share. The dashed line is the 5% threshold.", "Size of the year-on-year changes in CEA's grid emission factor.", "Real reduction needed to meet a 1% target under the three readings, by Scope 2 share. Company-wide disclosures of seven firms (about 1% to 19%) are shown for scale; they are not the CCTS target basis.", "The console's 'How much it matters' view: the bar shows plant fails under every reading, the reading decides, or plant passes under every reading.", "The console's 'Every figure' view, listing each reported figure with its source.", "Home screen of the verifier's console.", "The console's plain-language starting page.", "Home page of the public bills calculator.", "Emissions per financial year, with the CEA version and source cell of each factor (synthetic example data).", "A reduction split into the part from the user's own energy use and the part from the grid factor (synthetic example data).", "How far the figure moves under a different factor version or reading.", "The console's factor-history view.", "The console's view of the drafted BEE forms."]
+FIG_TITLES = [m.group(1) for m in re.finditer(r'^figure\(.*?, [\d.]+, "((?:[^"\\]|\\.)*)"\)$', pathlib.Path(__file__).read_text(encoding="utf-8"), re.MULTILINE)]
 table([["Fig. No", "Figure", "Page No"]] + [[str(i + 1), c.split(":")[0].split(". ")[0].rstrip("."), ""] for i, c in enumerate(FIG_TITLES)], [2, 13, 2], size=10)
 
 # ---------------------------------------------------------------- 1 introduction
@@ -226,10 +225,10 @@ para("The scheme moves India from an energy-efficiency regime to a carbon-intens
 para("The calculation is elementary. Electricity in MWh is multiplied by the grid emission factor in tCO2 per MWh, each fuel is multiplied by its own factor, the products are added and the total is divided by production. What makes the problem difficult is time. The Central Electricity Authority publishes a new version of its CO2 Baseline Database every year, later versions sometimes restate earlier years, meter readings are corrected after the fact, and a report filed today may be examined two years later by someone who was not present when it was made.")
 h2("1.2 Scope of the Project")
 para("CarbonX covers the full path from a source document to a defensible emission figure: evidence capture, activity records, factor selection, unit-checked calculation, report generation and reconstruction, materiality assessment, uncertainty, audit sampling and export. It deliberately does not trade credits, does not cover Scope 3, does not use a blockchain and does not connect to the live registry. Trading under CCTS takes place on the power exchanges, and verification is performed by a BEE-accredited agency; CarbonX supports that work and does not replace either.")
-para("The project is graded under three courses, and each contributes a distinct part of the system: Database Management Systems (bitemporal ledger, constraints and triggers), Artificial Intelligence and Machine Learning (bill reading, uncertainty and sampling) and Theory of Computation (typed calculation language and credit life-cycle automaton). It addresses Sustainable Development Goal 13, Climate Action.")
+para("The project addresses Sustainable Development Goal 13, Climate Action. It combines three kinds of work in one product: careful record keeping, so that no past figure is lost; machine learning, so that values can be read from electricity bills; and exact, checkable calculation, so that the same inputs always give the same answer.")
 h2("1.3 System at a Glance")
-para("Figure 1 shows the system in four layers. The guiding rule is that a guarantee is placed in the lowest layer able to enforce it: protection of history lives in database triggers, rules about overlapping periods live in database constraints, and only presentation logic lives in the web pages. An error in the application therefore cannot silently rewrite a past record.")
-figure(FIG / "architecture.png", 16.5, "Layered architecture of CarbonX.")
+para("The flowchart below shows the whole system in six steps. Documents are collected and fingerprinted, the correct version of the emission factor is chosen and named, the figure is calculated with its units checked, the report is locked with its own fingerprint, and finally everything is packaged so that someone outside the company can check it.")
+figure(FIG / "overview.png", 16, "How CarbonX works, from a bill to a checkable report")
 
 # ---------------------------------------------------------------- 2 problem
 h1("2. Problem Definition")
@@ -243,8 +242,16 @@ bullets([
 ])
 h2("2.1 An Illustration")
 para("Consider a plant whose fuel use, electricity use and production are exactly the same in FY2023-24 and in FY2025-26. Nothing physical has changed. If the verifier applies the baseline year's grid factor (0.7275 tCO2/MWh), the electricity emissions are unchanged. If the verifier applies the factor that was 'latest' when reports were due (0.7097), they appear to have fallen by 2.45%. If the verifier applies the factor published for FY2025-26 itself (0.6751), they appear to have fallen by 7.20%. The same plant, with the same operations, can therefore look as if it has made no progress, some progress or substantial progress. A system that applies one of these silently has made a regulatory decision inside its code.")
+figure(FIG / "three_readings.png", 15.5, "One plant, three readings of the grid factor rule, three different results")
 h2("2.2 Gap in Existing Practice")
 para("Carbon accounting platforms exist, and evidence lineage is a standard feature of enterprise tools. The GHG Protocol already requires base-year recalculation when emission factors are updated, and SBTi uses a 5% change as its significance threshold. What we did not find in a form a student or a verifier could use directly was: a machine-readable record of how India's own grid factor has been published and restated, a tested guarantee that an old report still rebuilds identically after such revisions, and a statement of how large the effect is for a plant with a given electricity share. These three gaps define the project.")
+h2("2.3 Who is Affected")
+bullets([
+    ("The obligated company,", "which needs to show that its reduction is real in order to earn credits, and to avoid paying for a shortfall that is only an effect of the factor used."),
+    ("The accredited verifier,", "who has limited time on site and must be able to trace any reported number to its source quickly."),
+    ("The regulator,", "whose market depends on comparable figures. If two verifiers can reach different outcomes for identical plants, confidence in the certificates falls."),
+    ("Smaller organisations,", "such as colleges, hospitals and small factories, which have electricity bills but no carbon team and no paid software."),
+])
 h2("Research questions")
 table([["RQ", "Question"],
        ["RQ1 Materiality", "At what Scope 2 share of total emissions does a grid-factor revision alone cross the 5% rebaselining threshold used by the GHG Protocol and SBTi?"],
@@ -259,7 +266,7 @@ para("The main objective is to produce the report BEE asks for, with proof behin
 bullets([
     "To build an open, machine-readable registry of India's grid emission factor history in which no value is ever overwritten.",
     "To guarantee that any report generated at a given time can be rebuilt byte for byte later, whatever factors were revised in between.",
-    "To make the audit trail hold at the database layer, so it stays intact even when the application is wrong.",
+    "To keep a tamper-evident change log, so that any hidden edit to past records can be detected.",
     "To reject dimensionally wrong calculations before any number is produced.",
     "To measure, per Scope 2 share, how much factor revision alone moves a plant's total, and how large the pass-or-fail window left by competing readings is.",
     "To read electricity bills into structured data with honest, held-out measurements.",
@@ -268,9 +275,9 @@ bullets([
 
 h2("3.1 Expected Outcomes")
 table([["Objective", "Deliverable", "Acceptance test"],
-       ["Factor registry", "23 versions of the CEA database in one schema", "Every value traceable to a file and a spreadsheet cell"],
-       ["Reproducibility", "Report engine with AS OF rebuild", "Random sequences of edits and revisions never change an old report"],
-       ["Audit trail", "Trigger-maintained hash chain", "A direct edit of a logged event is detected"],
+       ["Factor registry", "23 versions of CEA's data in one registry", "Every value traceable to a file and a spreadsheet cell"],
+       ["Reproducibility", "Report engine that can rebuild any past report", "Random sequences of edits and revisions never change an old report"],
+       ["Audit trail", "Hash-chained change log", "A direct edit of a logged event is detected"],
        ["Unit safety", "Typed calculation language", "kWh x kgCO2e/litre declared as kgCO2e is refused"],
        ["Materiality and ambiguity", "Sensitivity curve and pass/fail window", "Formula agrees with trying every reading one by one"],
        ["Bill reading", "Extraction pipeline with review queue", "Held-out evaluation; no value counted before a person confirms it"],
@@ -280,63 +287,42 @@ para("SDG 13 calls for urgent action to combat climate change, and target 13.2 a
 
 # ---------------------------------------------------------------- 4 methodology
 h1("4. Methodology")
-h2("4.1 Factor registry (data collection)")
-para("The 23 CEA CO2 Baseline Database workbooks (2006 to 2026, 2,071 values) are parsed by one program. Each CEA row name is mapped by hand to a series, "
-     "and a name with no mapping stops the run. Every value is stored with its file checksum and source cell, so any number can be traced to the sheet it came from.")
-rich([("Tools used: ", True), ("Python, openpyxl, PostgreSQL 16.", False)])
-h2("4.2 Bitemporal storage and factor policies")
-para("Each factor has two timelines: the period it applies to, and when the database learned it. A revision adds a new row and closes the old one, "
-     "so a report made earlier still reads the row it used. PostgreSQL exclusion constraints (with btree_gist) reject two current rows for the same period. "
-     "Four resolution policies pick the factor for a calculation: newest available, vintage-matched, newest by the report deadline, and baseline year frozen.")
-rich([("Tools used: ", True), ("PostgreSQL 16, btree_gist, Alembic migrations.", False)])
-para("The two timelines are called valid time (when a fact is true in the world) and transaction time (when the database learned it). Figure 2 shows a restatement: the first published value is closed at time t2 and a new row is inserted. A report filed before t2 is rebuilt by asking for the rows current at its own filing time, so it keeps reading the old value for ever.")
-figure(FIG / "bitemporal.png", 14.5, "A restated emission factor on the two timelines.")
-para("The data model follows from this. Figure 3 shows what happened at the plant (organisations, facilities, evidence, activity and production) and Figure 4 shows how it is turned into a reported figure (factors, policies, calculations, reports and credits). Each calculation holds a foreign key to the exact factor row it used, which is what 'pinning' means in practice. The implemented database has 27 tables and 2 materialized views, built up through 17 versioned migrations.")
-figure(FIG / "er_activity.png", 13, "Entity-relationship diagram: organisations, facilities, evidence and activity.")
-figure(FIG / "er_calc.png", 13, "Entity-relationship diagram: factors, calculations, reports and credits.")
-para("The flow of data through these tables has six steps, shown in Figure 5: capture the evidence, resolve the factor, calculate, generate the report, verify it by rebuilding it, and export it with its evidence.")
-figure(FIG / "dfd1.png", 13.5, "Data flow from source document to evidence pack.")
-h2("4.3 Calculation engine and unit checking")
-para("A calculation is a short typed program in a small language with an LL(1) grammar. Units are checked first: kWh multiplied by kgCO2e/kWh gives kgCO2e and is "
-     "accepted, while kWh multiplied by kgCO2e/litre is refused before any number exists. Arithmetic uses exact fractions. A soundness argument shows that a program that "
-     "passes the check cannot produce a unit error. Each saved report pins the exact factor row it used.")
-rich([("Tools used: ", True), ("Python 3.11+, mypy in strict mode on the units and factors packages.", False)])
-h2("4.4 Evidence integrity and audit trail")
-para("Every source document has a SHA-256 hash recorded at upload. Triggers reject UPDATE and DELETE on history tables and log every write, and each log entry stores the "
-     "hash of the one before it, so tampering shows. This is tamper-evidence, not a blockchain. The application connects as a restricted role with no schema-change or delete rights.")
-rich([("Tools used: ", True), ("PostgreSQL triggers, pgcrypto, SHA-256.", False)])
-para("Figure 6 shows what happens inside the database on every write to an audited table. The trigger first takes a lock, because two concurrent transactions reading the same previous hash would otherwise split the chain into two valid-looking branches. A verification function later recomputes every hash and returns the first event that does not match.")
-figure(FIG / "dfd2_audit.png", 16, "Steps performed by the hash-chained audit trigger.")
-h2("4.5 Materiality and certain verdicts")
-para("For RQ1, the change in a plant's total from a factor change alone is the Scope 2 share multiplied by the relative change in the factor. "
-     "For RQ3 we treat each reading of BEE's rule as a possible world and ask when an outcome holds in all of them, the database notion of a certain answer "
-     "(Imielinski and Lipski, 1984). Normalise baseline intensity to 1. Let s be the Scope 2 share of the target basis, d a reading's factor change against the baseline factor, "
-     "t the target reduction and r the plant's real reduction, assumed uniform across fuel and electricity. The plant meets the target under that reading if and only if")
+h2("4.1 Collecting the emission factor history")
+para("The starting point is data. CEA has published 23 versions of its CO2 Baseline Database between 2006 and 2026, each as a spreadsheet, and the layout and row names have changed over twenty years. All 23 workbooks are read by one program into a single registry of 2,071 values. Every row name is mapped by hand to a series, and a name the program does not recognise stops the run instead of being guessed. Each value is stored with the version it came from, the checksum of the file and the exact spreadsheet cell, so anyone can open CEA's own file and confirm the number.")
+rich([("Tools used: ", True), ("Python, openpyxl.", False)])
+h2("4.2 Calculating an emission figure")
+para("Every figure in CarbonX is produced by the same sequence, shown below. A quantity of electricity or fuel is recorded for a period. The factor version is selected using one of four rules: the newest available, the one for that same year, the newest by the report deadline, or the baseline year's factor held constant. The units are then checked. Multiplying kWh by a factor in kgCO2e per kWh is allowed, while multiplying kWh by a factor in kgCO2e per litre is refused before any number exists. Only after that check is the multiplication carried out, using exact fractions so that rounding cannot change the result between runs.")
+figure(FIG / "calculation.png", 16, "Flowchart for calculating one emission figure and the report total")
+para("Each line of the calculation keeps three things together: the figure itself, the document it came from and the name of the factor version used. This is what allows a verifier to click on a total months later and walk back to the bill.")
+rich([("Tools used: ", True), ("Python 3.11, FastAPI, PostgreSQL.", False)])
+h2("4.3 Handling a revised factor")
+para("A naive system stores the current factor and updates it when CEA publishes a correction. That single step silently changes every report that was ever produced from it. CarbonX never edits a published value. When a revision arrives, the old value is marked as replaced, the new value is added beside it, and both keep the date on which the system learned them. A report filed before the revision can therefore be rebuilt and will come out identical to the byte, while reports made afterwards use the new value.")
+figure(FIG / "revision.png", 15.5, "What happens to old and new reports when CEA revises a factor")
+h2("4.4 Protecting the evidence")
+para("Every uploaded document is given a SHA-256 fingerprint on arrival. A fingerprint is a short code computed from the contents of a file: change one character and the code is completely different. The same idea protects the change log. Each entry in the log includes the fingerprint of the entry before it, so the entries form a chain. If someone goes back and alters an old reading, that entry no longer matches its fingerprint and the check points to it. This gives tamper evidence. It is not a blockchain, and it does not claim to make editing impossible.")
+figure(FIG / "tamper.png", 15.5, "How a hidden edit to an old reading is detected")
+rich([("Tools used: ", True), ("SHA-256, PostgreSQL.", False)])
+h2("4.5 Measuring how much the factor matters")
+para("For RQ1, the effect of a factor change on a plant's total is the plant's Scope 2 share multiplied by the relative change in the factor. A plant that gets 10% of its emissions from grid electricity feels one tenth of any change in the grid factor.")
+para("For RQ3 the question is sharper: can the choice of reading decide whether a plant passes? Let s be the Scope 2 share, d the change in factor under a reading, t the target reduction and r the plant's real reduction. The plant meets its target under that reading if and only if")
 p = para("r  >=  1 - (1 - t) / (1 + s*d)", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-para("The right side rises with d, so only the smallest and largest d among the readings matter. Below the first bound the plant fails under every reading; at or above the second "
-     "it passes under every reading; in between, the reading decides. The computation is exact (Python fractions) and is checked by property-based tests against brute force "
-     "over the readings. We do not claim novelty for the idea, only its application here.")
-rich([("Tools used: ", True), ("Python fractions, Hypothesis, a browser page whose arithmetic is tested against the Python code.", False)])
-h2("4.6 Compliance worksheets and the evidence pack")
-para("From a saved report the system drafts BEE's Form I, Form A and the credit entitlement: credits equal (target intensity minus achieved intensity) multiplied by production. "
-     "An evidence pack bundles the report, a calculation card for every line, the worksheets, targets, boundary tags and a manifest of SHA-256 hashes into a deterministic zip. "
-     "A standalone script using only the Python standard library re-checks every hash and, with an option, recomputes each line from its stated inputs.")
-rich([("Tools used: ", True), ("Python standard library (zipfile, hashlib, json).", False)])
-h2("4.7 Reading electricity bills (AI/ML)")
-para("Digital bills are read with pdfplumber and scanned bills with RapidOCR. A rule baseline finds candidate numbers; a logistic-regression model ranks them using cues such as the number "
-     "being the product of two nearby numbers. Evaluation holds out one customer, or one layout, at a time. Personal data are removed before a bill is stored. "
-     "A labelled set of 50 synthetic bills from 10 utilities was added so that the next evaluation is on layouts never used in training; on that set, from one template, the rule baseline reads 0 of 50 and the model 50 of 50 (mean confidence 97.5%); it is synthetic and one template, so it says nothing about real bills. After the extraction update, the frozen test on unseen layouts 9 to 11 falls to 0% top choice because those bills are now sent to a person, and on 6 public sample bills (MSEDCL, APS, Con Edison; labels read by hand) the model was right on 1 when trained on invented bills only and 4 when also trained on our 40 real bills, a failure analysis and not an accuracy.")
+para("The right-hand side rises with d, so only the strictest and the easiest reading need to be checked, however many readings there are. That gives the simple decision procedure below. The computation is exact and is tested against trying every reading one by one.")
+figure(FIG / "verdict.png", 15, "Decision flowchart for a certain pass, a certain fail, or an outcome decided by the reading")
+h2("4.6 Reading electricity bills (AI/ML)")
+para("Typing consumption figures from bills is slow and error-prone, so CarbonX reads them. A digital PDF is read directly and a scanned bill goes through OCR first. Every number on the page becomes a candidate, and a logistic-regression model ranks the candidates using cues such as the words printed nearby and whether the number equals the product of two others (units times multiplier). The top candidate is returned with a confidence. Nothing is counted until a person has confirmed it. Personal details are removed before a bill is stored.")
+figure(FIG / "bills.png", 15.5, "Flowchart for reading an electricity bill, with human confirmation")
+para("The model is evaluated by holding out a whole customer or a whole bill layout at a time. A random split would place nearly identical bills in both training and testing and would make the accuracy look far better than it is.")
 rich([("Tools used: ", True), ("pdfplumber, RapidOCR, scikit-learn, NumPy, SciPy.", False)])
-h2("4.8 Uncertainty, sampling and forecasting")
-para("Factor uncertainty comes only from published IPCC 2006 ranges and meter certificates; where no empirical basis exists the system reports a point estimate and says so. Lines that share a factor move together, "
-     "so their ranges add instead of cancelling. An audit sample is drawn in proportion to tonnes and can be re-derived from the report's hash. A nowcast of next year's factor is backtested using only "
-     "versions published before each target year.")
-h2("4.9 Credit life-cycle automaton (Theory of Computation)")
-para("A carbon credit must not be surrendered twice, held by two organisations at once or created from nothing. These rules are modelled as a deterministic finite automaton with five states and four input symbols (Figure 7). The language it accepts is exactly: issue, followed by any number of transfers, followed by one surrender or one retirement. The two final states have no outgoing transitions, so a retired credit can never re-enter circulation. A test compares the automaton with the equivalent regular expression on all 21,845 words up to length 7.")
-figure(FIG / "automaton.png", 15, "Deterministic finite automaton for the credit life-cycle.")
-h2("4.10 Verification of the software")
-para("Reproducibility is verified by property-based testing, not assertion: Hypothesis generates random sequences of edits, factor revisions and back-dated corrections, and after every sequence every old report must rebuild identically. "
-     "The credit life-cycle is a five-state automaton whose safety properties are proved by induction and checked by machine. Continuous integration runs the full suite on PostgreSQL 16.")
+h2("4.7 Uncertainty, audit sampling and forecasting")
+para("Three smaller components support a verifier's judgement. Uncertainty ranges are shown only where a published or measured basis exists, namely IPCC 2006 ranges for fuel factors and meter calibration certificates; everything else is labelled as a point estimate. An audit sample picks which lines of a large report to test, in proportion to their tonnes, so that a clean sample supports a stated limit on the possible error, and any line with no document behind it is always picked. A forecast of next year's grid factor is backtested using only the versions that had been published before each year in question.")
+h2("4.8 Keeping track of credits")
+para("A credit must not be used twice. CarbonX therefore allows a credit to move only along the paths below. It is issued once, may change hands any number of times, and ends in exactly one of two final states. There is no path out of Surrendered or Retired, so a used credit can never come back into circulation. The test suite tries every possible sequence of up to seven actions, 21,845 in total, and confirms that only the permitted ones are accepted.")
+figure(FIG / "credit.png", 14.5, "Permitted life cycle of a carbon credit")
+h2("4.9 Packaging the result for an outsider")
+para("The last step is making the work checkable by someone who does not trust the tool. From a saved report CarbonX drafts BEE's Form I, Form A and the credit entitlement, and bundles them with a card for every calculation and a list of fingerprints into one zip file. A short script, which needs nothing from CarbonX, recomputes the fingerprints and the sums and names any file that has been altered.")
+figure(FIG / "evidence.png", 15, "How an outside verifier checks an evidence pack")
+h2("4.10 Testing the software")
+para("The central promise, that an old report never changes, is tested rather than asserted. Hypothesis, a property-based testing library, generates random sequences of edits, factor revisions and back-dated corrections, and after every sequence each old report is rebuilt and compared byte for byte. The full test suite runs automatically on GitHub Actions each time code is pushed.")
 rich([("Tools used: ", True), ("pytest, Hypothesis, ruff, mypy, GitHub Actions.", False)])
 
 # ---------------------------------------------------------------- 5 planning
@@ -346,19 +332,19 @@ para("The work was planned in phases, each with its own acceptance test, and the
      "multi-role access control, Scope 3, a blockchain, an LLM chatbot and a mobile app. Adding anything to the build list needs the whole team's written agreement; the items added later "
      "(compliance worksheets, evidence pack, restatement log, CSV import and controls map) are recorded as not yet signed in docs/SCOPE_PROPOSAL.md.")
 table([["Period", "Work"],
-       ["26 Sep", "Database schema, factor registry, unit-checked calculation, first end-to-end slice"],
-       ["4 to 13 Oct", "Reproducibility test (10,000 random sequences), credit rules in the database, uncertainty, audit sampling, forecast backtest"],
-       ["21 to 22 Oct", "Proofs also checked by machine; automated tests on PostgreSQL 16 pass"],
+       ["26 Sep", "Factor registry, unit-checked calculation, first end-to-end version"],
+       ["4 to 13 Oct", "Reproducibility test (10,000 random sequences), credit rules, uncertainty, audit sampling, forecast backtest"],
+       ["21 to 22 Oct", "Proofs also checked by machine; full automated test suite passes"],
        ["24 to 27 Oct", "Dataset article and research paper drafted; every number generated from the data"],
        ["31 Oct to 5 Nov", "Real electricity bills arrive; bill-reading and redaction pipeline built"],
        ["9 to 13 Nov", "CEA permission requested; BEE worksheets; plain-language console; paper finalised"],
        ["14 Nov to 2 Dec", "Evidence pack, restatement log, CSV import, controls map, certain verdicts, company-share research, 50-bill labelled set"],
        ["Dec", "Final report, poster and presentation for SUSTAIN-A-THON 2026"]], [3.5, 13.5])
 h2("5.2 Implementation")
-para(f"The repository holds {COMMITS} commits, about {LOC:,} lines of Python under src/, {TEST_FILES} test files and a set of database migrations. "
+para(f"The repository holds {COMMITS} commits, about {LOC:,} lines of Python under src/, {TEST_FILES} test files. "
      "One package exists per component:")
 table([["Package", "What it does"],
-       ["factors", "Bitemporal registry and the four resolution policies"],
+       ["factors", "Factor version registry and the four selection rules"],
        ["units, engine", "Typed calculation language, exact calculation, report generation and rebuild"],
        ["evidence, audit", "Document hashing, hash-chained change log, anchoring"],
        ["materiality, forecast", "5% threshold assessment, nowcast backtest"],
@@ -366,14 +352,13 @@ table([["Package", "What it does"],
        ["ingest", "CEA workbook parser, restatement log, activity CSV import"],
        ["extraction", "Bill reading, redaction, review and synthetic bills"],
        ["uncertainty, sampling", "Correlated ranges, risk-weighted audit sample"],
-       ["lifecycle", "Credit automaton and its safety properties"],
+       ["lifecycle", "Credit life cycle and its safety checks"],
        ["api", "FastAPI service and the verifier's pages"]], [4, 13])
 
 h2("5.3 Tools and Technologies")
 table([["Layer", "Tools", "Used for"],
-       ["Database", "PostgreSQL 16, btree_gist, pgcrypto", "Bitemporal tables, exclusion constraints, triggers, hashing"],
+       ["Storage", "PostgreSQL 16", "Records, factor versions, reports and the change log"],
        ["Backend", "Python 3.11, FastAPI, SQLAlchemy 2.0, Pydantic v2", "REST API, calculation engine, report generation"],
-       ["Schema changes", "Alembic", "Versioned, repeatable migrations"],
        ["AI/ML", "pdfplumber, RapidOCR, scikit-learn, NumPy, SciPy", "Reading bills, ranking candidate values, calibration"],
        ["Frontend", "HTML, CSS, JavaScript", "Verifier's console and public bills calculator"],
        ["Testing", "pytest, Hypothesis, ruff, mypy", "Unit and property-based tests, linting, type checking"],
@@ -381,8 +366,8 @@ table([["Layer", "Tools", "Used for"],
 h2("5.4 Challenges Faced and How They Were Handled")
 bullets([
     ("Irregular source files.", "CEA's workbooks changed layout and row names over twenty years. The parser maps every row name by hand and stops on any name it does not recognise, so nothing is silently misread."),
-    ("A race condition.", "Property-based testing found that two transactions could be assigned transaction times in the wrong order. Code review had not caught it. It was fixed with a database migration and the failing case was kept as a test."),
-    ("Forks in the hash chain.", "Two concurrent writers could read the same previous hash. A transaction-scoped advisory lock serialises appends to the chain."),
+    ("A timing bug.", "Automated random testing found that two changes made at almost the same moment could be recorded in the wrong order. Code review had not caught it. It was fixed and the failing case was kept as a permanent test."),
+    ("Two people saving at once.", "Simultaneous writes could have split the change log into two branches. Log entries are now written strictly one at a time."),
     ("Bills that look alike but mean different things.", "Real bills print kWh, kVAh and rupee figures side by side. Values are therefore checked for unit, and nothing extracted is counted until a person confirms it."),
     ("Keeping the report honest.", "Numbers typed by hand drift from the data. Result documents and figures are generated by scripts, and continuous integration fails if a generated result no longer matches."),
 ])
@@ -441,16 +426,16 @@ table([["Model", "Mean absolute error", "RMSE", "Worst error"],
        ["Last year's value (naive)", "1.99%", "2.41%", "-5.70%"], ["Average change so far (drift)", "2.04%", "2.55%", "-6.15%"],
        ["AR(1) on changes", "2.12%", "2.67%", "-6.54%"], ["Recent drift (last three changes)", "2.31%", "3.00%", "-7.15%"], ["Linear trend", "2.84%", "3.14%", "-5.38%"]], [6.6, 4.0, 3.2, 3.2], align_center=True)
 para("No simple model beat the naive forecast. A band built from earlier errors behaved well (the 80% band contained 10 of 12 later values), although the FY2025-26 value of 0.6751 fell below even the 90% band, which marks it as an unusually large fall.")
-h3("Reproducibility and database guarantees")
+h3("Reproducibility and integrity")
 bullets([
-    "10,000 generated sequences of edits, factor revisions and back-dated corrections, repeated several times: no failures. The test found a real race condition, which a migration fixed.",
+    "10,000 generated sequences of edits, factor revisions and back-dated corrections, repeated several times: no failures. The test found a real timing bug, which was fixed.",
     "Thirteen deliberate attempts to break the guarantee are recorded in docs/ADVERSARIAL_LOG.md, each fixed and noted.",
-    "Continuous integration on PostgreSQL 16 passed on 16 December 2026 (384 passed, 23 skipped), including the work added for the final phase.",
+    "Continuous integration passed on 16 December 2026 (384 passed, 23 skipped), including the work added for the final phase.",
 ])
 table([["Property", "How it is verified", "Outcome"],
        ["Old reports rebuild identically", "Hypothesis: 10,000 random sequences of edits and revisions", "No failures"],
-       ["A factor cannot be overwritten", "Database test against the guard trigger", "Rejected"],
-       ["Audit log is append-only", "Database test against UPDATE and DELETE", "Rejected"],
+       ["A factor cannot be overwritten", "Automated test attempts the overwrite", "Rejected"],
+       ["Audit log is append-only", "Automated test attempts to edit and delete entries", "Rejected"],
        ["Tampering with history is visible", "Event altered directly, then the chain verified", "Detected"],
        ["Wrong units cannot produce a figure", "Unit tests on the type checker", "Refused before evaluation"],
        ["Credit rules hold", "All 21,845 words up to length 7 compared with the specification", "Exact match"],
@@ -470,8 +455,19 @@ table([["Test", "Result"],
        ["Scanned bills", "8 of 29 correct"],
        ["Combined", "19 of 40, optimistic because the last cue was added after the first failures"],
        ["Labelled synthetic set, 10 utilities, 50 bills", "Rule baseline 0 of 50, model 50 of 50 (one synthetic template; not real bills)"]], [8, 9])
+h3("Worked example: a real electricity bill")
+para("To show the whole method on something that is not synthetic, we took a PSPCL electricity bill that Giani Kartar Singh Memorial Government College, Tanda Urmar, published in its own energy-audit report, and followed it through CarbonX from the printed page to an emission figure.")
+table([["Step", "Value"],
+       ["Previous meter reading, 4 October 2022", "374,760 kWh"],
+       ["Current meter reading, 1 November 2022", "375,975 kWh"],
+       ["Multiplier printed on the bill", "1"],
+       ["Units consumed: (375,975 - 374,760) x 1", "1,215 kWh, that is 1.215 MWh"],
+       ["Financial year of the billing period", "FY2022-23"],
+       ["Factor applied (CEA v22.0, sheet Results, cell X14)", "0.7160 tCO2/MWh"],
+       ["Emissions: 1.215 MWh x 0.7160 tCO2/MWh", "0.8699 tCO2"]], [9.5, 7.5])
+para("The same bill also prints 1,238 kVAh, which is apparent energy and the basis on which part of the charge is computed, and a bill amount of Rs 19,460. Either number could be picked up by a hurried reader or an unchecked extraction tool. Using 1,238 as if it were kWh would overstate the emissions by 1.89% while looking entirely plausible. This is why CarbonX checks the unit and waits for a person to confirm the reading. The result covers one meter for 28 days; it is not the college's annual footprint and it establishes no claim to credits. The transcription has not been authenticated by the utility.")
 h2("6.2 Discussion")
-para("The work met its stated objectives for the registry, reproducibility, the database-layer audit trail, the unit-checked calculation and the evidence pack. It partly met the objective for bill reading. Key observations:")
+para("The work met its stated objectives for the registry, reproducibility, the tamper-evident change log, the unit-checked calculation and the evidence pack. It partly met the objective for bill reading. Key observations:")
 bullets([
     "Provenance is the real difficulty. Once factors are kept as versions and every figure carries its source, the arithmetic is the easy part.",
     "The size of the problem depends on the Scope 2 share. For electricity-heavy plants, the choice of factor reading can exceed the target itself; for process-heavy plants it barely matters.",
@@ -492,26 +488,27 @@ h1("7. Prototype (Software)")
 h2("7.1 System Overview and Frontend")
 para("The verifier's console is a single HTML file that loads nothing from the network. It lists every figure with its evidence, the saved reports, the BEE forms, the factor history, "
      "the materiality curve, next year's factor, spot checks and the change log. Each view states that the system is a research prototype and that all plant data are synthetic.")
-figure(ASSETS / "c_matters.png", 11.3, "The console's 'How much it matters' view: the bar shows plant fails under every reading, the reading decides, or plant passes under every reading.")
-figure(ASSETS / "c_figures.png", 11.3, "The console's 'Every figure' view, listing each reported figure with its source.")
+figure(ASSETS / "light" / "c_matters.png", 11.3, "The console's 'How much it matters' view: the bar shows plant fails under every reading, the reading decides, or plant passes under every reading.")
+figure(ASSETS / "light" / "c_figures.png", 11.3, "The console's 'Every figure' view, listing each reported figure with its source.")
 para("A verifier normally works from the outside in. They open a saved report, pick a figure that matters, read the activity record and the source document behind it, check which factor version was applied, and finally look at the change log for that record. The console is laid out in that order.")
-figure(ASSETS / "console_home.png", 11.3, "Home screen of the verifier's console.")
-figure(ASSETS / "c_start.png", 11.3, "The console's plain-language starting page.")
+figure(ASSETS / "light" / "console_home.png", 11.3, "Home screen of the verifier's console.")
+figure(ASSETS / "light" / "c_log.png", 11.3, "The console's change log, where every edit is listed and the chain can be checked")
 h3("Public bills calculator")
 para("The same method is published as a website, https://shreyaskale7.github.io/CarbonX/, which runs entirely in the browser and uploads nothing. "
      "It is organised in tabs: Bills, Emissions, Reduction, Reliability and Export. A bill is counted only after the user confirms its dates, unit and reading; "
      "apparent-energy (kVAh) or rupee figures, solar or net-metered readings and overlapping bills are refused. The result can be downloaded with the exact CEA factor used and a SHA-256 checksum. "
      "A worked example uses a real bill that a government college published in its energy audit.")
+figure(FIG / "journey.png", 15.5, "Steps a user follows in the public bills calculator")
 figure(ASSETS / "calc_home.png", 13, "Home page of the public bills calculator.")
 figure(ASSETS / "calc_emissions.png", 13, "Emissions per financial year, with the CEA version and source cell of each factor (synthetic example data).")
 figure(ASSETS / "calc_split.png", 13, "A reduction split into the part from the user's own energy use and the part from the grid factor (synthetic example data).")
 figure(ASSETS / "calc_safe.png", 13, "How far the figure moves under a different factor version or reading.")
 h2("7.2 Backend and Pipeline")
-para("The database came first (schema, constraints, triggers), then the factor registry, the typed calculation language and the report engine. The compliance worksheets, evidence pack and console were built on top. "
+para("The factor registry was built first, then the calculation engine and the report engine. The compliance worksheets, evidence pack and console were built on top. "
      "Code that decides compliance outcomes was kept outside the files that define the engine version, so adding it did not change the fingerprint of the engine that old reports were produced with.")
-figure(ASSETS / "c_history.png", 11.3, "The console's factor-history view.")
-figure(ASSETS / "c_bee.png", 11.3, "The console's view of the drafted BEE forms.")
-para("The backend is exposed as a REST API built with FastAPI. The main endpoints are listed below; the application connects to the database as a restricted role that does not own the tables.")
+figure(ASSETS / "light" / "c_history.png", 11.3, "The console's factor-history view.")
+figure(ASSETS / "light" / "c_bee.png", 11.3, "The console's view of the drafted BEE forms.")
+para("The backend is exposed as a REST API built with FastAPI. The main endpoints are listed below.")
 table([["Endpoint", "Purpose"],
        ["GET /api/factors, /api/policies", "Factor history and the available resolution policies"],
        ["POST /api/documents, /api/activities", "Upload evidence (hashed on arrival) and record fuel or electricity use"],
@@ -525,7 +522,7 @@ table([["Endpoint", "Purpose"],
 h2("7.3 Testing and Validation")
 bullets([
     "Property-based tests (Hypothesis) for reproducibility, the certain-verdict formula and the evidence pack.",
-    "Database tests on PostgreSQL 16 in continuous integration: overlapping-period rejection, trigger protection, hash-chain consistency, credit automaton.",
+    "Integration tests in continuous integration: overlapping bill periods are rejected, old values cannot be overwritten, the change log verifies, credits follow only the permitted paths.",
     "A console test runs the page's own JavaScript in Node and compares its results with the Python code.",
     "Linting with ruff, strict type checking with mypy on the units and factors packages, and a check that generated results in the documents are current.",
     "A paper-consistency test fails if a number in the paper disagrees with the data.",
@@ -534,16 +531,24 @@ bullets([
 # ---------------------------------------------------------------- 8 conclusion
 h1("8. Conclusion")
 h2("8.1 Summary")
-para("CarbonX shows that evidence lineage and reproducibility under factor revision can be enforced where the data live, in the database, and that the effect of an ambiguous rule can be stated exactly. "
+para("CarbonX shows that evidence lineage and reproducibility under factor revision can be built into the way records are kept, and that the effect of an ambiguous rule can be stated exactly. "
      "The contributions are: an open registry design for India's grid factor history; a tested guarantee that old reports rebuild identically after revision; a per-Scope-2-share account of when factor revision alone is material; "
      "and the certain-verdict window, which says when a pass or fail is the plant's own and when it is the reading's. Standard practice already requires base-year recalculation on factor updates, "
      "so we make no claim that the effect of a revision is unknown, only that it has not been published as a sensitivity curve for India's CCTS.")
-h2("8.2 Personal Reflection")
-para("The most useful lesson was that a result is only as good as the check behind it. Testing found a real concurrency race that careful reading had missed. Our own bill results looked better until we noticed that the last cue had been added after the first failures, so we reported them as optimistic. "
+h2("8.2 Applications")
+bullets([
+    ("Compliance preparation.", "An obligated plant can assemble its evidence through the year and draft Form I and Form A from it, instead of reconstructing everything in the weeks before the deadline."),
+    ("Verification support.", "An accredited agency can receive one pack, check in seconds that nothing has been altered, and spend its time on the lines that carry the most risk."),
+    ("Policy analysis.", "A regulator or researcher can test how a proposed wording of the grid-factor rule would change outcomes before the wording is adopted."),
+    ("Campus and small-business reporting.", "A college, hospital or small factory can enter its own electricity bills in the public calculator and get a sourced estimate of its Scope 2 emissions at no cost."),
+    ("Teaching.", "Because every number traces to a public source and every step is open, the project can be used to teach students how a carbon figure is actually produced."),
+])
+h2("8.3 Personal Reflection")
+para("The most useful lesson was that a result is only as good as the check behind it. Testing found a real timing bug that careful reading had missed. Our own bill results looked better until we noticed that the last cue had been added after the first failures, so we reported them as optimistic. "
      "Writing the check, or the correction, in the open was what kept the project honest. "
      "We also learned to say plainly what the prototype does not do: it supports a verifier, it does not replace one.")
 
-h2("8.3 Future Work")
+h2("8.4 Future Work")
 bullets([
     "Load the notified intensity targets and baselines from the gazette and run the pass-or-fail analysis for real obligated sectors.",
     "Collect cited Scope 2 shares on the target basis and publish the sensitivity curve separately for each CCTS sector.",
