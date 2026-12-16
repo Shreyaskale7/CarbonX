@@ -202,6 +202,32 @@ fac = bullet_slide("THE ROOT CAUSE", "Why does the emission factor change?", [
     ("So the version must be recorded.", "Unless a report says which factor and which version it used, nobody can tell a real cut from a grid effect."),
 ], "If asked whether CEA is doing something wrong: no, revising is correct. The problem is software that overwrites the old value.")
 
+sig = bullet_slide("SIGNIFICANCE", "Why is this problem significant?", [
+    ("Because the number is now money.", "It decides whether a company earns credits it can sell, or has to buy credits and risk a double penalty."),
+    ("A small error is a big amount.", "Just 1% of the 477 million tonnes covered today is 4.77 million tonnes. At an indicative $10 a tonne, that is about $48 million resting on a measurement error."),
+    ("It can be unfair.", "Two identical factories can get opposite results, one rewarded and one penalised, only because a different emission factor was used."),
+    ("It can reward no real effort.", "When the grid gets cleaner, a factory's number falls by itself. Without separating that out, credits can go to a company that did nothing."),
+    ("And it can break the market.", "A credit is valuable only if buyers believe a tonne was really saved. Once that trust goes, the price goes with it."),
+], "Say the 4.77 million tonne line slowly. The $10 price is an indicative estimate, say so if asked.", 18.5, 10)
+
+wrong = bullet_slide("THE GAP", "What goes wrong in industry today?", [
+    ("It is done in spreadsheets.", "A person copies units from bills and multiplies by a factor in a cell. One wrong cell changes the whole report."),
+    ("The wrong number gets picked from the bill.", "A bill prints kWh, kVAh, kVA and rupees side by side. On one real bill, using kVAh instead of kWh overstates emissions by 1.89%."),
+    ("The factor version is not recorded.", "The sheet says 0.71, but not which CEA release it came from, and CEA has published 23 versions."),
+    ("Old reports get silently changed.", "Update the factor for this year and last year's filed figure changes with it."),
+    ("Edits leave no trace.", "If someone lowers a reading before an audit, the file looks exactly as clean as before."),
+    ("Evidence is rebuilt at the last minute.", "Before verification, teams spend their time hunting through emails for the bill behind each number."),
+], "Each point here is one thing CarbonX fixes. You can point back to this slide during the demo.", 17, 7)
+
+already = bullet_slide("THE OBVIOUS QUESTION", "BEE and trading exist. So why us?", [
+    ("BEE decides the rules and issues the certificate.", "But it issues it on the basis of a number the factory calculated and submitted."),
+    ("The exchanges trade the certificate.", "They match a buyer and a seller. They do not check how the tonne behind it was calculated."),
+    ("The verifier checks the report.", "But they work from whatever files the factory hands over, at one point in time."),
+    ("So nobody in the chain owns the evidence.", "The link from a bill, to a factor version, to the filed number is still kept in Excel and email."),
+    ("That is our layer.", "We don't issue, we don't trade, we don't verify. We make sure the number going into all three can be proved."),
+    ("In one line:", "BEE decides who gets a credit, the exchange decides its price, CarbonX shows why the number is true."),
+], "This is the most important answer in the deck. Analogy: the stock exchange trades shares, but companies still need accounting software and audited books.", 17, 7)
+
 matter = new_slide("WHY IT MATTERS", "Same plant, three different answers")
 picture(matter, "report/three_readings.png", 2.45, 1.2, w=8.4)
 points(matter, [("Nothing changed at the plant.", "Same machines, same electricity. Only the factor that was picked is different."),
@@ -336,8 +362,8 @@ nxt = bullet_slide("NEXT STEPS", "What we do next, including the paper", [
 # old indexes: 0 title 1 outline 2 problem 3 timeline 4 system 5 pipeline 6 stack 7 db 8 verification 9 data/AI
 # 10 history 11 repro 12 bills 13 thanks
 by_title = {sh.text_frame.text: s for s in old for sh in s.shapes if sh.has_text_frame}
-final = [old[0], now, india, big, fac, matter, fit, diff, how, deep, hist_fig,
-         live, calc, pack, repro, bills, bee, roll, impact, limits, nxt, old[13]]
+final = [old[0], now, india, big, sig, wrong, fac, matter, already, fit, diff, how, deep, hist_fig,
+         live, calc, pack, repro, bills, bee, impact, old[13]]
 for s in old[11].shapes:
     if s.has_text_frame:
         for p in s.text_frame.paragraphs:
